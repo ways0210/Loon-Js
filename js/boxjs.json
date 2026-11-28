@@ -619,7 +619,7 @@
           "name": "快递单号管理",
           "val": "",
           "type": "textarea",
-          "placeholder": "JT2224505348926\nSF1234567",
+          "placeholder": "JT2224505348926\nJD33356789001\nSF12345678900|5678",
           "autoGrow": true,
           "rows": 6,
           "desc": "每行一个单号，需要手机号后四位时使用 单号|1234 格式"
@@ -628,8 +628,8 @@
           "id": "express_api_key",
           "name": "Tmini API 调用密钥",
           "val": "",
-          "type": "textarea",
-          "desc": "填写 Tmini 后台申请的 API KEY，请勿泄露"
+          "type": "input",
+          "desc": "填写 Tmini 后台申请的 API 令牌，请勿泄露"
         },
         {
           "id": "express_notify_every_time",

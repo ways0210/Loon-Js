@@ -605,7 +605,7 @@
     },
     {
       "id": "express_notice",
-      "name": "快递物流查询",
+      "name": "综合快递查询",
       "keys": [
         "express_tracks",
         "express_api_key",

@@ -2,13 +2,26 @@
  * ==========================================
  * 多平台每日热歌推送 V1.6
  * 运行环境：Loon 3.5.3
- *
+ * 作者：@ways0210
+ * 仓库：https://github.com/ways0210/Loon-Js/tree/master/js/Music_All
+ * Boxjs订阅：https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
  * 平台：
  * Apple Music / QQ音乐 / 网易云音乐
  * 抖音热歌榜 / 抖音飙升榜
  * 汽水音乐热歌榜 / 汽水音乐新歌榜
  * Spotify 全球周榜
- *
+ * 公益免费接口无需申请Api
+ * 搭配Boxjs配置使用
+ * 可以实现单平台或多平台同时推送
+ * 实现3首 5首 10首 显示 
+ * 如果不搭配Boxjs 默认单次只推送一个随机平台
+ * 固定歌曲数量10首
+
+ * 歌单更新时间取决于上游接口
+
+ * 目前已知问题
+ * Applemusic接口不稳定有概率失败
+ * ==========================================
  * V1.5 更新：
  * 1. 正式接入 BoxJS 五项配置
  * 2. 支持多平台选择

@@ -25,7 +25,7 @@
  * ==========================================
  * Tmin 官网 https://api.tmini.net
  * Boxjs订阅 
- * https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json.json
+ * https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
  * ==========================================
  * 【令牌申请流程】
  * 令牌申请流程

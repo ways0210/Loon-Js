@@ -17,7 +17,8 @@
 ```properties
 https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
 ```
-# 个人图标库订阅（随缘更新）  
+# 个人图标库订阅  
+（随缘更新）  
 ```properties
 https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/iconseo.json
 ```

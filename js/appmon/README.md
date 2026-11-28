@@ -7,6 +7,11 @@
 * 点击弹窗即可跳转商店更新
 * 默认可监控3个App 只填一个也可以正常使用
 
+ * Appid是每个App固定独立的  
+ * 不会随App更新改变（下方示例）  
+ * Loon 1373567447  
+ * QX 1443988620  
+
 # Boxjs订阅
 ```properties
 https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json

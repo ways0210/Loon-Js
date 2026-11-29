@@ -455,6 +455,32 @@ log("当前状态：" + formatState(pkg.state));
       ""
     );
 		
+    		
+		text = text.replace(
+      /[。；;，,]?\s*预计.*$/,
+      ""
+    );
+		
+		text = text.replace(
+      /[。；;，,]?\s*95161和18521.*$/,
+      ""
+    );
+		
+		text = text.replace(
+      /[。；;，,]?\s*请放心接听.*$/,
+      ""
+    );
+		
+		text = text.replace(
+      /[。；;，,]?\s*请联系快递员.*$/,
+      ""
+    );
+		
+		text = text.replace(
+      /[。；;，,]?\s*或致电专属客服.*$/,
+      ""
+    );
+    
     // 清理末尾多余标点和空格
     text = text.replace(/[;；,，。]+$/, "").trim();
 

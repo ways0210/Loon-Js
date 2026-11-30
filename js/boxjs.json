@@ -79,7 +79,7 @@
           "type": "text",
           "autoGrow": true,
           "rows": 3,
-          "desc": "正确填写格式，示例：HWWAFSESID=1ad6……;HWWAFSESTIME=1795……\n两个ck中间用;分割填写"
+          "desc": "正确填写格式示例：HWWAFSESID=1ad6……;HWWAFSESTIME=1795…… \n两个ck中间用;分割填写"
         },
         {
           "id": "@tailing.authorization",

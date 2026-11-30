@@ -450,6 +450,11 @@ log("当前状态：" + formatState(pkg.state));
       ""
     );
     
+    text = text.replace(
+      /[。；，,]?\s*[（(]\s*如遇[\s\S]*$/,
+      ""
+     );
+    
 		text = text.replace(
       /[。；;，,]?\s*如有疑问请电联快递员.*$/,
       ""

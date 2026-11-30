@@ -74,12 +74,13 @@
       "settings": [
         {
           "id": "@tailing.ck",
-          "name": "台铃 Ck",
+          "name": "台铃 Cookie",
           "val": "",
           "type": "text",
+          "placeholder": "HWWAFSESID=1ad6……;HWWAFSESTIME=1795……"
           "autoGrow": true,
           "rows": 3,
-          "desc": "抓包拿到 tailgdd.com 的 Cookie"
+          "desc": "正确填写格式，示例：HWWAFSESID=1ad6……;HWWAFSESTIME=1795……\n两个ck中间用;分割填写"
         },
         {
           "id": "@tailing.authorization",

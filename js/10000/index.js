@@ -14,7 +14,7 @@ hostname = e.dlife.cn
 ===================
 [Script]
 http-request ^https:\/\/e\.dlife\.cn\/user\/loginMiddle tag=电信登录地址, script-path=https://raw.githubusercontent.com/ways0210/Script/master/10000/index.js
-http-response ^https:\/\/e\.dlife\.cn\/user\/loginMiddle tag=捕获SSON, script-path= https://raw.githubusercontent.com/ways0210/Script/master/10000/10000dx.js
+http-response ^https:\/\/e\.dlife\.cn\/user\/loginMiddle tag=捕获SSON, script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10000/10000ck.js
 
 ===================
 

@@ -496,12 +496,52 @@ log("当前状态：" + formatState(pkg.state));
      );
     
     text = text.replace(
+     /[（(【]\s*如遇物流问题[\s\S]*$/,
+     ""
+     );
+    
+    text = text.replace(
+    /[（(【]\s*物流问题[\s\S]*$/,
+    ""
+    );
+    
+    text = text.replace(
       /[。；，,]?\s*[（(]\s*有事先呼我[\s\S]*$/,
       ""
      );
     
     text = text.replace(
+      /[。；，,]?\s*[（(]\s*有事呼叫我[\s\S]*$/,
+      ""
+     );
+    
+    text = text.replace(
       /[。；，,]?\s*[（(]\s*物流问题[\s\S]*$/,
+      ""
+     );
+    
+    text = text.replace(
+    /如遇物流问题[\s\S]*$/,
+    ""
+    );
+    
+    text = text.replace(
+      /[。；，,]?\s*[（(]\s*如遇[\s\S]*$/,
+      ""
+     );
+    
+    text = text.replace(
+    /营业[\s\S]*$/,
+    ""
+    );
+    
+    text = text.replace(
+    /如有疑问[\s\S]*$/,
+    ""
+    );
+    
+    text = text.replace(
+    /[。；，,]?\s*[（(]\s*营业[\s\S]*$/,
       ""
      );
     
@@ -513,6 +553,11 @@ log("当前状态：" + formatState(pkg.state));
     text = text.replace(
       /[。；，,]?\s*[（(]\s*95161[\s\S]*$/,
       ""
+     );
+    
+    text = text.replace(
+     /95161[\s\S]*$/,
+     ""
      );
     
     text = text.replace(

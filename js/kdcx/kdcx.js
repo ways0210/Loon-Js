@@ -449,11 +449,6 @@ log("当前状态：" + formatState(pkg.state));
       /[。；;，,]?\s*如遇物流问题.*$/,
       ""
     );
- 		
-    text = text.replace(
-      /[。；;，,]?\s*(如遇物流问题.*$/,
-      ""
-    );
     
 		text = text.replace(
       /[。；;，,]?\s*如有疑问请电联快递员.*$/,

@@ -1,6 +1,6 @@
 /**
  * ==========================================
- * 重要快递通知 V1.1
+ * 重要快递通知 V1.2
  * 运行环境：Loon 3.5.3
  * 数据来源：Tmini 快递接口
  * 作者：@ways0210
@@ -19,10 +19,30 @@
  * 查询一次4积分 每日签到可领积分
  * 也可以单独充值积分 1元/1000积分
  * Boxjs 可设置仅更新时才通知
+ * 但依然消耗积分只是不通知而已
  * 合理使用避免浪费积分
  * 可以先充几块钱测试一下
  * 几块钱能买几千积分可以用很久
  * ==========================================
+ * Boxjs填写格式
+ * 只有单号的时候就只填单号即可
+ * 需要备注的时候就在单号后面加#
+ * 例如：12345678900#衣服
+ * 
+ * 需要加手机号后四位就如下填写（如顺丰）
+ * SF12345678900|1234
+ *
+ * 如果需要手机号加备注就如下填写
+ * SF12345678900|1234#衣服
+ * 
+ * 多单号整行填写完直接回车换行即可（例如）
+ * 1234567890#衣服
+ * SF12345678900|1234#衣服
+ * 备注非必需，按需选择即可，需要就加不需要就不加
+ * 不影响正常通知（最多不建议超过6个汉字或字符）
+ * 所需符号都是英文状态下的符号不需要带空格等其他字符
+ * 
+ * ========================================
  * Tmin 官网 https://api.tmini.net
  * Boxjs订阅 
  * https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
@@ -159,20 +179,35 @@ function saveState(state) {
 // ==========================================
 // 3. 解析快递单号
 // ==========================================
+
 function parseTracks(text) {
   return text
     .split(/\r?\n/)
     .map(line => line.trim())
     .filter(Boolean)
     .map(line => {
-      const parts = line.split("|");
+      // # 后面为包裹备注
+      const hashIndex = line.indexOf("#");
+      const remark = hashIndex >= 0
+        ? line.slice(hashIndex + 1).trim()
+        : "";
+
+      // # 前面仍然按照原来的单号和手机号格式解析
+      const mainPart = hashIndex >= 0
+        ? line.slice(0, hashIndex)
+        : line;
+
+      const parts = mainPart.split("|");
+
       return {
         trackingNo: (parts[0] || "").trim(),
-        phoneSuffix: (parts[1] || "").trim()
+        phoneSuffix: (parts[1] || "").trim(),
+        remark: remark
       };
     })
     .filter(item => item.trackingNo);
 }
+
 // ==========================================
 // 4. 请求 Tmini 接口
 // ==========================================
@@ -327,7 +362,7 @@ async function processTrack(item, stateData) {
   const isNew = old.signature !== signature;
   log("快递公司：" + company);
   log("快递公司编码：" + (pkg.cp || "暂无"));
-  log("快递单号：" + no);
+  log("快递单号：" + no + (item.remark ? `（${item.remark}）` : ""));
 log("当前状态：" + formatState(pkg.state));
   log("最新物流：" + latestContext);
   log("⏰物流更新时间：" + formatTime(latestTime));
@@ -335,7 +370,7 @@ log("当前状态：" + formatState(pkg.state));
 
   if (FULL_LOG) {
 
-    log("\n---------- 完整物流轨迹 ----------");
+    log(`\n---------- 完整物流轨迹${item.remark ? `（${item.remark}）` : ""} ----------`);
 
     details.forEach((detail, index) => {
 
@@ -521,7 +556,8 @@ log("当前状态：" + formatState(pkg.state));
   if (isNew || NOTIFY_EVERY_TIME) {
     const title = "📦 快递信息";
     const subtitle =
-      company + " · " + no;
+    company + " · " + no +
+(item.remark ? "（" + item.remark + "）" : "");
 
     // 只精简通知内容，不修改原始物流数据
     const cleanContext = simplifyContext(latestContext);
@@ -569,7 +605,7 @@ log("当前状态：" + formatState(pkg.state));
 // ==========================================
 async function main() {
   log("================================");
-  log("📦 综合快递查询 V1.1");
+  log("📦 综合快递查询 V1.2");
   log("================================");
   if (!API_KEY) {
     log("❌ 未读取到 Tmini API 密钥");

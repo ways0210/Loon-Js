@@ -474,6 +474,11 @@ log("当前状态：" + formatState(pkg.state));
       /[。；;，,]?\s*因运输距离较远.*$/,
       ""
     );
+    
+    text = text.replace(
+      /[。；;，,]?\s*两地运输距离.*$/,
+      ""
+    );
 
     text = text.replace(
       /[。；;，,]?\s*物流问题无需找商家.*$/,
@@ -490,12 +495,41 @@ log("当前状态：" + formatState(pkg.state));
       ""
      );
     
+    text = text.replace(
+      /[。；，,]?\s*[（(]\s*有事先呼我[\s\S]*$/,
+      ""
+     );
+    
+    text = text.replace(
+      /[。；，,]?\s*[（(]\s*物流问题[\s\S]*$/,
+      ""
+     );
+    
 		text = text.replace(
-      /[。；;，,]?\s*如有疑问请电联快递员.*$/,
+      /[。；;，,]?\s*如有疑问.*$/,
       ""
     );
 		
-    		
+    text = text.replace(
+      /[。；，,]?\s*[（(]\s*95161[\s\S]*$/,
+      ""
+     );
+    
+    text = text.replace(
+      /[。；;，,]?\s*请凭取货码.*$/,
+      ""
+    );
+    
+    text = text.replace(
+      /[。；;，,]?\s*可关注.*$/,
+      ""
+    );
+    
+    text = text.replace(
+      /[。；;，,]?\s*官方微信.*$/,
+      ""
+    );
+    
 		text = text.replace(
       /[。；;，,]?\s*预计.*$/,
       ""

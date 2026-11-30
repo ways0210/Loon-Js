@@ -636,7 +636,7 @@
           "name": "每次查询都通知",
           "val": false,
           "type": "boolean",
-          "desc": "关闭时仅物流更新才通知"
+          "desc": "关闭时仅物流更新才通知。但一样消耗API令牌。"
         },
         {
           "id": "express_stop_signed",
@@ -650,7 +650,7 @@
           "name": "显示完整物流轨迹",
           "val": true,
           "type": "boolean",
-          "desc": "运行日志中显示完整物流记录"
+          "desc": "开启后，运行日志中可显示完整的物流记录"
         }
       ],
       "author": "ways0210",

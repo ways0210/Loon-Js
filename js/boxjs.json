@@ -332,7 +332,7 @@
     },
     {
       "id": "gasolinePrice",
-      "name": "今日油价",
+      "name": "最新油价",
       "keys": [
         "@gasolinePrice.location",
         "@gasolinePrice.type",
@@ -372,7 +372,7 @@
         "https://cdn.jsdelivr.net/gh/zqzess/pichouse@master/pic/202309221616599.jpeg",
         "https://cdn.jsdelivr.net/gh/zqzess/pichouse@master/pic/202309221616599.jpeg"
       ],
-      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/youjia/jryj.js"
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/youjia/zxyj.js"
     },
     {
       "id": "ssq",

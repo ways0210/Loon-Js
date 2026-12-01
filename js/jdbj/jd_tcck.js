@@ -1,5 +1,5 @@
 /*
-# 2026-12-013
+# 2026-12-014
 # 修复失效  
 # 目前支持 京东App 16.1.90 最新版
 # 使用方法和原来一样
@@ -381,11 +381,14 @@ async function request_history_price(id) {
         }
 
         // 只提取真正的历史最低价
-        const lowest = list.find(item => item.Name === "历史最低价");
+const lowest = list.find(item => item.Name === "历史最低价");
 
-        if (!lowest || lowest.Price === undefined || lowest.Price === "") {
-            throw new Error("没有找到历史最低价记录");
-        }
+$.log("========== 历史最低价原始记录 ==========");
+$.log(JSON.stringify(lowest));
+
+if (!lowest) {
+    throw new Error("没有找到历史最低价记录");
+}
 
         const price = Number(lowest.Price);
 

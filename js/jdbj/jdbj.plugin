@@ -1,19 +1,19 @@
 #!name=京东比价（三合一）
-#!desc=弹窗比价，浅色详情，黑色详情, 两个详情类不要同时开。点击商品详情页触发脚本\n1.打开慢慢买APP-我的页面（无需登录）获取cookie,会通知获取ck成功\n2.京东商品详情页会展示比价结果
+#!desc=弹窗历史最低价，浅色详情比价，深色详情比价, 抓取ck，切记两个详情比价不要同时开。所有类型均为下滑至商品详情页触发\n1.打开慢慢买APP-我的页面（无需登录）获取cookie,会通知获取ck成功。
 #!author=@ways0210
 #!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/jingdong.PNG
 #!date=2026-12-01
 
 [Argument]
 arg1 = switch,true,tag=获取cookie
-arg2 = switch,false,tag=黑色详情
-arg3 = switch,false,tag=浅色详情
-arg4 = switch,false,tag=弹窗比价
+arg2 = switch,false,tag=深色详情比价
+arg3 = switch,false,tag=浅色详情比价
+arg4 = switch,false,tag=弹窗历史最低
 
 [MITM]
 hostname=in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com
 [Script]
-http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu$ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/jdbj/jd_tcck.js,requires-body=true, timeout=60, tag=获取token, enable={arg1}
-http-response ^https:\/\/in\.m\.jd\.com\/product\/.+?\.html script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/jdbj/jd_hsxq.js, requires-body=true, timeout=60, tag=黑色详情, enable={arg2}, argument="disable_notice=false"
-http-response ^https:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/jdbj/jd_qsxq.js, tag=浅色详情, requires-body=true, enable={arg3}
-http-request ^https:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/jdbj/jd_tcck.js, tag=弹窗比价, enable={arg4}
+http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu$ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/jdbj/jd_tcck.js,requires-body=true, timeout=60, tag=获取cookie, enable={arg1}
+http-response ^https:\/\/in\.m\.jd\.com\/product\/.+?\.html script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/jdbj/jd_hsxq.js, requires-body=true, timeout=60, tag=深色详情比价, enable={arg2}, argument="disable_notice=false"
+http-response ^https:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/jdbj/jd_qsxq.js, tag=浅色详情比价, requires-body=true, enable={arg3}
+http-request ^https:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/jdbj/jd_tcck.js, tag=弹窗历史最低, enable={arg4}

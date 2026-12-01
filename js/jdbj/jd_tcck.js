@@ -20,6 +20,7 @@ const consolelog = false;
 const url = $request.url;
 const $ = new Env("京东比价");
 const manmanbuy_key = 'manmanbuy_val';
+const mmb_version = $.getdata('mmb_v') || 'V1';
 const path = '/baoliao/center/menu'
 var regex = /product\/graphext\/(\d+)\.html/;
 var match = url.match(regex);
@@ -114,10 +115,23 @@ if (url.indexOf(path) != -1) {
 
 function getck() {
     const ck = $.getdata(manmanbuy_key);
-    if (!ck) return $.msg($.name, '请先打开【慢慢买】APP--我的', '请确保已成功获取ck'), null;
-    const c_mmbDevId = parseQueryString(ck)?.c_mmbDevId;
-    $.log('慢慢买c_mmbDevId：', c_mmbDevId);
-    return c_mmbDevId || ($.msg($.name, '数据异常', '请联系脚本作者检查ck格式'), null);
+
+    if (!ck) {
+        $.msg($.name, '请先打开【慢慢买】APP--我的', '请确保已成功获取ck');
+        throw new Error('未获取到慢慢买CK');
+    }
+
+    const Params = parseQueryString(ck);
+
+    if (!Params || !Params.c_mmbDevId) {
+        $.msg($.name, '数据异常', '请联系脚本作者检查CK格式');
+        throw new Error('慢慢买CK格式异常');
+    }
+
+    const keysToDelete = ["c_ctrl", "methodName", "level", "t", "token"];
+    keysToDelete.forEach(key => delete Params[key]);
+
+    return Params;
 }
 
 function lowerMsgs(single) {
@@ -191,189 +205,230 @@ function historySummary(result) {
     return getJdData(listPriceDetail);
 }
 
-
-const request_history_price = (id) => {
-    const getmmCK = getck();
-
-    if (!getmmCK) {
-        throw new Error("未获取到慢慢买设备ID");
+// 慢慢买请求：使用完整 CK 参数生成签名
+async function mmbRequest(Params, url) {
+    if (!$.manmanbuy) {
+        $.manmanbuy = getck();
     }
 
-    $.log("[比价调试] CK读取成功");
-    $.log("[比价调试] 当前商品SKU：" + id);
+    const SECRET_KEY = '3E41D1331F5DDAFCD0A38FE2D52FF66F';
 
-    const buildMultipart = (fields) => {
-        const boundary =
-            "----WebKitFormBoundary" + Math.random().toString(36).substr(2);
-
-        let body = "";
-
-        for (const [name, value] of Object.entries(fields)) {
-            body += `--${boundary}\r\n`;
-            body += `Content-Disposition: form-data; name="${name}"\r\n\r\n`;
-            body += `${value}\r\n`;
-        }
-
-        body += `--${boundary}--\r\n`;
-
-        return { body, boundary };
+    const requestBody = {
+        ...$.manmanbuy,
+        ...Params,
+        t: Date.now().toString()
     };
 
-    const shareBody = {
-        methodName: "trendJava",
-        spbh: `1|${id}`,
-        url: `https://item.jd.com/${id}.html`,
-        t: Date.now().toString(),
-        c_appver: "4.8.3.1",
-        c_mmbDevId: getmmCK,
-    };
-
-    shareBody.token = md5(
+    requestBody.token = md5(
         encodeURIComponent(
-            "3E41D1331F5DDAFCD0A38FE2D52FF66F" +
-            jsonToCustomString(shareBody) +
-            "3E41D1331F5DDAFCD0A38FE2D52FF66F"
+            SECRET_KEY +
+            jsonToCustomString(requestBody) +
+            SECRET_KEY
         )
     ).toUpperCase();
 
-    const headers = {
-        "Content-Type": "application/x-www-form-urlencoded; charset=utf-8",
-        "User-Agent":
-            "Mozilla/5.0 (iPhone; CPU iPhone OS 13_1_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 - mmbWebBrowse - ios",
+    const res = await $http({
+        method: 'post',
+        url,
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8',
+            'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 - mmbWebBrowse - ios'
+        },
+        body: jsonToQueryString(requestBody)
+    });
+
+    return res.json();
+}
+
+// V2 专用：获取 stteId
+async function get_stteId(searchKey) {
+    return await mmbRequest({
+        methodName: 'commonMethod',
+        searchKey,
+        scene: 'TrendHomeUnInput',
+        c_ctrl: 'Tabs'
+    }, 'https://apapia-common.manmanbuy.com/SiteCommand/parse');
+}
+
+// 获取商品基本信息
+async function get_spbh(link, stteId, version) {
+    const base = 'https://apapia-history-weblogic.manmanbuy.com/basic';
+
+    const url = version === 'V2'
+        ? `${base}/v2/getItemBasicInfo`
+        : `${base}/getItemBasicInfo`;
+
+    return await mmbRequest({
+        methodName: 'getHistoryInfoJava',
+        searchKey: link,
+        c_ctrl: 'Tabs',
+        ...(version === 'V2' ? { stteId } : {})
+    }, url);
+}
+
+// 获取历史价格趋势
+async function get_jiagequshi(link, spbh) {
+    return await mmbRequest({
+        methodName: 'getHistoryTrend2021',
+        url: link,
+        spbh,
+        c_ctrl: 'TrendDetailScene',
+        callPos: 'trend_detail',
+        currentScene: 'TrendDetailRecent',
+        eventName: '查询商品历史价格',
+        pagecFrom: 'TrendHomeUnInput',
+        chartStyleTest: 'testA'
+    }, 'https://apapia-history-weblogic.manmanbuy.com/history/v2/getHistoryTrend');
+}
+
+// 获取历史价格备注及明细
+async function get_priceRemark(jiagequshiyh) {
+    return await mmbRequest({
+        methodName: 'priceRemarkJava',
+        jiagequshiyh,
+        c_ctrl: 'TrendDetailScene'
+    }, 'https://apapia-history-weblogic.manmanbuy.com/history/priceRemark');
+}
+
+// 检查慢慢买接口返回结果
+function checkRes(res, desc) {
+    if (!res || res.ok !== 1) {
+        throw new Error(
+            `慢慢买${desc}失败：${res?.msg || '接口未返回有效数据'}`
+        );
+    }
+    return res;
+}
+
+// 按详情版流程获取历史价格
+async function request_history_price(id) {
+    const version = mmb_version === 'V2' ? 'V2' : 'V1';
+    const JD_Url = `https://item.jd.com/${id}.html`;
+
+    let link = JD_Url;
+    let stteId;
+
+    if (version === 'V2') {
+        const parse = checkRes(
+            await get_stteId(JD_Url),
+            '获取商品解析信息'
+        );
+
+        link = parse.result?.link;
+        stteId = parse.result?.stteId;
+
+        if (!link || !stteId) {
+            throw new Error('V2商品解析信息不完整');
+        }
+    }
+
+    const basic = checkRes(
+        await get_spbh(link, stteId, version),
+        '获取商品基本信息'
+    );
+
+    const itemLink = basic.result?.url;
+    const spbh = basic.result?.spbh;
+
+    if (!itemLink || !spbh) {
+        throw new Error('商品基本信息不完整');
+    }
+
+    const trend = checkRes(
+        await get_jiagequshi(itemLink, spbh),
+        '获取历史价格趋势'
+    );
+
+    if (!trend.result?.trend) {
+        throw new Error('历史价格趋势数据为空');
+    }
+
+    const remark = checkRes(
+        await get_priceRemark(trend.result.trend),
+        '获取历史价格明细'
+    );
+
+    return {
+        trend: trend,
+        remark: remark
     };
+}
 
-    const reqShare = {
-        method: "post",
-        url: "https://apapia-history-weblogic.manmanbuy.com/app/share",
-        headers,
-        body: jsonToQueryString(shareBody),
-    };
-
-    $.log("[比价调试] 第一步：请求慢慢买分享接口");
-
-    return $http(reqShare)
-        .then((res) => {
-            $.log("[比价调试] 分享接口响应成功");
-
-            const { msg, code, data } = res.json();
-
-            $.log("[比价调试] 分享接口业务码：" + code);
-
-            if (code !== 2000) {
-                throw new Error("慢慢买分享接口：" + msg);
-            }
-
-            if (!data) {
-                throw new Error("慢慢买分享接口没有返回数据");
-            }
-
-            return new URL(data).searchParams;
-        })
-        .then((params) => {
-            $.log("[比价调试] 第二步：取得分享参数");
-
-            const fields = {
-                shareId: params.get("shareId"),
-                sign: params.get("sign"),
-                spbh: params.get("spbh"),
-                url: params.get("url"),
-            };
-
-            if (!fields.shareId || !fields.sign) {
-                throw new Error("分享参数不完整");
-            }
-
-            const { body, boundary } = buildMultipart(fields);
-
-            const reqTrendData = {
-                method: "post",
-                url: "https://apapia-history-weblogic.manmanbuy.com/h5/share/trendData",
-                headers: {
-                    "content-type": `multipart/form-data; boundary=${boundary}`,
-                },
-                body,
-            };
-
-            $.log("[比价调试] 第三步：请求历史价格接口");
-
-            return $http(reqTrendData);
-        })
-        .then((res) => {
-            $.log("[比价调试] 历史价格接口响应成功");
-
-            const data = res.json();
-
-            $.log("[比价调试] 历史价格业务状态：" + data.ok);
-
-            return data;
-        });
-};
 
 
 (async () => {
     try {
-        $.log("[比价调试] 开始处理历史价格数据");
+        $.log("[比价调试] 开始查询慢慢买历史最低价");
 
-        let id = match[1];
-        let data = await request_history_price(id);
-
-        $.log("[比价调试] 历史价格数据已返回");
-        $.log("[比价调试] 数据状态：" + (data ? data.ok : "无数据"));
-
-        if (data) {
-            if (data.ok === 1) {
-                $.log("[比价调试] 开始解析价格结果");
-
-                data = data.result;
-
-$.log("========== priceRemark 原始数据 ==========");
-$.log(JSON.stringify(data.priceRemark));
-$.log("==========================================");
-
-                if (!data) {
-                    throw new Error("历史价格 result 为空");
-                }
-
-    // 获取商品名称
-               const productName = data.trendData?.title || "京东商品";
-
-  // 获取历史最低价和日期
-               const lowestPrice = data.priceRemark?.lowestPrice;
-               const lowestDateRaw = data.priceRemark?.lowestDate?.slice(0, 10);
-               let lowestDate = "";
-               if (lowestDateRaw) {
-               const [y, m, d] = lowestDateRaw.split("-");
-               lowestDate = `${y}年${Number(m)}月${Number(d)}日`;
-               }
-
-// 生成简洁通知
-       const message = `历史最低价：${lowestPrice}元（${lowestDate || "日期未知"}）`;
-
-$.msg(productName, message);
-
-              $.msg(productName, message, detail);
-
-            } else if (data.ok === 0 && data.msg) {
-                $.log("[比价调试] 慢慢买返回提示：" + data.msg);
-
-                const message = "慢慢买提示您：" + data.msg;
-                $.msg("比价结果", "", message);
-
-                $.log("[比价调试] 提示弹窗调用完成");
-            } else {
-                $.log("[比价调试] 未识别的数据状态：" + data.ok);
-            }
-        } else {
-            $.log("[比价调试] 历史价格接口没有返回数据");
+        if (!match || !match[1]) {
+            throw new Error("无法识别京东商品编号");
         }
 
+        const id = match[1];
+
+        // 调用详情页版的历史价格查询流程
+        const data = await request_history_price(id);
+
+        if (!data || !data.remark) {
+            throw new Error("慢慢买没有返回历史价格数据");
+        }
+
+        // 读取详情页版返回的历史价格明细
+        const list = data.remark?.remark?.ListPriceDetail;
+
+        if (!Array.isArray(list)) {
+            throw new Error("历史价格明细格式异常");
+        }
+
+        // 只提取真正的历史最低价
+        const lowest = list.find(item => item.Name === "历史最低价");
+
+        if (!lowest || lowest.Price === undefined || lowest.Price === "") {
+            throw new Error("没有找到历史最低价记录");
+        }
+
+        const price = Number(lowest.Price);
+
+        if (!Number.isFinite(price) || price <= 0) {
+            throw new Error("历史最低价数据异常");
+        }
+
+        // 格式化价格
+        const lowestPrice = price.toFixed(2);
+
+        // 格式化日期
+        let lowestDate = lowest.Date || "日期未知";
+
+        if (lowestDate !== "日期未知") {
+            const dateMatch = String(lowestDate).match(/^(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})/);
+
+            if (dateMatch) {
+                lowestDate = `${dateMatch[1]}年${Number(dateMatch[2])}月${Number(dateMatch[3])}日`;
+            }
+        }
+
+        // 商品名称：优先读取接口返回的名称
+        const productName =
+            data.trend?.result?.title ||
+            data.remark?.remark?.title ||
+            "京东商品";
+
+        const message = `历史最低价：${lowestPrice}元（${lowestDate}）`;
+
+        $.log("========== 历史最低价查询成功 ==========");
+        $.log(`商品：${productName}`);
+        $.log(`历史最低价：${lowestPrice}元`);
+        $.log(`最低价日期：${lowestDate}`);
+
+        // 只发送一条通知
+        $.msg(productName, message);
+
     } catch (e) {
-        $.log("[比价调试] 处理异常：" + String(e));
-        $.log("[比价调试] 异常堆栈：" + (e.stack || "无"));
+        $.log(`[比价调试] 查询失败：${e.message}`);
+        $.msg("京东比价查询失败", "请检查慢慢买CK或接口数据", e.message);
+
     } finally {
-        $.log("[比价调试] 准备释放京东请求");
         $done({});
-        $.log("[比价调试] 京东请求已释放");
     }
 })();
 

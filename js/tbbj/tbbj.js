@@ -1,27 +1,4 @@
 /*
-[Plugin]
-淘宝历史价格测试 = script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/tbbj/tb_test.js, timeout=60, enabled=true
-
-[MITM]
-hostname = apapia-sqk-weblogic.manmanbuy.com, uland.taobao.com, item.taobao.com, detail.tmall.com
-*/
-
-/*
-[rewrite_local]
-# 淘宝/天猫商品页面触发历史价查询
-http-request ^https:\/\/(uland\.taobao\.com\/item\/edetail|item\.taobao\.com\/item\.htm|detail\.tmall\.com\/item\.htm) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/tbbj/tb_test.js, timeout=60, tag=淘宝慢慢买测试
-
-# 捕获慢慢买 CK
-http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu$ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/tbbj/tb_test.js, requires-body=true, timeout=60, tag=慢慢买CK捕获
-*/
-
-/*
-淘宝 / 天猫慢慢买历史价格测试版
-用途：
-1. 捕获慢慢买 CK
-2. 打开淘宝/天猫商品链接时自动触发历史价查询
-3. 输出接口原始响应，供下一步分析
-
 注意：本版为测试脚本，暂不保证接口签名参数已完全适配淘宝。
 */
 

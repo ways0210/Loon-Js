@@ -1,17 +1,17 @@
-#!name=京东比价（三合一）
-#!desc=弹窗历史最低价，浅色详情比价，深色详情比价, 抓取ck，切记两个详情比价不要同时开。详情比价和弹窗历史最低，均为下滑至商品详情页触发，\n1.打开慢慢买APP-我的页面（无需登录）获取cookie,会通知获取ck成功。
+#!name=淘宝
+#!desc=淘宝
 #!author=@ways0210
 #!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/jingdong.PNG
 #!date=2026-12-02
 
-[rewrite_local]
-# 淘宝/天猫商品页面触发历史价查询
-http-request ^https:\/\/(uland\.taobao\.com\/item\/edetail|item\.taobao\.com\/item\.htm|detail\.tmall\.com\/item\.htm) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/tbbj/tb_test.js, timeout=60, tag=淘宝慢慢买测试
 
-[Plugin]
-淘宝历史价格测试 = script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/tbbj/tb_test.js, timeout=60, enabled=true
-捕获慢慢买 CK
-http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu$ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/tbbj/tb_test.js, requires-body=true, timeout=60, tag=慢慢买CK捕获
+
 
 [mitm]
 hostname = apapia-sqk-weblogic.manmanbuy.com, uland.taobao.com, item.taobao.com, detail.tmall.com
+
+[Script]
+淘宝历史价格测试 = script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/tbbj/tb_test.js, timeout=60, enabled=true
+http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu$ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/tbbj/tb_test.js, requires-body=true, timeout=60, tag=慢慢买CK捕获
+http-request ^https:\/\/(uland\.taobao\.com\/item\/edetail|item\.taobao\.com\/item\.htm|detail\.tmall\.com\/item\.htm) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/tbbj/tb_test.js, timeout=60, tag=淘宝慢慢买测试
+

@@ -1,6 +1,8 @@
 /**
  * ==========================================
- * 综合快递查询 V1.2
+ * 综合快递查询 V1.3
+ * 修复顺丰快递识别为菜鸟裹裹
+ * =======================================
  * 运行环境：Loon 3.5.3
  * 数据来源：Tmini 快递接口
  * 作者：@ways0210
@@ -309,23 +311,92 @@ function isSigned(pkg) {
     "COMPLETE"
   ].includes(state);
 }
-// ==========================================
-// 6. 识别实际快递公司
-// ==========================================
-function getCompany(pkg, details) {
-  let company = pkg.cpName || "未知快递公司";
-  // 仅当接口识别为菜鸟裹裹，
-  // 且物流内容明确出现韵达名称时才修正
-  if (company === "菜鸟裹裹") {
-    const allContext = details
-      .map(item => item.context || "")
-      .join(" ");
-    if (/韵达快递|韵达速递/.test(allContext)) {
-      company = "韵达快递";
+
+// 
+//========================================
+// 6. 识别实际快递公司 V1.3
+// =======================================
+function getCompany(pkg, details, trackingNo) {
+
+  const apiCompany = pkg.cpName || "未知快递公司";
+
+  // 第一优先级：扫描完整物流轨迹
+  // details 通常按最新到最旧排列
+  const companyRules = [
+    {
+      name: "顺丰速运",
+      reg: /顺丰速运|顺丰快递|顺丰标快/
+    },
+    {
+      name: "极兔速递",
+      reg: /极兔速递|极兔快递/
+    },
+    {
+      name: "圆通速递",
+      reg: /圆通速递|圆通快递/
+    },
+    {
+      name: "京东物流",
+      reg: /京东物流|京东快递/
+    },
+    {
+      name: "韵达快递",
+      reg: /韵达快递|韵达速递/
+    },
+    {
+      name: "申通快递",
+      reg: /申通快递|申通速递/
+    },
+    {
+      name: "中通快递",
+      reg: /中通快递|中通速递/
+    },
+    {
+      name: "中国邮政",
+      reg: /中国邮政|邮政快递|EMS/
+    },
+    {
+      name: "德邦快递",
+      reg: /德邦快递|德邦物流/
+    }
+  ];
+
+  // 逐条扫描物流轨迹
+  for (const detail of details) {
+
+    const context = String(detail.context || "");
+
+    for (const rule of companyRules) {
+
+      if (rule.reg.test(context)) {
+        return rule.name;
+      }
+
     }
   }
-  return company;
+
+  // 第二优先级：根据单号前缀识别
+  const no = String(trackingNo || "").trim().toUpperCase();
+
+  const prefixRules = [
+    { reg: /^SF/, name: "顺丰速运" },
+    { reg: /^JT/, name: "极兔速递" },
+    { reg: /^YT/, name: "圆通速递" },
+    { reg: /^JD/, name: "京东物流" }
+  ];
+
+  for (const rule of prefixRules) {
+
+    if (rule.reg.test(no)) {
+      return rule.name;
+    }
+
+  }
+
+  // 第三优先级：保留 Tmini 接口原始结果
+  return apiCompany;
 }
+
 // ==========================================
 // 7. 处理单个快递
 // ==========================================
@@ -346,7 +417,7 @@ async function processTrack(item, stateData) {
   }
   const pkg = result.data;
   const details = pkg.trackingDetails || [];
-  const company = getCompany(pkg, details);
+ const company = getCompany(pkg, details, no);
   const latest = details.length
     ? details[0]
     : {

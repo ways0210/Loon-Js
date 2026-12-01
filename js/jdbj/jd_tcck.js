@@ -356,7 +356,7 @@ async function request_history_price(id) {
 
 
 
-(async () => {
+if (match) {(async () => {
     try {
         $.log("[比价调试] 开始查询慢慢买历史最低价");
 
@@ -434,6 +434,9 @@ if (!Number.isFinite(price) || price <= 0) {
         $done({});
     }
 })();
+} else {
+    $done({});
+}
 
 
 

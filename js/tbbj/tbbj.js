@@ -6,7 +6,7 @@
 hostname = apapia-sqk-weblogic.manmanbuy.com, uland.taobao.com, item.taobao.com, detail.tmall.com
 */
 
-
+/*
 [rewrite_local]
 # 淘宝/天猫商品页面触发历史价查询
 http-request ^https:\/\/(uland\.taobao\.com\/item\/edetail|item\.taobao\.com\/item\.htm|detail\.tmall\.com\/item\.htm) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/tbbj/tb_test.js, timeout=60, tag=淘宝慢慢买测试

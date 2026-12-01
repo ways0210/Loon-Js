@@ -1,7 +1,7 @@
 /*
-# 2026-12-014
+# 2026-12-01
 # 修复失效  
-# 目前支持 京东App 16.1.90 最新版
+# 支持 京东App版本 16.1.90
 # 使用方法和原来一样
 # 京东比价(弹窗通知版)
 #
@@ -390,11 +390,11 @@ if (!lowest) {
     throw new Error("没有找到历史最低价记录");
 }
 
-        const price = Number(lowest.Price);
+const price = parseFloat(String(lowest.Price).replace(/[^\d.-]/g, ""));
 
-        if (!Number.isFinite(price) || price <= 0) {
-            throw new Error("历史最低价数据异常");
-        }
+if (!Number.isFinite(price) || price <= 0) {
+    throw new Error("历史最低价数据异常");
+}
 
         // 格式化价格
         const lowestPrice = price.toFixed(2);

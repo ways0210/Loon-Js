@@ -1,5 +1,5 @@
 /*
-# 2026-12-01
+# 2026-12-011
 # 修复失效  
 # 目前支持 京东App 16.1.90 最新版
 # 使用方法和原来一样
@@ -325,6 +325,13 @@ const request_history_price = (id) => {
                 $.log("[比价调试] 开始解析价格结果");
 
                 data = data.result;
+
+$.log("========== 最低价数据诊断 ==========");
+$.log("SKU：" + id);
+$.log("最低价字段：" + JSON.stringify(data.priceRemark?.lowestPrice));
+$.log("最低价日期：" + JSON.stringify(data.priceRemark?.lowestDate));
+$.log("价格记录：" + JSON.stringify(data.priceRemark?.ListPriceDetail));
+$.log("================================");
 
                 if (!data) {
                     throw new Error("历史价格 result 为空");

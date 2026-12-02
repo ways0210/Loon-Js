@@ -3,7 +3,7 @@
 #!author=ways0210
 #!loon_version=3.5.3
 #!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10000.PNG
-
+/*
 获取方式：网页打开  https://e.dlife.cn/index.do 登录
 ===================
 [MITM]
@@ -17,9 +17,9 @@ http-request ^https:\/\/e\.dlife\.cn\/user\/loginMiddle tag=电信登录地址, 
 http-response ^https:\/\/e\.dlife\.cn\/user\/loginMiddle tag=捕获SSON, script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10000/10000ck.js
 
 ===================
+*/
 
 
- */
 
 const APIKey = "yy_10000";
 const $ = new API(APIKey, true);
@@ -27,7 +27,7 @@ if ($request) GetCookie();
 
 function GetCookie() {
   if ($request.url.indexOf("https://e.dlife.cn/user/loginMiddle") !== -1) {
-    $.login_url = $request.url.match(/(http.+)&sign/)[1];
+    $.login_url = $request.url;
     $.write($.login_url, `china_telecom_loginUrl`);
     $.notify(`中国电信`, `登录地址获取成功`, $.login_url);
     $.info(`登录地址：${$.login_url}`);

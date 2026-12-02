@@ -1,6 +1,6 @@
 
 /*
- * 淘宝慢慢买基础信息测试版 V2
+ * 淘宝慢慢买基础信息测试版 V3
  * 本版只测试商品识别，不查询历史走势
  */
 
@@ -8,7 +8,7 @@ const $ = new Env("淘宝慢慢买测试");
 const url = ($request && $request.url) || "";
 
 const CK_KEY = "manmanbuy_val";
-const API_URL = "https://apapia-history-weblogic.manmanbuy.com/basic/getItemBasicInfoForPop";
+const API_URL = "https://apapia-history-weblogic.manmanbuy.com/basic/getItemBasicInfo";
 
 const SECRET_KEY = "3E41D1331F5DDAFCD0A38FE2D52FF66F";
 
@@ -96,26 +96,22 @@ async function runTest() {
         $.log("整理后的商品链接：" + productUrl);
 
         // 按照实际抓包的基础信息请求组织参数
-        const params = {
-            ...ckParams,
-            methodName: "trendJava",
-            searchKey: productUrl,
-            groupName: "default",
-            isBaoliaoTestGroup: "false",
-            c_ctrl: "Tabs",
-            jsoncallback: "?",
-            sign: "92DC110327264E6A",
-            t: Date.now().toString()
-        };
+const params = {
+    ...ckParams,
+    methodName: "getHistoryInfoJava",
+    searchKey: productUrl,
+    c_ctrl: "Tabs",
+    t: Date.now().toString()
+};
 
-        // 使用京东版已经验证的签名算法
-        params.token = md5(
-            encodeURIComponent(
-                SECRET_KEY +
-                jsonToCustomString(params) +
-                SECRET_KEY
-            )
-        ).toUpperCase();
+// 沿用京东版的 Token 生成方式
+params.token = md5(
+    encodeURIComponent(
+        SECRET_KEY +
+        jsonToCustomString(params) +
+        SECRET_KEY
+    )
+).toUpperCase();
 
         $.log("请求参数数量：" + Object.keys(params).length);
         $.log("开始请求慢慢买商品基础信息接口……");

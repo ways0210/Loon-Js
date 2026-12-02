@@ -1,6 +1,6 @@
 /**
  * 慢慢买淘宝历史价格回传测试
- * V4.0
+ * V4.01
  *
  * 测试目标：
  * 1. 请求慢慢买历史优惠记录接口
@@ -110,7 +110,7 @@ function request() {
 
     if (json.code !== 2000 || !json.result) {
       log("接口返回异常：" + JSON.stringify(json));
-      $notify(TAG, "接口未返回有效数据", json.msg || "请检查日志");
+      $notification.post(TAG, "接口未返回有效数据", json.msg || "请检查日志");
       return;
     }
 
@@ -124,7 +124,7 @@ function request() {
 
     if (!items.length) {
       log("没有获取到历史价格记录");
-      $notify(TAG, "没有历史价格数据", "请检查商品编号和查询参数");
+      $notification.post(TAG, "没有历史价格数据", "请检查商品编号和查询参数");
       return;
     }
 
@@ -153,7 +153,7 @@ function request() {
 
     log("完整数据回传成功");
 
-    $notify(
+    $notification.post(
       TAG,
       "历史数据回传成功",
       "返回记录：" + items.length +
@@ -164,7 +164,7 @@ function request() {
 
   } catch (e) {
     log("执行异常：" + e.message);
-    $notify(TAG, "测试失败", e.message);
+    $notification.post(TAG, "测试失败", e.message);
   }
 
   $done();

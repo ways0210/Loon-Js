@@ -1,19 +1,23 @@
+
 /*
-注意：本版为测试脚本，暂不保证接口签名参数已完全适配淘宝。
-*/
+ * 淘宝慢慢买基础信息测试版 V2
+ * 本版只测试商品识别，不查询历史走势
+ */
 
 const $ = new Env("淘宝慢慢买测试");
-const url = $request.url || "";
+const url = ($request && $request.url) || "";
 
 const CK_KEY = "manmanbuy_val";
-const API_URL = "https://apapia-history-weblogic.manmanbuy.com/history/v3/getHistoryTrend";
+const API_URL = "https://apapia-history-weblogic.manmanbuy.com/basic/getItemBasicInfoForPop";
+
 const SECRET_KEY = "3E41D1331F5DDAFCD0A38FE2D52FF66F";
 
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 15_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 - mmbWebBrowse - ios";
 
-// --------------------
+// ==============================
 // 1. 捕获慢慢买 CK
-// --------------------
+// ==============================
+
 if (url.includes("/baoliao/center/menu")) {
     try {
         const body = $request.body || "";
@@ -21,14 +25,19 @@ if (url.includes("/baoliao/center/menu")) {
         if (!body) {
             $.log("CK捕获失败：请求体为空");
         } else {
-            $.setdata(body, CK_KEY);
-
             const params = parseQueryString(body);
-            $.setdata(params.c_mmbDevId || "", "慢慢买CK");
+
+            if (!params.c_mmbDevId) {
+                throw new Error("请求体中没有 c_mmbDevId");
+            }
+
+            $.setdata(body, CK_KEY);
+            $.setdata(params.c_mmbDevId, "慢慢买CK");
 
             $.log("慢慢买 CK 捕获成功");
-            $.log("参数数量：" + Object.keys(params).length);
-            $.msg("淘宝比价测试", "慢慢买 CK 捕获成功");
+            $.log("CK参数数量：" + Object.keys(params).length);
+
+            $.msg("淘宝比价测试", "慢慢买 CK 获取成功");
         }
     } catch (e) {
         $.log("CK捕获异常：" + e.message);
@@ -37,179 +46,233 @@ if (url.includes("/baoliao/center/menu")) {
     $done({});
 }
 
-// --------------------
-// 2. 识别淘宝/天猫商品链接
-// --------------------
-const isProduct =
+// ==============================
+// 2. 判断淘宝商品链接
+// ==============================
+
+else if (
     /uland\.taobao\.com\/item\/edetail/i.test(url) ||
     /item\.taobao\.com\/item\.htm/i.test(url) ||
-    /detail\.tmall\.com\/item\.htm/i.test(url);
-
-if (!isProduct) {
-    $done({});
-} else {
-    (async () => {
-        try {
-            $.log("========== 淘宝历史价测试 ==========");
-            $.log("商品链接：" + url);
-
-            const ck = $.getdata(CK_KEY);
-            if (!ck) {
-                throw new Error("没有慢慢买 CK，请先打开慢慢买 App 获取 CK");
-            }
-
-            const ckParams = parseQueryString(ck);
-            if (!ckParams.c_mmbDevId) {
-                throw new Error("CK 中缺少 c_mmbDevId，请重新获取 CK");
-            }
-
-            // 清理 CK 中旧的动态请求参数
-            delete ckParams.methodName;
-            delete ckParams.level;
-            delete ckParams.t;
-            delete ckParams.token;
-            delete ckParams.c_ctrl;
-
-            // 淘宝商品链接统一作为查询目标
-            const productUrl = normalizeProductUrl(url);
-
-            // 注意：接口抓包中的 url 参数是双重编码形式。
-            // 后续 form 编码会再编码一次，因此这里先编码一层。
-            const params = {
-                ...ckParams,
-
-                methodName: "getHistoryTrend2021",
-                url: encodeURIComponent(productUrl),
-                callPos: "trend_detail",
-                currentScene: "TrendDetailRecent",
-                eventName: "剪切板_立即查询",
-                pagecFrom: "TrendAlertComponent",
-                chartStyleTest: "testA",
-
-                jdAuth: "false",
-                jdConfirmGroup: "default",
-                jdOrgConfirmGroup: "default",
-
-                // 抓包中出现的 sign，先作为测试参数
-                sign: "92DC110327264E6A",
-
-                // 搜索词先使用商品链接，后续根据接口返回再调整
-                searchKey: encodeURIComponent(productUrl),
-
-                c_app: "mmb",
-                t: Date.now().toString()
-            };
-
-            // 生成慢慢买 token
-            params.token = md5(
-                encodeURIComponent(
-                    SECRET_KEY +
-                    jsonToCustomString(params) +
-                    SECRET_KEY
-                )
-            ).toUpperCase();
-
-            const body = jsonToQueryString(params);
-
-            $.log("商品链接已整理");
-            $.log("请求参数数量：" + Object.keys(params).length);
-            $.log("开始请求慢慢买历史走势接口……");
-
-            const result = await postRequest(API_URL, body);
-
-            $.log("========== 接口返回 ==========");
-            $.log("HTTP状态：" + result.status);
-            $.log("返回长度：" + result.body.length);
-            $.log("原始响应内容：");
-            $.log(result.body.slice(0, 12000));
-
-            let data = result.body;
-
-            // 兼容 JSONP 返回
-            data = data.replace(/^\?\(/, "").replace(/\);?$/, "");
-
-            try {
-                const json = JSON.parse(data);
-
-                $.log("========== JSON解析结果 ==========");
-                $.log(JSON.stringify(json));
-
-                if (json.ok === 1) {
-                    $.msg("淘宝历史价测试", "接口请求成功，请查看日志中的返回数据");
-                } else {
-                    $.msg(
-                        "淘宝历史价测试",
-                        "接口已返回，但暂未成功",
-                        json.msg || "请查看日志"
-                    );
-                }
-            } catch (e) {
-                $.log("响应暂时无法按标准 JSON 解析：" + e.message);
-                $.msg("淘宝历史价测试", "已收到接口响应，请查看日志");
-            }
-
-        } catch (e) {
-            $.log("========== 查询失败 ==========");
-            $.log(e.message);
-            $.msg("淘宝历史价测试失败", e.message);
-        } finally {
-            $done({});
-        }
-    })();
+    /detail\.tmall\.com\/item\.htm/i.test(url)
+) {
+    runTest();
 }
 
-// --------------------
-// 3. HTTP POST
-// --------------------
+else {
+    $done({});
+}
+
+// ==============================
+// 3. 基础信息接口测试
+// ==============================
+
+async function runTest() {
+    try {
+        $.log("========== 淘宝基础信息测试 V2 ==========");
+        $.log("捕获链接：" + url);
+
+        const ck = $.getdata(CK_KEY);
+
+        if (!ck) {
+            throw new Error("没有慢慢买 CK，请先获取 CK");
+        }
+
+        const ckParams = parseQueryString(ck);
+
+        if (!ckParams.c_mmbDevId) {
+            throw new Error("CK缺少 c_mmbDevId，请重新获取");
+        }
+
+        // 清理旧请求参数
+        delete ckParams.methodName;
+        delete ckParams.level;
+        delete ckParams.t;
+        delete ckParams.token;
+        delete ckParams.c_ctrl;
+
+        // 整理淘宝商品链接
+        const productUrl = normalizeProductUrl(url);
+
+        $.log("整理后的商品链接：" + productUrl);
+
+        // 按照实际抓包的基础信息请求组织参数
+        const params = {
+            ...ckParams,
+            methodName: "trendJava",
+            searchKey: productUrl,
+            groupName: "default",
+            isBaoliaoTestGroup: "false",
+            c_ctrl: "Tabs",
+            jsoncallback: "?",
+            sign: "92DC110327264E6A",
+            t: Date.now().toString()
+        };
+
+        // 使用京东版已经验证的签名算法
+        params.token = md5(
+            encodeURIComponent(
+                SECRET_KEY +
+                jsonToCustomString(params) +
+                SECRET_KEY
+            )
+        ).toUpperCase();
+
+        $.log("请求参数数量：" + Object.keys(params).length);
+        $.log("开始请求慢慢买商品基础信息接口……");
+
+        const result = await postRequest(
+            API_URL,
+            jsonToQueryString(params)
+        );
+
+        $.log("========== 基础信息接口响应 ==========");
+        $.log("HTTP状态：" + result.status);
+        $.log("响应长度：" + result.body.length);
+
+        const json = parseResponse(result.body);
+
+        if (!json) {
+            $.log("原始响应内容：");
+            $.log(result.body.slice(0, 10000));
+            throw new Error("接口响应不是有效 JSON，请查看日志");
+        }
+
+        $.log("接口返回内容：");
+        $.log(JSON.stringify(json));
+
+        const data = json.result || json.data || {};
+
+        $.log("========== 商品识别结果 ==========");
+        $.log("接口code：" + (json.code || "无"));
+        $.log("接口ok：" + (json.ok || "无"));
+        $.log("接口msg：" + (json.msg || "无"));
+        $.log("商品名称：" + (data.title || "未返回"));
+        $.log("商品标识spbh：" + (data.spbh || "未返回"));
+        $.log("慢慢买商品链接：" + (data.url || data.link || "未返回"));
+        $.log("当前价格：" + (data.currentPrice || "未返回"));
+        $.log("历史最低价：" + (data.lowerPriceyh || "未返回"));
+
+        if (
+            json.ok === 1 ||
+            json.code === 2000 ||
+            json.code === "2000"
+        ) {
+            $.msg(
+                "淘宝商品识别成功",
+                data.title || "已取得商品信息",
+                "spbh：" + (data.spbh || "未返回")
+            );
+        } else {
+            $.msg(
+                "淘宝商品识别返回",
+                json.msg || "请查看日志",
+                "接口已响应，但尚未确认识别成功"
+            );
+        }
+
+    } catch (e) {
+        $.log("========== 测试失败 ==========");
+        $.log(e.message);
+        $.msg("淘宝基础信息测试失败", e.message);
+
+    } finally {
+        $done({});
+    }
+}
+
+// ==============================
+// 4. 商品链接整理
+// ==============================
+
+function normalizeProductUrl(input) {
+    let value = String(input || "");
+
+    try {
+        value = decodeURIComponent(value);
+    } catch (e) {}
+
+    // 普通淘宝和天猫链接只保留商品ID
+    if (
+        /item\.taobao\.com\/item\.htm/i.test(value) ||
+        /detail\.tmall\.com\/item\.htm/i.test(value)
+    ) {
+        const match = value.match(/[?&]id=(\d+)/);
+
+        if (match) {
+            return "https://item.taobao.com/item.htm?id=" + match[1];
+        }
+    }
+
+    // Uland链接保留原始商品标识
+    return value;
+}
+
+// ==============================
+// 5. 慢慢买 POST 请求
+// ==============================
+
 function postRequest(api, body) {
     return new Promise((resolve, reject) => {
+        let finished = false;
+
+        const timer = setTimeout(() => {
+            if (finished) return;
+            finished = true;
+            reject(new Error("请求超时：60秒内没有收到接口响应"));
+        }, 60000);
+
         $httpClient.post({
             url: api,
             headers: {
-                "Content-Type": "application/x-www-form-urlencoded; charset=utf-8",
+                "Content-Type": "application/x-www-form-urlencoded;charset=utf-8",
                 "User-Agent": UA
             },
-            body: body,
-            timeout: 30
+            body: body
         }, (error, response, data) => {
+            if (finished) return;
+
+            finished = true;
+            clearTimeout(timer);
+
             if (error) {
-                reject(new Error("HTTP请求失败：" + error));
+                reject(new Error("HTTP请求失败：" + String(error)));
                 return;
             }
 
+            response = response || {};
+
             resolve({
-                status: response ? (response.statusCode || response.status || 0) : 0,
+                status: response.statusCode || response.status || 0,
                 body: data || ""
             });
         });
     });
 }
 
-// --------------------
-// 4. 商品链接整理
-// --------------------
-function normalizeProductUrl(input) {
-    let value = input;
+// ==============================
+// 6. 响应解析
+// ==============================
+
+function parseResponse(body) {
+    let text = String(body || "").trim();
+
+    // 兼容 JSONP 格式
+    if (!text) return null;
+
+    text = text.replace(/^[^(]*\(/, "");
+    text = text.replace(/\);?$/, "");
 
     try {
-        value = decodeURIComponent(value);
-    } catch (e) {}
-
-    // 去掉分享链接中可能附带的无关参数
-    if (/item\.taobao\.com\/item\.htm/i.test(value) ||
-        /detail\.tmall\.com\/item\.htm/i.test(value)) {
-        const id = value.match(/[?&]id=(\d+)/);
-        if (id) {
-            return "https://item.taobao.com/item.htm?id=" + id[1];
-        }
+        return JSON.parse(text);
+    } catch (e) {
+        return null;
     }
-
-    return value;
 }
 
-// --------------------
-// 5. CK 参数解析
-// --------------------
+// ==============================
+// 7. CK参数解析
+// ==============================
+
 function parseQueryString(str) {
     const result = {};
 
@@ -231,9 +294,10 @@ function parseQueryString(str) {
     return result;
 }
 
-// --------------------
-// 6. 请求参数编码
-// --------------------
+// ==============================
+// 8. 请求参数编码
+// ==============================
+
 function jsonToQueryString(obj) {
     return Object.keys(obj)
         .map(key =>
@@ -256,9 +320,10 @@ function jsonToCustomString(obj) {
         .join("");
 }
 
-// --------------------
-// 7. MD5
-// --------------------
+// ==============================
+// 9. MD5
+// ==============================
+
 function md5(input) {
     function add(x, y) {
         return (x + y) | 0;
@@ -296,8 +361,11 @@ function md5(input) {
     ];
 
     const constants = [];
+
     for (let i = 0; i < 64; i++) {
-        constants[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) | 0;
+        constants[i] = Math.floor(
+            Math.abs(Math.sin(i + 1)) * 4294967296
+        ) | 0;
     }
 
     const text = unescape(encodeURIComponent(String(input)));
@@ -330,6 +398,7 @@ function md5(input) {
 
         for (let i = 0; i < 16; i++) {
             const p = offset + i * 4;
+
             M[i] = (
                 bytes[p] |
                 (bytes[p + 1] << 8) |
@@ -368,18 +437,21 @@ function md5(input) {
 
     function hex(value) {
         let out = "";
+
         for (let i = 0; i < 4; i++) {
             out += ("0" + ((value >>> (i * 8)) & 255).toString(16)).slice(-2);
         }
+
         return out;
     }
 
     return hex(A0) + hex(B0) + hex(C0) + hex(D0);
 }
 
-// --------------------
-// 8. Loon 数据与通知
-// --------------------
+// ==============================
+// 10. Loon数据存储与通知
+// ==============================
+
 function Env(name) {
     this.name = name;
 

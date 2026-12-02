@@ -297,17 +297,25 @@
       "id": "10000Ck",
       "name": "中国电信",
       "keys": [
-        "china_telecom_cookie"
-      ],
+      "china_telecom_loginUrl",
+      "china_telecom_cookie"
+     ],
       "settings": [
-        {
-          "id": "china_telecom_cookie",
-          "name": "电信登录地址",
-          "val": null,
-          "type": "text",
-          "desc": ""
-        }
-      ],
+     {
+      "id": "china_telecom_loginUrl",
+      "name": "电信登录地址",
+      "val": null,
+      "type": "text",
+      "desc": "自动捕获的 loginMiddle 登录地址"
+    },
+    {
+      "id": "china_telecom_cookie",
+      "name": "电信 Cookie",
+      "val": null,
+      "type": "text",
+      "desc": "自动捕获的 SSON"
+      }
+    ],
       "author": "@ways0210",
       "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/10000",
       "icons": [

@@ -28,7 +28,7 @@ if ($request) GetCookie();
 function GetCookie() {
   if ($request.url.indexOf("https://e.dlife.cn/user/loginMiddle") !== -1) {
     $.login_url = $request.url;
-    $.write($.login_url, `china_telecom_loginUrl`);
+    $.write($.login_url, `#china_telecom_loginUrl`);
     $.notify(`中国电信`, `登录地址获取成功`, $.login_url);
     $.info(`登录地址：${$.login_url}`);
   }

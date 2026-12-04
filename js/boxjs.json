@@ -461,73 +461,73 @@
         {
           "id": "app1_name",
           "name": "APP1‑名称",
-          "type": "input",
+          "type": "text",
           "default": "Loon"
         },
         {
           "id": "app1_id",
           "name": "APP1‑AppID",
-          "type": "input",
+          "type": "text",
           "default": "1373567447"
         },
         {
           "id": "app1_country",
           "name": "APP1‑地区代码(例如CN/US/JP/HK)",
-          "type": "input",
+          "type": "text",
           "default": "US"
         },
         {
           "id": "app1_localVer",
           "name": "APP1‑本地版本",
-          "type": "input",
+          "type": "text",
           "default": "3.5.3"
         },
         {
           "id": "app2_name",
           "name": "APP2‑名称",
-          "type": "input",
+          "type": "text",
           "default": ""
         },
         {
           "id": "app2_id",
           "name": "APP2‑AppID",
-          "type": "input",
+          "type": "text",
           "default": ""
         },
         {
           "id": "app2_country",
           "name": "APP2‑地区代码(例如CN/US/JP/HK)",
-          "type": "input",
+          "type": "text",
           "default": "US"
         },
         {
           "id": "app2_localVer",
           "name": "APP2‑本地版本",
-          "type": "input",
+          "type": "text",
           "default": ""
         },
         {
           "id": "app3_name",
           "name": "APP3‑名称",
-          "type": "input",
+          "type": "text",
           "default": ""
         },
         {
           "id": "app3_id",
           "name": "APP3‑AppID",
-          "type": "input",
+          "type": "text",
           "default": ""
         },
         {
           "id": "app3_country",
           "name": "APP3‑地区代码(例如CN/US/JP/HK)",
-          "type": "input",
+          "type": "text",
           "default": "US"
         },
         {
           "id": "app3_localVer",
           "name": "APP3‑本地版本",
-          "type": "input",
+          "type": "text",
           "default": ""
         }
       ]
@@ -628,7 +628,7 @@
           "id": "express_api_key",
           "name": "Tmini API 调用密钥",
           "val": "",
-          "type": "input",
+          "type": "text",
           "desc": "填写 Tmini 后台申请的 API 令牌，请勿泄露"
         },
         {
@@ -660,117 +660,117 @@
         "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/kdcx.PNG"
       ]
     },
-  {
-  "id": "wsgw",
-  "name": "网上国网",
-  "keys": [
-    "sgcc_phone",
-    "sgcc_password",
-    "sgcc_sms_code",
-    "sgcc_account_index",
-    "sgcc_account_name",
-    "sgcc_month_range",
-    "sgcc_show_7days",
-    "sgcc_show_tier",
-    "sgcc_tier_thresholds"
-  ],
-  "descs_html": [
-    "第一次使用时先填写网上国网手机号和密码。保存后运行一次，等待验证码下发，然后填入验证码区域在保存一次即可。",
-    "户号索引从 0 开始：0 为第一个户号，1 为第二个户号。默认值为 1。",
-    "通知标题优先显示户号备注；备注为空时显示脱敏户号。",
-    "月账单范围默认最近 3 个月；近 7 日用电默认开启；阶梯明细默认关闭。",
-    "阶梯档位阈值支持 2400 或 2400,4100。当前脚本只展示接口真实返回的阶梯明细，不估算接口未返回的数据。"
-  ],
-  "settings": [
     {
-      "id": "sgcc_phone",
-      "name": "网上国网手机号",
-      "val": "",
-      "type": "text",
-      "desc": "填写网上国网登录手机号。"
-    },
-    {
-      "id": "sgcc_password",
-      "name": "网上国网登录密码",
-      "val": "",
-      "type": "text",
-      "desc": "填写网上国网登录密码。"
-    },
-    {
-      "id": "sgcc_sms_code",
-      "name": "短信验证码",
-      "val": "",
-      "type": "text",
-      "desc": "收到短信后填写验证码并保存；没有待验证短信时留空。"
-    },
-    {
-      "id": "sgcc_account_index",
-      "name": "户号索引",
-      "val": "1",
-      "type": "text",
-      "desc": "从 0 开始：0=第一个户号，1=第二个户号。默认 1。"
-    },
-    {
-      "id": "sgcc_account_name",
-      "name": "户号备注/名称",
-      "val": "",
-      "type": "text",
-      "desc": "可填写家庭、父母家等备注；留空则显示脱敏户号。"
-    },
-    {
-      "id": "sgcc_month_range",
-      "name": "近期月账单显示范围",
-      "val": "3",
-      "type": "selects",
-      "items": [
+      "id": "wsgw",
+      "name": "网上国网",
+      "keys": [
+        "sgcc_phone",
+        "sgcc_password",
+        "sgcc_sms_code",
+        "sgcc_account_index",
+        "sgcc_account_name",
+        "sgcc_month_range",
+        "sgcc_show_7days",
+        "sgcc_show_tier",
+        "sgcc_tier_thresholds"
+      ],
+      "descs_html": [
+        "第一次使用时先填写网上国网手机号和密码。保存后运行一次，等待验证码下发，然后填入验证码区域在保存一次即可。",
+        "户号索引从 0 开始：0 为第一个户号，1 为第二个户号。默认值为 1。",
+        "通知标题优先显示户号备注；备注为空时显示脱敏户号。",
+        "月账单范围默认最近 3 个月；近 7 日用电默认开启；阶梯明细默认关闭。",
+        "阶梯档位阈值支持 2400 或 2400,4100。当前脚本只展示接口真实返回的阶梯明细，不估算接口未返回的数据。"
+      ],
+      "settings": [
         {
-          "key": "0",
-          "label": "关闭"
+          "id": "sgcc_phone",
+          "name": "网上国网手机号",
+          "val": "",
+          "type": "text",
+          "desc": "填写网上国网登录手机号。"
         },
         {
-          "key": "3",
-          "label": "最近3个月"
+          "id": "sgcc_password",
+          "name": "网上国网登录密码",
+          "val": "",
+          "type": "text",
+          "desc": "填写网上国网登录密码。"
         },
         {
-          "key": "6",
-          "label": "最近6个月"
+          "id": "sgcc_sms_code",
+          "name": "短信验证码",
+          "val": "",
+          "type": "text",
+          "desc": "收到短信后填写验证码并保存；没有待验证短信时留空。"
         },
         {
-          "key": "all",
-          "label": "全部"
+          "id": "sgcc_account_index",
+          "name": "户号索引",
+          "val": "1",
+          "type": "text",
+          "desc": "从 0 开始：0=第一个户号，1=第二个户号。默认 1。"
+        },
+        {
+          "id": "sgcc_account_name",
+          "name": "户号备注/名称",
+          "val": "",
+          "type": "text",
+          "desc": "可填写家庭、父母家等备注；留空则显示脱敏户号。"
+        },
+        {
+          "id": "sgcc_month_range",
+          "name": "近期月账单显示范围",
+          "val": "3",
+          "type": "selects",
+          "items": [
+            {
+              "key": "0",
+              "label": "关闭"
+            },
+            {
+              "key": "3",
+              "label": "最近3个月"
+            },
+            {
+              "key": "6",
+              "label": "最近6个月"
+            },
+            {
+              "key": "all",
+              "label": "全部"
+            }
+          ],
+          "desc": "仅控制日志中月账单明细的显示范围。"
+        },
+        {
+          "id": "sgcc_show_7days",
+          "name": "近7日用电显示",
+          "val": true,
+          "type": "boolean",
+          "desc": "开启后显示接口已返回的近7日用电数据。"
+        },
+        {
+          "id": "sgcc_show_tier",
+          "name": "阶梯明细显示",
+          "val": false,
+          "type": "boolean",
+          "desc": "开启后仅展示接口实际返回的阶梯明细，不拆分、不推算。"
+        },
+        {
+          "id": "sgcc_tier_thresholds",
+          "name": "阶梯档位阈值",
+          "val": "2400,4100",
+          "type": "text",
+          "desc": "支持填写一个阈值（如 2400）或两个阈值（如 2400,4100）；当前版本不用于估算接口未返回的数据。"
         }
       ],
-      "desc": "仅控制日志中月账单明细的显示范围。"
-    },
-    {
-      "id": "sgcc_show_7days",
-      "name": "近7日用电显示",
-      "val": true,
-      "type": "boolean",
-      "desc": "开启后显示接口已返回的近7日用电数据。"
-    },
-    {
-      "id": "sgcc_show_tier",
-      "name": "阶梯明细显示",
-      "val": false,
-      "type": "boolean",
-      "desc": "开启后仅展示接口实际返回的阶梯明细，不拆分、不推算。"
-    },
-    {
-      "id": "sgcc_tier_thresholds",
-      "name": "阶梯档位阈值",
-      "val": "2400,4100",
-      "type": "text",
-      "desc": "支持填写一个阈值（如 2400）或两个阈值（如 2400,4100）；当前版本不用于估算接口未返回的数据。"
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/wsgw",
+      "icons": [
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/wsgw.PNG",
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/wsgw.PNG"
+      ],
+      "script": "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/wsgw/wsgw.js"
     }
-  ],
-  "author": "@ways0210",
-  "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/wsgw",
-  "icons": [
-    "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/wsgw.PNG",
-    "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/wsgw.PNG"
-  ],
-  "script": "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/wsgw/wsgw.js"
-   }
   ]
 }

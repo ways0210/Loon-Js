@@ -706,9 +706,9 @@
         {
           "id": "sgcc_account_index",
           "name": "户号索引",
-          "val": "1",
+          "val": "0",
           "type": "text",
-          "desc": "从 0 开始：0=第一个户号，1=第二个户号。默认 1。"
+          "desc": "从 0 开始：0=第一个户号，1=第二个户号。默认 0。"
         },
         {
           "id": "sgcc_account_name",

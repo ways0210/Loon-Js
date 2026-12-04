@@ -9,7 +9,7 @@
 // ==================== BoxJS 配置 ====================
 // 账号、密码、短信验证码、户号索引及显示选项均从 BoxJS 读取。
 const SGCC_BOX = {
-  host: 'https://boxjs.com/query/data/',
+  host: 'http://boxjs.com/query/data/',
   keys: {
     phone: 'sgcc_phone',
     password: 'sgcc_password',
@@ -544,54 +544,94 @@ function sgccCurrentDateTime() {
     String(d.getSeconds()).padStart(2, '0');
 }
 
-// BoxJS 设置读取：应用设置实际保存在 @wsgw.Settings 对象中，
-// 不能把设置项 ID（sgcc_phone 等）直接当作独立持久化键读取。
-let __sgccBoxSettingsLoaded = false;
-let __sgccBoxSettings = null;
+// BoxJS 设置读取：优先通过 BoxJS query/data 接口读取单项配置。
+// 使用 HTTP 入口，避免 HTTPS MITM/证书问题导致接口返回跳转 HTML。
+// 本地持久化读取仅作为兼容回退。
+function sgccBoxHttpRead(key) {
+  return new Promise((resolve) => {
+    try {
+      if (typeof $httpClient === 'undefined' || !$httpClient || typeof $httpClient.get !== 'function') {
+        return resolve({ ok: false, reason: '当前运行环境没有 $httpClient.get' });
+      }
 
-function sgccBoxRead(key) {
-  try {
-    if (!__sgccBoxSettingsLoaded) {
-      __sgccBoxSettingsLoaded = true;
+      const url = SGCC_BOX.host + encodeURIComponent(key);
+      $httpClient.get({
+        url,
+        headers: { Accept: 'application/json' },
+        timeout: 10000
+      }, (error, response, data) => {
+        if (error) return resolve({ ok: false, reason: 'HTTP 请求失败：' + String(error) });
 
-      const rawSettings = $persistentStore.read('@wsgw.Settings');
-      if (rawSettings !== null && rawSettings !== undefined && rawSettings !== '') {
-        if (typeof rawSettings === 'string') {
-          __sgccBoxSettings = JSON.parse(rawSettings);
-        } else if (typeof rawSettings === 'object') {
-          __sgccBoxSettings = rawSettings;
+        const status = Number(response && (response.status || response.statusCode)) || 0;
+        const body = String(data == null ? '' : data).trim();
+
+        if (status && (status < 200 || status >= 300)) {
+          return resolve({ ok: false, reason: 'HTTP 状态码 ' + status });
         }
-      }
+        if (!body || /^<!doctype html|^<html[\\s>]/i.test(body)) {
+          return resolve({ ok: false, reason: '接口返回空内容或 HTML 页面，未取得 BoxJS JSON 数据' });
+        }
 
-      if (!__sgccBoxSettings || typeof __sgccBoxSettings !== 'object' || Array.isArray(__sgccBoxSettings)) {
-        __sgccBoxSettings = null;
-        console.log('[BoxJS错误] 未能读取 @wsgw.Settings 设置对象。');
-      } else {
-        console.log('[BoxJS成功] 已读取 @wsgw.Settings 设置对象。');
-      }
+        try {
+          const parsed = JSON.parse(body);
+          if (parsed && typeof parsed === 'object' && Object.prototype.hasOwnProperty.call(parsed, 'val')) {
+            return resolve({ ok: true, value: parsed.val });
+          }
+          return resolve({ ok: false, reason: '接口 JSON 中没有 val 字段' });
+        } catch (e) {
+          return resolve({ ok: false, reason: '接口返回内容不是有效 JSON' });
+        }
+      });
+    } catch (e) {
+      resolve({ ok: false, reason: 'HTTP 读取异常：' + String(e && e.message || e) });
     }
-
-    let value = __sgccBoxSettings ? __sgccBoxSettings[key] : undefined;
-
-    // 兼容此前可能单独保存过的旧键；正常 BoxJS 设置优先使用 Settings 对象。
-    if ((value === null || value === undefined) && typeof $persistentStore !== 'undefined') {
-      value = $persistentStore.read(key);
-    }
-
-    if (value === null || value === undefined) {
-      console.log(`[BoxJS错误] ${key}：在 @wsgw.Settings 中没有找到该配置。`);
-      return '';
-    }
-
-    const result = String(value);
-    console.log(`[BoxJS成功] ${key}：读取成功，值长度 ${result.length}`);
-    return result;
-  } catch (e) {
-    console.log(`[BoxJS错误] ${key}：读取 @wsgw.Settings 失败：${String(e && e.message || e)}`);
-    return '';
-  }
+  });
 }
 
+async function sgccBoxRead(key) {
+  // 第一步：直接向 BoxJS 查询该设置项。
+  const remote = await sgccBoxHttpRead(key);
+  if (remote.ok && remote.value !== null && remote.value !== undefined) {
+    const result = String(remote.value);
+    console.log(`[BoxJS成功] ${key}：官方接口读取成功，值长度 ${result.length}`);
+    return result;
+  }
+  console.log(`[BoxJS提示] ${key}：官方接口未读取成功（${remote.reason || '值为空'}），尝试本地存储兼容读取。`);
+
+  // 第二步：兼容从 BoxJS 应用设置对象读取。
+  try {
+    const rawSettings = $persistentStore.read('@wsgw.Settings');
+    let settings = null;
+    if (rawSettings !== null && rawSettings !== undefined && rawSettings !== '') {
+      settings = typeof rawSettings === 'string' ? JSON.parse(rawSettings) : rawSettings;
+    }
+    if (settings && typeof settings === 'object' && !Array.isArray(settings) &&
+        settings[key] !== null && settings[key] !== undefined) {
+      const result = String(settings[key]);
+      console.log(`[BoxJS成功] ${key}：应用设置对象读取成功，值长度 ${result.length}`);
+      return result;
+    }
+  } catch (e) {
+    console.log('[BoxJS提示] 应用设置对象读取异常：' + String(e && e.message || e));
+  }
+
+  // 第三步：兼容旧版独立键值。
+  try {
+    if (typeof $persistentStore !== 'undefined' && $persistentStore && typeof $persistentStore.read === 'function') {
+      const value = $persistentStore.read(key);
+      if (value !== null && value !== undefined) {
+        const result = String(value);
+        console.log(`[BoxJS成功] ${key}：独立键值读取成功，值长度 ${result.length}`);
+        return result;
+      }
+    }
+  } catch (e) {
+    console.log('[BoxJS提示] 独立键值读取异常：' + String(e && e.message || e));
+  }
+
+  console.log(`[BoxJS错误] ${key}：所有读取方式均未取得配置；接口原因：${remote.reason || '返回值为空'}`);
+  return '';
+}
 
 async function sgccLoadAuthSettings() {
   // 第一阶段只读取登录必需的账号、密码和短信验证码。
@@ -1038,6 +1078,11 @@ console.log = function (...args) { __collectedLogs.push(args.map(x => String(x))
     const failLines = [];
     failLines.push('=====🪩网上国网 电费账单📨====');
     failLines.push('状态：查询失败');
+    // 输出脱敏后的配置读取诊断，便于定位 BoxJS 环境问题。
+    if (Array.isArray(__collectedLogs) && __collectedLogs.length) {
+      failLines.push('========== 配置读取诊断 ==========');
+      __collectedLogs.slice(0, 30).forEach(line => failLines.push(line));
+    }
     failLines.push('原因：' + msg);
     if (code) failLines.push('错误码：' + code);
     if (needSms) failLines.push('下一步：收到短信后，在 BoxJS 的「短信验证码」中填写6位数字并保存，再手动运行脚本。');

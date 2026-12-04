@@ -404,8 +404,10 @@ class SgApp {
     const pend = this.st(this.sk(K.sms));
     const pendOk = pend && pend.user === this.user && Date.now() - pend.ts < 15 * 60000;
     if (pendOk && sms.length === 6 && sms !== pend.used) {
-      this.st(this.sk(K.sms), { ...pend, used: sms });
-      return this.login(sms, pend.codeKey);
+      // 先提交验证码；只有 login() 明确返回有效 token 后，才记录为已使用。
+      const session = await this.login(sms, pend.codeKey);
+      this.st(this.sk(K.sms), { ...pend, used: sms, verifiedAt: Date.now() });
+      return session;
     }
     try { return await this.login(); }
     catch (e) {
@@ -574,17 +576,26 @@ function sgccBoxRead(key) {
 }
 
 
-async function sgccLoadBoxSettings() {
-  // 逐项读取，避免同时发起多条请求时部分重写/代理环境出现竞争。
-  const names = Object.keys(SGCC_BOX.keys);
-  const raw = {};
-  for (const name of names) {
-    raw[name] = await sgccBoxRead(SGCC_BOX.keys[name]);
-  }
+async function sgccLoadAuthSettings() {
+  // 第一阶段只读取登录必需的账号、密码和短信验证码。
+  const phoneRaw = await sgccBoxRead(SGCC_BOX.keys.phone);
+  const password = await sgccBoxRead(SGCC_BOX.keys.password);
+  const smsCode = String(await sgccBoxRead(SGCC_BOX.keys.sms) || '').trim();
+  const phone = String(phoneRaw || '').trim().replace(/[\s-]/g, '').replace(/^\+?86/, '');
 
-  const phone = String(raw.phone || '').trim().replace(/[\s-]/g, '').replace(/^\+?86/, '');
-  const password = String(raw.password || '');
-  const smsCode = String(raw.sms || '').trim();
+  if (!/^1\d{10}$/.test(phone)) throw new Error('BoxJS 未读取到有效手机号，请检查 sgcc_phone 设置及 BoxJS 连接。');
+  if (!password) throw new Error('BoxJS 未读取到登录密码，请检查 sgcc_password 设置。');
+  if (smsCode && !/^\d{6}$/.test(smsCode)) throw new Error('BoxJS 短信验证码必须是6位数字。');
+
+  return { phone, password, smsCode };
+}
+
+async function sgccLoadBusinessSettings() {
+  // 只有 app.ensure() 已取得有效登录会话后，才允许读取业务查询设置。
+  const names = ['index', 'alias', 'months', 'show7', 'showTier', 'tierThresholds'];
+  const raw = {};
+  for (const name of names) raw[name] = await sgccBoxRead(SGCC_BOX.keys[name]);
+
   const indexText = String(raw.index == null ? '' : raw.index).trim();
   const accountIndex = indexText === '' ? 0 : Number(indexText);
   const monthValue = String(raw.months || '3').trim().toLowerCase();
@@ -596,13 +607,8 @@ async function sgccLoadBoxSettings() {
   const showTier = ['1', 'true', 'on', '显示', '按实际数据显示'].includes(String(raw.showTier || '0').trim().toLowerCase());
   const thresholds = String(raw.tierThresholds || '2400,4100').trim();
 
-  if (!/^1\d{10}$/.test(phone)) throw new Error('BoxJS 未读取到有效手机号，请检查 sgcc_phone 设置及 BoxJS 连接。');
-  if (!password) throw new Error('BoxJS 未读取到登录密码，请检查 sgcc_password 设置。');
-  if (smsCode && !/^\d{6}$/.test(smsCode)) throw new Error('BoxJS 短信验证码必须是6位数字。');
   if (!Number.isInteger(accountIndex) || accountIndex < 0) throw new Error('BoxJS 户号索引必须是从 0 开始的非负整数。');
-
-  return { phone, password, smsCode, accountIndex, alias: String(raw.alias || '').trim(),
-    monthRange, show7, showTier, thresholds };
+  return { accountIndex, alias: String(raw.alias || '').trim(), monthRange, show7, showTier, thresholds };
 }
 
 // 运行过程的调试输出先静默收集，结束前统一按新版固定格式输出
@@ -612,48 +618,45 @@ console.log = function (...args) { __collectedLogs.push(args.map(x => String(x))
 
 (async function main() {
   try {
-    console.log('[配置] 正在从 BoxJS 读取账号及显示设置……');
-    const settings = await sgccLoadBoxSettings();
-    const phone = settings.phone;
-    const password = settings.password;
-    const smsCode = settings.smsCode;
-    const accountIndex = settings.accountIndex;
-    const accountAlias = settings.alias;
+    console.log('[认证阶段] 只读取 BoxJS 登录所需的账号、密码和短信验证码……');
+    const authSettings = await sgccLoadAuthSettings();
+    const phone = authSettings.phone;
+    const password = authSettings.password;
+    const smsCode = authSettings.smsCode;
 
     const ctx = {
       env: { SGCC_SMS: smsCode },
-      storage: {
-        getJSON: sgccLoonReadJSON,
-        setJSON: sgccLoonWriteJSON
-      },
+      storage: { getJSON: sgccLoonReadJSON, setJSON: sgccLoonWriteJSON },
       http: { post: sgccLoonPost }
     };
     const app = new SgApp(ctx, phone, password);
     console.log('运行环境：Loon 3.5.3');
-    console.log('账号：' + sgccMaskPhone(app.user));
-    console.log('BoxJS：读取成功');
+    console.log('登录账号：' + sgccMaskPhone(app.user));
+    console.log('[认证阶段] 业务配置尚未读取，业务查询接口尚未调用。');
+
+    const cached = app.st(app.sk(K.sess));
+    const cacheUsable = !!(cached && cached.user === app.user && cached.token && Number(cached.exp) > Date.now() + 300000);
+    if (cacheUsable) console.log('[命中] 找到尚未过期的本地登录会话，尝试直接恢复。');
+    else console.log('[提示] 没有可直接复用的有效会话，开始账号密码认证流程。');
+
+    const session = await app.ensure();
+    if (!session || !session.token || session.user !== app.user || Number(session.exp) <= Date.now()) {
+      throw new Error('国网认证未返回有效登录凭证，已中止；不会读取业务配置或发送业务查询。');
+    }
+    if (!cacheUsable) console.log('[成功] 国网已返回有效登录凭证，登录认证完成。');
+    else console.log('[成功] 本地登录会话恢复成功。');
+
+    // ==================== 认证成功分界线 ====================
+    console.log('[业务配置] 登录成功，开始读取户号索引及查询显示设置……');
+    const settings = await sgccLoadBusinessSettings();
+    const accountIndex = settings.accountIndex;
+    const accountAlias = settings.alias;
     console.log('户号索引：' + accountIndex + '（从0开始）');
     console.log('户号备注：' + (accountAlias || '未设置，使用户号显示'));
     console.log('近期月账单：' + (settings.monthRange === 'all' ? '全部' : settings.monthRange === 0 ? '关闭' : settings.monthRange + '个月'));
     console.log('近7日用电：' + (settings.show7 ? '显示' : '不显示'));
     console.log('阶梯明细：' + (settings.showTier ? '按接口实际数据展示' : '关闭'));
     if (settings.showTier) console.log('阶梯档位设置：' + (settings.thresholds || '未设置') + '（仅展示接口返回的阶梯数据，不自行估算）');
-
-    // 先检查当前账号对应的本地会话，明确记录本次是否命中持久化缓存。
-    const cached = app.st(app.sk(K.sess));
-    const cacheUsable = !!(cached && cached.user === app.user && cached.token && Number(cached.exp) > Date.now() + 300000);
-    if (cacheUsable) {
-      console.log('[命中] 找到尚未过期的本地登录会话，尝试直接恢复，不主动重新登录。');
-    } else {
-      console.log('[提示] 没有可直接复用的有效会话，将按原作者流程尝试登录。');
-      if (!password || password === '请填写网上国网登录密码') {
-        throw new Error('本地没有有效会话；请先在 BoxJS 填写网上国网登录密码。');
-      }
-    }
-
-    const session = await app.ensure();
-    if (!cacheUsable) console.log('[成功] 登录流程已取得有效会话。');
-    else console.log('[成功] 本地会话恢复成功。');
 
     const accounts = Array.isArray(session.accounts) ? session.accounts : [];
     if (!accounts.length) throw new Error('登录会话中没有解析到户号，暂时无法进行日用电查询。');

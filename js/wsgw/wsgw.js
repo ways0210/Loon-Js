@@ -944,7 +944,7 @@ console.log = function (...args) { __collectedLogs.push(args.map(x => String(x))
 
     // ---------------- 新版运行日志 ----------------
     const logLines = [];
-    logLines.push('=====网上国网 电费账单====');
+    logLines.push('=====🔔网上国网 电费账单💰====');
     logLines.push('登录账号：' + sgccMaskPhone(app.user));
     logLines.push('户号数量：' + accounts.length);
     logLines.push('当前户号：' + accountLabel + '  省份代码：' + account.pro);
@@ -955,7 +955,7 @@ console.log = function (...args) { __collectedLogs.push(args.map(x => String(x))
     logLines.push(pair('年度用电：' + withUnit(yearUsage, '度'), '年度电费：' + withUnit(yearCost, '元')));
     logLines.push('更新时间：' + sgccCurrentDateTime());
 
-    logLines.push('========== 阶梯查询 ==========');
+    logLines.push('========== 💹阶梯查询💹 ==========');
     if (thresholdList.length) {
       logLines.push('阶梯状态：' + TIER_NAMES[tierIndex] + '  ' + withUnit(tierThreshold, '度'));
       logLines.push('年度用电：' + withUnit(yearUsage, '度') + (Number.isFinite(tierOverPercent) ? ' 已超：' + tierOverPercent.toFixed(1) + '%' : ''));
@@ -964,7 +964,7 @@ console.log = function (...args) { __collectedLogs.push(args.map(x => String(x))
       logLines.push('年度用电：' + withUnit(yearUsage, '度'));
     }
 
-    logLines.push('========== 月用电账单 ==========');
+    logLines.push('==========📆月用电账单📆 ==========');
     if (settings.monthRange === 0) {
       logLines.push('（已在设置中关闭）');
     } else {
@@ -997,7 +997,7 @@ console.log = function (...args) { __collectedLogs.push(args.map(x => String(x))
     logLines.push('========== 日志 ==========');
     logLines.push('成功查询：' + okCount + '  失败：' + failCount);
     logLines.push(hitLine);
-    logLines.push('------ Script done -------');
+
 
     console.log = __origLog;
     logLines.forEach(line => __origLog(line));
@@ -1009,14 +1009,14 @@ console.log = function (...args) { __collectedLogs.push(args.map(x => String(x))
       pair('上期用电：' + prevUseText, '上期电费：' + prevCostText),
       '更新时间：' + sgccCurrentDateTime()
     ].join('\n');
-    sgccNotify('网上国网 电费信息  户号：' + accountLabel, '', notifyBody);
+    sgccNotify('🪩网上国网 电费信息   户号：' + accountLabel, '', notifyBody);
   } catch (e) {
     console.log = __origLog;
     const code = String(e && e.code || '');
     const msg = String(e && e.message || e || '未知错误');
     const needSms = code === '4006' || /请在设置中填入|短信验证码已发至|新设备安全验证/.test(msg);
     const failLines = [];
-    failLines.push('=====网上国网 电费账单====');
+    failLines.push('=====🪩网上国网 电费账单📨====');
     failLines.push('状态：查询失败');
     failLines.push('原因：' + msg);
     if (code) failLines.push('错误码：' + code);

@@ -605,9 +605,13 @@ async function sgccLoadBoxSettings() {
     monthRange, show7, showTier, thresholds };
 }
 
+// 运行过程的调试输出先静默收集，结束前统一按新版固定格式输出
+const __origLog = console.log.bind(console);
+const __collectedLogs = [];
+console.log = function (...args) { __collectedLogs.push(args.map(x => String(x)).join(' ')); };
+
 (async function main() {
   try {
-    console.log('========== 网上国网电费信息通知版 V31 ==========');
     console.log('[配置] 正在从 BoxJS 读取账号及显示设置……');
     const settings = await sgccLoadBoxSettings();
     const phone = settings.phone;
@@ -819,8 +823,11 @@ async function sgccLoadBoxSettings() {
       const prepayBal = sgccNumber(balanceItem.prepayBal);
       const historyOwe = sgccNumber(balanceItem.historyOwe);
       const accountBalance = sgccNumber(balanceItem.accountBalance);
-      let owe = Number.isFinite(historyOwe) ? historyOwe :
-        (Number.isFinite(sumMoney) && sumMoney < 0 ? Math.abs(sumMoney) : NaN);
+      let owe = NaN;
+      if (Number.isFinite(historyOwe) && historyOwe > 0) owe = historyOwe;
+      else if (Number.isFinite(sumMoney) && sumMoney < 0) owe = Math.abs(sumMoney);
+      else if (Number.isFinite(accountBalance) && accountBalance < 0) owe = Math.abs(accountBalance);
+      else if (Number.isFinite(historyOwe)) owe = historyOwe;
       const consType = String(balanceItem.consType || account.elec || '');
       const displayBalance = Number.isFinite(sumMoney) ? sumMoney :
         (consType === '1' && Number.isFinite(prepayBal) ? prepayBal : NaN);
@@ -846,7 +853,7 @@ async function sgccLoadBoxSettings() {
       console.log('[失败] 余额查询：' + (e.message || e));
     }
 
-    // ==================== V31 日志与通知整理 ====================
+    // ==================== V31 日志与通知整理（新版排版） ====================
     allDaily.sort((a, b) => String(a.day).localeCompare(String(b.day)));
     const validDaily = allDaily.filter(item => item && item.day && Number.isFinite(sgccNumber(item.value)));
     const dailyByDate = {};
@@ -856,86 +863,173 @@ async function sgccLoadBoxSettings() {
     const recent7Total = recent7.length ? recent7.reduce((sum, item) => sum + sgccNumber(item.value), 0) : NaN;
     const latestDaily = dailyList.length ? dailyList[dailyList.length - 1] : null;
 
-    console.log('========== 查询结果 ==========');
-    console.log('户号：' + accountLabel);
-    console.log('登录会话：' + (cacheUsable ? '恢复成功' : '登录成功'));
-    console.log('日用电查询：' + successfulMonths + '/2 个月成功；有效日记录 ' + dailyList.length + ' 条');
-    if (Number.isFinite(currentMonthTotal)) console.log('本月累计用电：' + sgccFormatNumber(currentMonthTotal) + ' 度');
-    if (latestDaily) console.log('最近日用电：' + latestDaily.day + '：' + sgccFormatNumber(latestDaily.value) + ' 度');
+    // ---------------- 展示用小工具 ----------------
+    const DASH = '--';
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const fmt = (v, digits) => {
+      const n = sgccNumber(v);
+      if (!Number.isFinite(n)) return DASH;
+      return digits === undefined ? String(n) : n.toFixed(digits);
+    };
+    const fmtDay = (day) => {
+      const t = String(day || '').replace(/\D/g, '');
+      if (t.length < 4) return String(day || '');
+      const mm = Number(t.slice(-4, -2));
+      const dd = Number(t.slice(-2));
+      if (!mm || !dd) return String(day || '');
+      return pad2(mm) + '月' + pad2(dd) + '日';
+    };
+    const fmtMonth = (ym) => {
+      const t = String(ym || '').replace(/\D/g, '');
+      if (t.length < 6) return String(ym || '');
+      return t.slice(0, 4) + '年' + pad2(Number(t.slice(4, 6))) + '月';
+    };
+    const pair = (a, b) => a + '    ' + b;
+    const withUnit = (v, u, digits) => (Number.isFinite(sgccNumber(v)) ? fmt(v, digits) + u : DASH);
 
-    if (settings.show7) {
-      console.log('========== 近7日用电 ==========');
-      if (recent7.length) {
-        recent7.forEach(item => console.log(item.day + '：' + sgccFormatNumber(item.value) + ' 度'));
-        if (Number.isFinite(recent7Total)) console.log('近7日合计：' + sgccFormatNumber(recent7Total) + ' 度');
+    // ---------------- 年度汇总 ----------------
+    const yearPrefix = String(now.y);
+    const yearBills = monthBills.filter(x => String(x.month || '').startsWith(yearPrefix));
+    const yearUsage = (() => {
+      const v = yearBills.map(x => sgccNumber(x.monthEleNum)).filter(Number.isFinite);
+      return v.length ? v.reduce((a, b) => a + b, 0) : NaN;
+    })();
+    const yearCost = (() => {
+      const v = yearBills.map(x => sgccNumber(x.monthEleCost)).filter(Number.isFinite);
+      return v.length ? v.reduce((a, b) => a + b, 0) : NaN;
+    })();
+
+    // ---------------- 阶梯档位（按年度累计电量与阈值判断） ----------------
+    const TIER_NAMES = ['一档', '二档', '三档'];
+    const thresholdList = String(settings.thresholds || '')
+      .split(/[,，\s]+/)
+      .map(x => sgccNumber(x))
+      .filter(Number.isFinite)
+      .sort((a, b) => a - b);
+    let tierIndex = 0;
+    let tierThreshold = NaN;
+    let tierOverPercent = NaN;
+    if (thresholdList.length) {
+      if (!Number.isFinite(yearUsage) || yearUsage <= thresholdList[0]) {
+        tierIndex = 0;
+        tierThreshold = thresholdList[0];
+      } else if (thresholdList.length > 1 && yearUsage <= thresholdList[1]) {
+        tierIndex = 1;
+        tierThreshold = thresholdList[1];
+      } else {
+        tierIndex = 2;
+        tierThreshold = thresholdList[thresholdList.length - 1];
+        if (tierThreshold > 0) tierOverPercent = (yearUsage - tierThreshold) / tierThreshold * 100;
       }
     }
 
-    if (settings.monthRange !== 0) {
-      console.log('========== 近期月账单 ==========');
-      const monthDisplay = monthBills.slice().sort((a, b) => a.month.localeCompare(b.month));
-      const selectedMonths = settings.monthRange === 'all' ? monthDisplay : monthDisplay.slice(-settings.monthRange);
-      if (selectedMonths.length) {
+    // ---------------- 上期账单（当前月之前最近一条已出账记录） ----------------
+    const currentYm = String(now.y) + pad2(now.m);
+    const previousBill = monthBills
+      .filter(item => item.month && item.month < currentYm)
+      .sort((a, b) => b.month.localeCompare(a.month))[0];
+
+    // ---------------- 成功/失败计数（只统计原有内部状态，不改请求逻辑） ----------------
+    const okCount = __collectedLogs.filter(x => x.indexOf('[成功]') === 0).length;
+    const failCount = __collectedLogs.filter(x => x.indexOf('[失败]') === 0).length;
+    const hitLine = __collectedLogs.find(x => x.indexOf('[命中]') === 0) ||
+      (cacheUsable ? '[命中] 本地登录会话，直接恢复，不主动重新登录。' : '[提示] 未命中本地会话，已走登录流程。');
+
+    // ---------------- 通知字段 ----------------
+    const statusText = Number.isFinite(notifyOwe) ? (notifyOwe > 0 ? '欠费' : '正常') : DASH;
+    const balanceText = notifyBalanceKnown ? notifyBalance.toFixed(2) + '元' : DASH;
+    const prevUseText = withUnit(previousBill ? previousBill.monthEleNum : NaN, '度');
+    const prevCostText = withUnit(previousBill ? previousBill.monthEleCost : NaN, '元');
+    const recentDayValue = latestDaily ? sgccNumber(latestDaily.value) : NaN;
+
+    // ---------------- 新版运行日志 ----------------
+    const logLines = [];
+    logLines.push('=====🔔网上国网 电费账单💰====');
+    logLines.push('登录账号：' + sgccMaskPhone(app.user));
+    logLines.push('户号数量：' + accounts.length);
+    logLines.push('当前户号：' + accountLabel + '  省份代码：' + account.pro);
+    logLines.push('========== 基础账单 ==========');
+    logLines.push(pair('账户余额：' + balanceText, '账户状态：' + statusText));
+    logLines.push(pair('近日用电：' + withUnit(recentDayValue, '度'), '本月用电：' + withUnit(currentMonthTotal, '度')));
+    logLines.push(pair('上期用电：' + prevUseText, '上期电费：' + prevCostText));
+    logLines.push(pair('年度用电：' + withUnit(yearUsage, '度'), '年度电费：' + withUnit(yearCost, '元')));
+    logLines.push('更新时间：' + sgccCurrentDateTime());
+
+    logLines.push('========== 💹阶梯查询💹 ==========');
+    if (thresholdList.length) {
+      logLines.push('阶梯状态：' + TIER_NAMES[tierIndex] + '  ' + withUnit(tierThreshold, '度'));
+      logLines.push('年度用电：' + withUnit(yearUsage, '度') + (Number.isFinite(tierOverPercent) ? ' 已超：' + tierOverPercent.toFixed(1) + '%' : ''));
+    } else {
+      logLines.push('阶梯状态：未设置档位阈值');
+      logLines.push('年度用电：' + withUnit(yearUsage, '度'));
+    }
+
+    logLines.push('==========📆月用电账单📆 ==========');
+    if (settings.monthRange === 0) {
+      logLines.push('（已在设置中关闭）');
+    } else {
+      const sortedBills = monthBills.slice().sort((a, b) => String(b.month).localeCompare(String(a.month)));
+      const selectedMonths = settings.monthRange === 'all' ? sortedBills : sortedBills.slice(0, settings.monthRange);
+      if (!selectedMonths.length) {
+        logLines.push('暂无月账单数据');
+      } else {
         selectedMonths.forEach(item => {
-          const parts = [];
-          if (Number.isFinite(item.monthEleNum)) parts.push('用电 ' + sgccFormatNumber(item.monthEleNum) + ' 度');
-          if (Number.isFinite(item.monthEleCost)) parts.push('电费 ' + sgccFormatNumber(item.monthEleCost) + ' 元');
-          if (parts.length) console.log(item.month + '：' + parts.join('；'));
-          if (settings.showTier && Array.isArray(item.tierDetails) && item.tierDetails.length) {
-            item.tierDetails.forEach((detail, i) => {
-              if (detail && typeof detail === 'object' && Object.keys(detail).length) {
-                console.log('  阶梯接口明细 ' + (i + 1) + '：' + JSON.stringify(detail));
-              }
-            });
-          }
+          const total = sgccNumber(item.monthEleCost);
+          logLines.push(fmtMonth(item.month) + '：用电 ' + withUnit(item.monthEleNum, ' 度') + ' 电费：' + withUnit(total, '元', 2));
         });
       }
     }
 
-    if (settings.showTier && monthBills.some(item => Array.isArray(item.tierDetails) && item.tierDetails.length)) {
-      console.log('阶梯明细：仅展示接口原始返回字段，不拆分、不估算电量或电费。');
+    logLines.push('========== 近7日用电量 ==========');
+    if (settings.show7 && recent7.length) {
+      const dayLines = [];
+      for (let i = 0; i < recent7.length; i += 2) {
+        const left = fmtDay(recent7[i].day) + '：' + fmt(recent7[i].value) + ' 度';
+        const right = recent7[i + 1] ? (fmtDay(recent7[i + 1].day) + '：' + fmt(recent7[i + 1].value) + ' 度') : '';
+        dayLines.push(right ? (left + ' ' + right) : left);
+      }
+      if (dayLines.length) dayLines[dayLines.length - 1] += '  七日合计：' + withUnit(recent7Total, '度');
+      dayLines.forEach(line => logLines.push(line));
+    } else {
+      logLines.push('暂无近7日用电数据');
     }
 
-    console.log('========== 账户信息 ==========');
-    if (notifyBalanceKnown) console.log('账户余额：' + notifyBalance.toFixed(2) + ' 元');
-    if (Number.isFinite(notifyOwe)) console.log('欠费金额：' + sgccFormatNumber(notifyOwe) + ' 元');
-    if (balanceDate) console.log('余额数据时间：' + balanceDate);
-    console.log('查询完成时间：' + sgccCurrentDateTime());
-    console.log('安全提示：日志未输出密码、Token、短信验证码或完整户号。');
+    logLines.push('========== 日志 ==========');
+    logLines.push('成功查询：' + okCount + '  失败：' + failCount);
+    logLines.push(hitLine);
 
-    const notifyLines = [];
-    if (notifyBalanceKnown) {
-      notifyLines.push('账户余额：' + notifyBalance.toFixed(2) + ' 元');
-      if (Number.isFinite(notifyOwe)) notifyLines.push('账户状态：' + (notifyOwe > 0 ? '欠费' : '正常'));
-    }
-    if (Number.isFinite(currentMonthTotal)) notifyLines.push('本月用电：' + sgccFormatNumber(currentMonthTotal) + ' 度');
-    if (settings.show7 && Number.isFinite(recent7Total)) notifyLines.push('近7日用电：' + sgccFormatNumber(recent7Total) + ' 度');
-    else if (latestDaily) notifyLines.push('最近日用电：' + latestDaily.day + ' ' + sgccFormatNumber(latestDaily.value) + ' 度');
 
-    const previousBill = monthBills
-      .filter(item => item.month && item.month < String(now.y) + String(now.m).padStart(2, '0'))
-      .sort((a, b) => b.month.localeCompare(a.month))[0];
-    if (previousBill) {
-      const previousParts = [];
-      if (Number.isFinite(previousBill.monthEleNum)) previousParts.push('用电 ' + sgccFormatNumber(previousBill.monthEleNum) + ' 度');
-      if (Number.isFinite(previousBill.monthEleCost)) previousParts.push('电费 ' + sgccFormatNumber(previousBill.monthEleCost) + ' 元');
-      if (previousParts.length) notifyLines.push('上期账单：' + previousParts.join('；'));
-    }
-    notifyLines.push('更新时间：' + sgccCurrentDateTime());
+    console.log = __origLog;
+    logLines.forEach(line => __origLog(line));
 
-    const notifyTitle = '电费信息 · ' + accountLabel;
-    sgccNotify(notifyTitle, '', notifyLines.join('\n'));
+    // ---------------- 新版通知 ----------------
+    const notifyBody = [
+      pair('账户余额：' + balanceText, '账户状态：' + statusText),
+      pair('近日用电：' + withUnit(recentDayValue, '度'), '本月用电：' + withUnit(currentMonthTotal, '度')),
+      pair('上期用电：' + prevUseText, '上期电费：' + prevCostText),
+      '更新时间：' + sgccCurrentDateTime()
+    ].join('\n');
+    sgccNotify('🪩网上国网 电费信息   户号：' + accountLabel, '', notifyBody);
   } catch (e) {
+    console.log = __origLog;
     const code = String(e && e.code || '');
     const msg = String(e && e.message || e || '未知错误');
-    console.log('[失败] ' + msg);
-    if (code === '4006' || /请在设置中填入|短信验证码已发至|新设备安全验证/.test(msg)) {
-      console.log('下一步：收到短信后，在 BoxJS 的「短信验证码」中填写6位数字并保存，再手动运行脚本。');
+    const needSms = code === '4006' || /请在设置中填入|短信验证码已发至|新设备安全验证/.test(msg);
+    const failLines = [];
+    failLines.push('=====🪩网上国网 电费账单📨====');
+    failLines.push('状态：查询失败');
+    failLines.push('原因：' + msg);
+    if (code) failLines.push('错误码：' + code);
+    if (needSms) failLines.push('下一步：收到短信后，在 BoxJS 的「短信验证码」中填写6位数字并保存，再手动运行脚本。');
+    failLines.push('------ Script done -------');
+    failLines.forEach(line => __origLog(line));
+    if (needSms) {
       sgccNotify('网上国网需要短信验证', '验证码已申请', '收到短信后，在 BoxJS 填写6位验证码并保存，再运行一次。');
     } else {
       sgccNotify('网上国网查询失败', code ? ('错误码：' + code) : '请查看 Loon 日志', msg.slice(0, 100));
     }
   } finally {
+    console.log = __origLog;
     if (typeof $done === 'function') $done();
   }
 })();

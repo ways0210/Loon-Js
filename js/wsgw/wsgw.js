@@ -9,7 +9,7 @@
 // ==================== BoxJS 配置 ====================
 // 账号、密码、短信验证码、户号索引及显示选项均从 BoxJS 读取。
 const SGCC_BOX = {
-  host: 'http://boxjs.com/query/data/',
+  host: 'https://boxjs.com/query/data/',
   keys: {
     phone: 'sgcc_phone',
     password: 'sgcc_password',
@@ -542,31 +542,61 @@ function sgccCurrentDateTime() {
     String(d.getSeconds()).padStart(2, '0');
 }
 
-// BoxJS 单项读取：返回 BoxJS 的 val；读取失败时返回空字符串。
+// BoxJS 单项读取：通过 HTTPS 请求 BoxJS 数据接口，返回 val。
+// 若接口未被 BoxJS 重写接管而返回 HTML，明确记录原因，避免误报为手机号格式错误。
 function sgccBoxRead(key) {
   return new Promise((resolve) => {
     const url = SGCC_BOX.host + encodeURIComponent(key);
-    $httpClient.get({ url, timeout: 8000 }, (error, response, body) => {
-      if (error || !body) return resolve('');
+    $httpClient.get({
+      url,
+      timeout: 10000,
+      headers: { 'Accept': 'application/json, text/plain, */*' }
+    }, (error, response, body) => {
+      const status = response && response.status ? response.status : '未知';
+      const text = body == null ? '' : String(body).trim();
+      console.log(`[BoxJS诊断] ${key}：HTTP ${status}，响应长度 ${text.length}`);
+
+      if (error) {
+        console.log(`[BoxJS错误] ${key}：网络请求失败：${String(error)}`);
+        return resolve('');
+      }
+      if (!text) {
+        console.log(`[BoxJS错误] ${key}：接口返回空内容。`);
+        return resolve('');
+      }
+
+      // HTML 重定向页/错误页不是 BoxJS 数据，不能继续 JSON.parse。
+      if (/^<!doctype html|^<html|<title>Redirecting/i.test(text)) {
+        console.log(`[BoxJS错误] ${key}：收到 HTML 页面而非 JSON。请检查 Loon 中 BoxJS 插件是否已启用，以及 boxjs.com 重写是否生效。`);
+        console.log(`[BoxJS诊断] ${key} 返回内容前160字符：${text.slice(0, 160).replace(/[\r\n\t]+/g, ' ')}`);
+        return resolve('');
+      }
+
       try {
-        const data = JSON.parse(body);
+        const data = JSON.parse(text);
         if (data && Object.prototype.hasOwnProperty.call(data, 'val')) {
-          resolve(data.val == null ? '' : String(data.val));
-        } else {
-          resolve('');
+          const value = data.val == null ? '' : String(data.val);
+          console.log(`[BoxJS成功] ${key}：已读取，值长度 ${value.length}`);
+          return resolve(value);
         }
-      } catch (_) {
-        resolve('');
+        console.log(`[BoxJS错误] ${key}：JSON 格式正确，但响应中没有 val 字段。`);
+        return resolve('');
+      } catch (e) {
+        console.log(`[BoxJS错误] ${key}：JSON 解析失败：${String(e)}`);
+        console.log(`[BoxJS诊断] ${key} 返回内容前160字符：${text.slice(0, 160).replace(/[\r\n\t]+/g, ' ')}`);
+        return resolve('');
       }
     });
   });
 }
 
 async function sgccLoadBoxSettings() {
+  // 逐项读取，避免同时发起多条请求时部分重写/代理环境出现竞争。
   const names = Object.keys(SGCC_BOX.keys);
-  const values = await Promise.all(names.map(name => sgccBoxRead(SGCC_BOX.keys[name])));
   const raw = {};
-  names.forEach((name, i) => { raw[name] = values[i]; });
+  for (const name of names) {
+    raw[name] = await sgccBoxRead(SGCC_BOX.keys[name]);
+  }
 
   const phone = String(raw.phone || '').trim().replace(/[\s-]/g, '').replace(/^\+?86/, '');
   const password = String(raw.password || '');

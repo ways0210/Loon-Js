@@ -544,51 +544,35 @@ function sgccCurrentDateTime() {
 
 // BoxJS 单项读取：通过 HTTPS 请求 BoxJS 数据接口，返回 val。
 // 若接口未被 BoxJS 重写接管而返回 HTML，明确记录原因，避免误报为手机号格式错误。
+
+// BoxJS 单项读取：直接读取 Loon 本地持久化数据
+// 不经过 HTTP、HTTPS、网络代理或 BoxJS 重写。
 function sgccBoxRead(key) {
   return new Promise((resolve) => {
-    const url = SGCC_BOX.host + encodeURIComponent(key);
-    $httpClient.get({
-      url,
-      timeout: 10000,
-      headers: { 'Accept': 'application/json, text/plain, */*' }
-    }, (error, response, body) => {
-      const status = response && response.status ? response.status : '未知';
-      const text = body == null ? '' : String(body).trim();
-      console.log(`[BoxJS诊断] ${key}：HTTP ${status}，响应长度 ${text.length}`);
+    try {
+      const value = $persistentStore.read(key);
 
-      if (error) {
-        console.log(`[BoxJS错误] ${key}：网络请求失败：${String(error)}`);
-        return resolve('');
-      }
-      if (!text) {
-        console.log(`[BoxJS错误] ${key}：接口返回空内容。`);
+      if (value === null || value === undefined) {
+        console.log(`[BoxJS错误] ${key}：本地存储中没有找到该配置。`);
         return resolve('');
       }
 
-      // HTML 重定向页/错误页不是 BoxJS 数据，不能继续 JSON.parse。
-      if (/^<!doctype html|^<html|<title>Redirecting/i.test(text)) {
-        console.log(`[BoxJS错误] ${key}：收到 HTML 页面而非 JSON。请检查 Loon 中 BoxJS 插件是否已启用，以及 boxjs.com 重写是否生效。`);
-        console.log(`[BoxJS诊断] ${key} 返回内容前160字符：${text.slice(0, 160).replace(/[\r\n\t]+/g, ' ')}`);
-        return resolve('');
-      }
+      const result = String(value);
 
-      try {
-        const data = JSON.parse(text);
-        if (data && Object.prototype.hasOwnProperty.call(data, 'val')) {
-          const value = data.val == null ? '' : String(data.val);
-          console.log(`[BoxJS成功] ${key}：已读取，值长度 ${value.length}`);
-          return resolve(value);
-        }
-        console.log(`[BoxJS错误] ${key}：JSON 格式正确，但响应中没有 val 字段。`);
-        return resolve('');
-      } catch (e) {
-        console.log(`[BoxJS错误] ${key}：JSON 解析失败：${String(e)}`);
-        console.log(`[BoxJS诊断] ${key} 返回内容前160字符：${text.slice(0, 160).replace(/[\r\n\t]+/g, ' ')}`);
-        return resolve('');
-      }
-    });
+      console.log(
+        `[BoxJS成功] ${key}：本地读取成功，值长度 ${result.length}`
+      );
+
+      resolve(result);
+    } catch (e) {
+      console.log(
+        `[BoxJS错误] ${key}：本地读取失败：${String(e)}`
+      );
+      resolve('');
+    }
   });
 }
+
 
 async function sgccLoadBoxSettings() {
   // 逐项读取，避免同时发起多条请求时部分重写/代理环境出现竞争。
@@ -940,7 +924,7 @@ async function sgccLoadBoxSettings() {
     notifyLines.push('更新时间：' + sgccCurrentDateTime());
 
     const notifyTitle = '电费信息 · ' + accountLabel;
-    sgccNotify(notifyTitle, '', notifyLines.join('\\n'));
+    sgccNotify(notifyTitle, '', notifyLines.join('\n'));
   } catch (e) {
     const code = String(e && e.code || '');
     const msg = String(e && e.message || e || '未知错误');

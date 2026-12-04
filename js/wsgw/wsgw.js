@@ -568,7 +568,7 @@ function sgccBoxHttpRead(key) {
         if (status && (status < 200 || status >= 300)) {
           return resolve({ ok: false, reason: 'HTTP 状态码 ' + status });
         }
-        if (!body || /^<!doctype html|^<html[\\s>]/i.test(body)) {
+        if (!body || /^<!doctype html|^<html[\s>]/i.test(body)) {
           return resolve({ ok: false, reason: '接口返回空内容或 HTML 页面，未取得 BoxJS JSON 数据' });
         }
 

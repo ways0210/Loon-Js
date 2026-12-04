@@ -544,35 +544,52 @@ function sgccCurrentDateTime() {
     String(d.getSeconds()).padStart(2, '0');
 }
 
-// BoxJS 单项读取：通过 HTTPS 请求 BoxJS 数据接口，返回 val。
-// 若接口未被 BoxJS 重写接管而返回 HTML，明确记录原因，避免误报为手机号格式错误。
+// BoxJS 设置读取：应用设置实际保存在 @wsgw.Settings 对象中，
+// 不能把设置项 ID（sgcc_phone 等）直接当作独立持久化键读取。
+let __sgccBoxSettingsLoaded = false;
+let __sgccBoxSettings = null;
 
-// BoxJS 单项读取：直接读取 Loon 本地持久化数据
-// 不经过 HTTP、HTTPS、网络代理或 BoxJS 重写。
 function sgccBoxRead(key) {
-  return new Promise((resolve) => {
-    try {
-      const value = $persistentStore.read(key);
+  try {
+    if (!__sgccBoxSettingsLoaded) {
+      __sgccBoxSettingsLoaded = true;
 
-      if (value === null || value === undefined) {
-        console.log(`[BoxJS错误] ${key}：本地存储中没有找到该配置。`);
-        return resolve('');
+      const rawSettings = $persistentStore.read('@wsgw.Settings');
+      if (rawSettings !== null && rawSettings !== undefined && rawSettings !== '') {
+        if (typeof rawSettings === 'string') {
+          __sgccBoxSettings = JSON.parse(rawSettings);
+        } else if (typeof rawSettings === 'object') {
+          __sgccBoxSettings = rawSettings;
+        }
       }
 
-      const result = String(value);
-
-      console.log(
-        `[BoxJS成功] ${key}：本地读取成功，值长度 ${result.length}`
-      );
-
-      resolve(result);
-    } catch (e) {
-      console.log(
-        `[BoxJS错误] ${key}：本地读取失败：${String(e)}`
-      );
-      resolve('');
+      if (!__sgccBoxSettings || typeof __sgccBoxSettings !== 'object' || Array.isArray(__sgccBoxSettings)) {
+        __sgccBoxSettings = null;
+        console.log('[BoxJS错误] 未能读取 @wsgw.Settings 设置对象。');
+      } else {
+        console.log('[BoxJS成功] 已读取 @wsgw.Settings 设置对象。');
+      }
     }
-  });
+
+    let value = __sgccBoxSettings ? __sgccBoxSettings[key] : undefined;
+
+    // 兼容此前可能单独保存过的旧键；正常 BoxJS 设置优先使用 Settings 对象。
+    if ((value === null || value === undefined) && typeof $persistentStore !== 'undefined') {
+      value = $persistentStore.read(key);
+    }
+
+    if (value === null || value === undefined) {
+      console.log(`[BoxJS错误] ${key}：在 @wsgw.Settings 中没有找到该配置。`);
+      return '';
+    }
+
+    const result = String(value);
+    console.log(`[BoxJS成功] ${key}：读取成功，值长度 ${result.length}`);
+    return result;
+  } catch (e) {
+    console.log(`[BoxJS错误] ${key}：读取 @wsgw.Settings 失败：${String(e && e.message || e)}`);
+    return '';
+  }
 }
 
 

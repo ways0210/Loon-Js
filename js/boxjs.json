@@ -117,8 +117,8 @@
         "china_mobile_silent",
         "china_mobile_service"
       ],
-      "author": "ChinaMobileDev",
-      "repo": "https://github.com/ChinaTelecomOperators/ChinaMobile",
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/10086",
       "scripts": [
         {
           "name": "手动执行查询（⚠️ 执行前请确认配置正确）",
@@ -178,8 +178,6 @@
           "desc": "配合小组件使用, 不知者无视"
         }
       ],
-      "author": "@ways0210",
-      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/10086",
       "icons": [
         "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10086.PNG",
         "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10086.PNG"
@@ -462,73 +460,73 @@
           "id": "app1_name",
           "name": "APP1‑名称",
           "type": "text",
-          "default": "Loon"
+          "val": "Loon"
         },
         {
           "id": "app1_id",
           "name": "APP1‑AppID",
           "type": "text",
-          "default": "1373567447"
+          "val": "1373567447"
         },
         {
           "id": "app1_country",
           "name": "APP1‑地区代码(例如CN/US/JP/HK)",
           "type": "text",
-          "default": "US"
+          "val": "US"
         },
         {
           "id": "app1_localVer",
           "name": "APP1‑本地版本",
           "type": "text",
-          "default": "3.5.3"
+          "val": "3.5.3"
         },
         {
           "id": "app2_name",
           "name": "APP2‑名称",
           "type": "text",
-          "default": ""
+          "val": ""
         },
         {
           "id": "app2_id",
           "name": "APP2‑AppID",
           "type": "text",
-          "default": ""
+          "val": ""
         },
         {
           "id": "app2_country",
           "name": "APP2‑地区代码(例如CN/US/JP/HK)",
           "type": "text",
-          "default": "US"
+          "val": "US"
         },
         {
           "id": "app2_localVer",
           "name": "APP2‑本地版本",
           "type": "text",
-          "default": ""
+          "val": ""
         },
         {
           "id": "app3_name",
           "name": "APP3‑名称",
           "type": "text",
-          "default": ""
+          "val": ""
         },
         {
           "id": "app3_id",
           "name": "APP3‑AppID",
           "type": "text",
-          "default": ""
+          "val": ""
         },
         {
           "id": "app3_country",
           "name": "APP3‑地区代码(例如CN/US/JP/HK)",
           "type": "text",
-          "default": "US"
+          "val": "US"
         },
         {
           "id": "app3_localVer",
           "name": "APP3‑本地版本",
           "type": "text",
-          "default": ""
+          "val": ""
         }
       ]
     },
@@ -552,14 +550,39 @@
           "id": "hotmusic_platforms",
           "name": "推送平台（可多选）",
           "type": "checkboxes",
-          "val": ["apple", "qq", "netease", "douyin", "qishui", "spotify"],
+          "val": [
+            "apple",
+            "qq",
+            "netease",
+            "douyin",
+            "qishui",
+            "spotify"
+          ],
           "items": [
-            { "key": "apple", "label": "Apple Music" },
-            { "key": "qq", "label": "QQ音乐" },
-            { "key": "netease", "label": "网易云音乐" },
-            { "key": "douyin", "label": "抖音音乐" },
-            { "key": "qishui", "label": "汽水音乐" },
-            { "key": "spotify", "label": "Spotify" }
+            {
+              "key": "apple",
+              "label": "Apple Music"
+            },
+            {
+              "key": "qq",
+              "label": "QQ音乐"
+            },
+            {
+              "key": "netease",
+              "label": "网易云音乐"
+            },
+            {
+              "key": "douyin",
+              "label": "抖音音乐"
+            },
+            {
+              "key": "qishui",
+              "label": "汽水音乐"
+            },
+            {
+              "key": "spotify",
+              "label": "Spotify"
+            }
           ]
         },
         {
@@ -568,9 +591,18 @@
           "type": "selects",
           "val": "10",
           "items": [
-            { "key": "3", "label": "3首" },
-            { "key": "5", "label": "5首" },
-            { "key": "10", "label": "10首" }
+            {
+              "key": "3",
+              "label": "3首"
+            },
+            {
+              "key": "5",
+              "label": "5首"
+            },
+            {
+              "key": "10",
+              "label": "10首"
+            }
           ]
         },
         {
@@ -579,8 +611,14 @@
           "type": "selects",
           "val": "hot",
           "items": [
-            { "key": "hot", "label": "热歌榜" },
-            { "key": "soaring", "label": "飙升榜" }
+            {
+              "key": "hot",
+              "label": "热歌榜"
+            },
+            {
+              "key": "soaring",
+              "label": "飙升榜"
+            }
           ]
         },
         {
@@ -762,7 +800,8 @@
       "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/wsgw",
       "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/wsgw/wsgw.js",
       "icons": [
-      "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/wsgw.PNG"
-    ]
-  }
-]
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/wsgw.PNG"
+      ]
+    }
+  ]
+}

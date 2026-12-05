@@ -722,14 +722,14 @@
       "settings": [
         {
           "id": "sgcc_phone",
-          "name": "网上国网手机号",
+          "name": "手机号",
           "val": "",
           "type": "text",
           "desc": "填写网上国网登录手机号。"
         },
         {
           "id": "sgcc_password",
-          "name": "网上国网登录密码",
+          "name": "登录密码",
           "val": "",
           "type": "text",
           "desc": "填写网上国网登录密码。"
@@ -744,7 +744,7 @@
         {
           "id": "sgcc_account_index",
           "name": "户号索引",
-          "val": "",
+          "val": "0",
           "type": "text",
           "desc": "从 0 开始：0=第一个户号，1=第二个户号。默认 0。"
         },

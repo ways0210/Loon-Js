@@ -1,10 +1,11 @@
 // ==========================================
 // 台铃智能 App 自动签到
 // 适用：Loon 3.5.3 + BoxJS
-// 读取：tailing.ck / tailing.authorization
-//      （无 @ 优先，读不到再回退 @tailing.ck / @tailing.authorization）
-// 通知样式：保持原版不变
-// 日志：仅精简输出
+// 作者：ways0210
+// Boxjs订阅 https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
+// 捕获Ck插件订阅 https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/TLZN/tlck.lpx
+// 更新时间：2026.12.07
+// 捕获成功后可关闭捕获插件
 // ==========================================
 
 function readKey(k) {

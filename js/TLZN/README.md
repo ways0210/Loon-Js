@@ -4,7 +4,7 @@
 ```properties
 https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
 ```
-# 使用方法（手动）
+# 使用方法（手动抓取ck）
 1.先订阅boxjs仓库
 2.然后把脚本添加到loon里
 3.打开loon的抓包功能或者其它抓包工具

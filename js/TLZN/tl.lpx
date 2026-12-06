@@ -1,10 +1,10 @@
 #!name=台铃智能Ck获取
-#!desc=定时脚本的订阅地址：https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/TLZN/TLZN.js
+#!desc=签到脚本订阅地址：https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/TLZN/TLZN.js
 #!author=ways0210
 #!loon_version=3.5.3
 #!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/tailing.PNG
 
-获取方式：网页打开  https://e.dlife.cn/index.do 登录
+使用方法 打开台铃智能App 提示获取成功
 ===================
 [MITM]
 hostname = %APPEND% www.tailgdd.com
@@ -13,4 +13,4 @@ hostname = %APPEND% www.tailgdd.com
 【Loon脚本配置】:
 ===================
 [Script]
-request https://www.tailgdd.com/v8/smart/app/wallpaper/app/current method=POST script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/TLZN/TLZN_CK.js, tag=台铃ck
+http-request ^https:\/\/www\.tailgdd\.com\/v8\/smart\/app\/wallpaper\/app\/current$ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/TLZN/TLZN_CK.js, tag=台铃智能Ck抓取

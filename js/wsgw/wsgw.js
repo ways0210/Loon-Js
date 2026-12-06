@@ -398,7 +398,11 @@ class SgApp {
   async ensure() {
     let s = this.st(this.sk(K.sess));
     if (!s || !s.token) { const o = this.st(K.sess); if (o && o.user === this.user) s = o; }
-    if (s && s.user === this.user && s.token && s.exp > Date.now() + 300000) { this.sess = s; return s; }
+    if (s && s.user === this.user && s.token && s.exp > Date.now() + 300000) {
+      this.sess = s;
+      if (Array.isArray(s.accounts) && s.accounts.length) return s;
+      console.log('[SGCC] 本地会话有效，但户号列表缺失；将沿用原有登录流程自动补取户号。');
+    }
     const env = this.ctx.env || {};
     const sms = clean(env.SGCC_SMS).replace(/\D/g, '');
     const pend = this.st(this.sk(K.sms));
@@ -716,17 +720,18 @@ console.log = function (...args) { __collectedLogs.push(args.map(x => String(x))
     if (settings.showTier) console.log('阶梯档位设置：' + (settings.thresholds || '未设置') + '（仅展示接口返回的阶梯数据，不自行估算）');
 
     const accounts = Array.isArray(session.accounts) ? session.accounts : [];
-    if (!accounts.length) throw new Error('登录会话中没有解析到户号，暂时无法进行日用电查询。');
-    if (accountIndex >= accounts.length) {
-      throw new Error(`户号序号越界：当前共有 ${accounts.length} 个户号，accountIndex 应为 0 至 ${accounts.length - 1}。`);
+    if (!accounts.length) throw new Error('自动补取后仍未从登录响应中解析到户号，请保留日志进一步排查。');
+    const selectedIndex = accountIndex < accounts.length ? accountIndex : 0;
+    if (selectedIndex !== accountIndex) {
+      console.log(`[提示] 设置的户号索引 ${accountIndex} 超出当前 ${accounts.length} 个户号范围，已自动回退到第一个户号。`);
     }
-    const account = accounts[accountIndex];
+    const account = accounts[selectedIndex];
     if (!account || !account.src || !account.pro) {
       throw new Error('所选户号缺少查询所需的户号标识或省份代码。');
     }
     const accountLabel = accountAlias || sgccMaskAccount(account.consNo);
     console.log('户号数量：' + accounts.length);
-    console.log('本次选择：' + accountLabel + '；户号序号：' + (accountIndex + 1) + '；' + sgccMaskPhone(account.consNo) + '；省份代码：' + account.pro);
+    console.log('本次选择：' + accountLabel + '；户号序号：' + (selectedIndex + 1) + '；' + sgccMaskPhone(account.consNo) + '；省份代码：' + account.pro);
 
     // 通知只使用以下汇总字段；详细历史和接口信息仍完整保留在运行日志中。
     let notifyBalance = NaN;

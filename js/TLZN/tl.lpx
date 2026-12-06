@@ -1,16 +1,11 @@
-#!name=台铃智能Ck获取
-#!desc=签到脚本订阅地址：https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/TLZN/TLZN.js
+#!name=台铃智能CK获取
+#!desc=打开台铃智能 App，自动获取最新 CK 和 AU 并写入 BoxJS
 #!author=ways0210
 #!loon_version=3.5.3
 #!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/tailing.PNG
 
-使用方法 打开台铃智能App 提示获取成功
-===================
 [MITM]
 hostname = %APPEND% www.tailgdd.com
-  
-===================
-【Loon脚本配置】:
-===================
+
 [Script]
-http-request ^https:\/\/www\.tailgdd\.com\/v8\/smart\/app\/wallpaper\/app\/current$ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/TLZN/TLZN_CK.js, tag=台铃智能Ck抓取
+http-response ^https:\/\/www\.tailgdd\.com\/v1\/api\/app\/dict\/getMultipleDict$ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/TLZN/TLZN_CK.js, tag=台铃智能CK抓取, timeout=10

@@ -1,6 +1,6 @@
 /*
- * 网上国网 Loon 独立真实登录版 V31
- * 运行环境：Loon 3.5.3
+ * 网上国网 V1.0 测试版
+ * 构建运行环境：Loon 3.5.3
  * 当前范围：优先恢复已保存会话，并查询选定户号日用电、月账单及账户余额；必要时沿用真实登录/短信验证。
  * 注意：本脚本会向网上国网官方接口发送真实登录请求；如服务器要求新设备验证，会真实触发短信下发。
  * 账号、密码及显示选项通过 BoxJS 配置；已有有效会话时可直接恢复。
@@ -808,7 +808,7 @@ console.log = function (...args) { __collectedLogs.push(args.map(x => String(x))
     }
 
 
-    // ==================== V31：月账单查询 ====================
+    // ==================== 月账单查询 ====================
     console.log('========== 月账单查询 ==========');
     try {
       const year = now.y;
@@ -874,7 +874,7 @@ console.log = function (...args) { __collectedLogs.push(args.map(x => String(x))
       console.log('[失败] 月账单查询：' + (e.message || e));
     }
 
-    // ==================== V31：余额查询 ====================
+    // ==================== 余额查询 ====================
     console.log('========== 账户余额查询 ==========');
     try {
       const balancePayload = {
@@ -939,7 +939,7 @@ console.log = function (...args) { __collectedLogs.push(args.map(x => String(x))
       console.log('[失败] 余额查询：' + (e.message || e));
     }
 
-    // ==================== V31 日志与通知整理（新版排版） ====================
+    // ==================== 日志与通知整理（新版排版） ====================
     allDaily.sort((a, b) => String(a.day).localeCompare(String(b.day)));
     const validDaily = allDaily.filter(item => item && item.day && Number.isFinite(sgccNumber(item.value)));
     const dailyByDate = {};

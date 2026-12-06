@@ -1,8 +1,10 @@
 // ==========================================
 // 台铃智能 App 自动签到
 // 适用：Loon 3.5.3 + BoxJS
-// 读取顺序：tailing.ck / tailing.authorization
-//          → 读不到再用 @tailing.ck / @tailing.authorization
+// 读取：tailing.ck / tailing.authorization
+//      （无 @ 优先，读不到再回退 @tailing.ck / @tailing.authorization）
+// 通知样式：保持原版不变
+// 日志：仅精简输出
 // ==========================================
 
 function readKey(k) {
@@ -15,23 +17,21 @@ function readKey(k) {
     }
     return s;
   } catch (e) {
-    console.log("[TLZN] 读取 " + k + " 失败：" + e);
     return "";
   }
 }
 
 var ck = readKey("tailing.ck");
 var authorization = readKey("tailing.authorization");
-var from = "";
 
 if (!ck || !authorization) {
   var ck2 = readKey("@tailing.ck");
   var au2 = readKey("@tailing.authorization");
-  if (!ck && ck2) { ck = ck2; from = ""; }
-  if (!authorization && au2) { authorization = au2; from = ""; }
+  if (!ck && ck2) ck = ck2;
+  if (!authorization && au2) authorization = au2;
 }
 
-console.log("[TLZN] " + from + "" + ck.length + "" + authorization.length);
+console.log("[TLZN] ck=" + ck.length + " au=" + authorization.length);
 
 if (!ck || !authorization) {
   var msg = [];
@@ -40,7 +40,7 @@ if (!ck || !authorization) {
   $notification.post(
     "台铃智能App",
     "",
-    "❌ 认证信息不完整\n" + msg.join("，") + "\n请打开台铃App任意页面触发抓取"
+    "❌ 认证信息不完整\n" + msg.join("，") + "\n请检查BoxJS填写情况"
   );
   $done({});
 } else {
@@ -63,25 +63,44 @@ if (!ck || !authorization) {
 
   $httpClient.post({ url: url, headers: headers, body: "{}" }, function (error, response, data) {
     if (error) {
-      $notification.post("台铃智能App", "", "❌ 请求异常：" + String(error));
+      $notification.post(
+        "台铃智能App",
+        "",
+        "❌ 请求异常：" + String(error)
+      );
       $done({});
       return;
     }
 
-    console.log("[TLZN] HTTP=" + response.status);
     try {
       var res = JSON.parse(data);
-      console.log("[TLZN] 返回：" + JSON.stringify(res));
+      console.log("[TLZN] code=" + res.code + " msg=" + (res.msg || ""));
       if (res.code === 100) {
-        $notification.post("台铃智能App", "", "❌ 请勿重复签到 ❌");
+        $notification.post(
+          "台铃智能App",
+          "",
+          "❌ 请勿重复签到 ❌"
+        );
       } else if (res.code === 0) {
-        $notification.post("台铃智能App", "", "🎉 签 到 成 功 ✅");
+        $notification.post(
+          "台铃智能App",
+          "",
+          "🎉 签 到 成 功 ✅"
+        );
       } else {
-        $notification.post("台铃智能App", "", "提示：" + (res.msg || "未知返回") + "\ncode：" + res.code);
+        $notification.post(
+          "台铃智能App",
+          "",
+          "提示：" + (res.msg || "未知返回")
+        );
       }
     } catch (e) {
       console.log("[TLZN] 解析失败：" + e);
-      $notification.post("台铃智能App", "", "❌ 返回不是JSON\nHTTP：" + response.status);
+      $notification.post(
+        "台铃智能App",
+        "",
+        "❌ 返回不是JSON\nHTTP：" + response.status
+      );
     }
     $done({});
   });

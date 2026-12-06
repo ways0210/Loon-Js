@@ -38,8 +38,8 @@ Object.keys(headers).forEach(key => {
 // 2. 从 Cookie 中提取两段 CK
 const cookieText = cookieValues.join("; ");
 
-const sid = cookieText.match(/(?:^|;\\s*)HWWAFSESID=([^;,\\s]+)/);
-const stime = cookieText.match(/(?:^|;\\s*)HWWAFSESTIME=([^;,\\s]+)/);
+const sid = cookieText.match(/(?:^|;\s*)HWWAFSESID=([^;,\s]+)/);
+const stime = cookieText.match(/(?:^|;\s*)HWWAFSESTIME=([^;,\s]+)/);
 
 const ck = sid && stime
   ? "HWWAFSESID=" + sid[1] + "; HWWAFSESTIME=" + stime[1]

@@ -25,8 +25,8 @@ if (typeof $request === "undefined" || !$request) {
   });
 
   const cookieText = cookieValues.join("; ");
-  const sid = cookieText.match(/(?:^|;\\s*)HWWAFSESID=([^;,\\s]+)/);
-  const stime = cookieText.match(/(?:^|;\\s*)HWWAFSESTIME=([^;,\\s]+)/);
+  const sid = cookieText.match(/(?:^|;\s*)HWWAFSESID=([^;,\s]+)/);
+  const stime = cookieText.match(/(?:^|;\s*)HWWAFSESTIME=([^;,\s]+)/);
   const ck = sid && stime ? "HWWAFSESID=" + sid[1] + "; HWWAFSESTIME=" + stime[1] : "";
   const status = "AU：" + (authorization ? "有" : "无") + "；SID：" + (sid ? "有" : "无") + "；STIME：" + (stime ? "有" : "无");
 

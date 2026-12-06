@@ -4,7 +4,7 @@
 ```properties
 https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
 ```
-# 使用方法
+# 使用方法（手动）
 1.先订阅boxjs仓库
 2.然后把脚本添加到loon里
 3.打开loon的抓包功能或者其它抓包工具
@@ -24,8 +24,11 @@ cookie: HWWAFSESTIME=17956208
 boxjs里的ck填写规则为  
 HWWAFSESID=46d701751f;HWWAFSESTIME=17956208
 
-
-# 脚本订阅地址
+# 自动获取Ck（插件）  
+```properties
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/TLZN/tlck.lpx
+```
+# 脚本订阅
 ```properties
 https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/TLZN/TLZN.js
 ```

@@ -68,12 +68,12 @@
       "id": "TLZN",
       "name": "台铃智能",
       "keys": [
-        "@tailing.ck",
-        "@tailing.authorization"
+        "tailing.ck",
+        "tailing.authorization"
       ],
       "settings": [
         {
-          "id": "@tailing.ck",
+          "id": "tailing.ck",
           "name": "台铃 Cookie",
           "val": "",
           "type": "text",
@@ -82,7 +82,7 @@
           "desc": "正确填写格式示例：HWWAFSESID=1ad6……;HWWAFSESTIME=1795…… \n两个ck中间用 ; 分割填写"
         },
         {
-          "id": "@tailing.authorization",
+          "id": "tailing.authorization",
           "name": "台铃 Authorization",
           "val": "",
           "type": "text",

@@ -3,7 +3,7 @@
 https://github.com/MaYIHEI/paperclip
 # Cookie抓取  
 ```properties
-https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.lpx
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic_ck.lpx
 ```
 # 定时脚本
 ```properties

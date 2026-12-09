@@ -17,6 +17,10 @@
 ```properties
 https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
 ```
+# 本仓库合集Ck抓取
+```properties
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/cookie/ck.lpx
+```
 # 个人图标库订阅  
 （随缘更新）  
 ```properties

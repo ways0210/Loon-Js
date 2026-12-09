@@ -1,8 +1,8 @@
 #!name=个人通用Ck获取
-#!desc=本通用合集仅适配本仓库需要获取Cookie的脚本
+#!desc=本合集仅适配本仓库需要获取Cookie的脚本
 #!author=ways0210
-#!homepage=https://github.com/MaYIHEI/paperclip/tree/main/loon/paperclip-cookie
-#!icon=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-cookie.png
+#!homepage=https://github.com/ways0210/Loon-Js/tree/master
+#!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/touxiang.PNG
 #!loon_version = 3.5.3
 #!tag=Cookie
 

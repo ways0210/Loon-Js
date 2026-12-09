@@ -1,0 +1,6 @@
+# cookie 通用抓取
+原作者仓库：https://github.com/MaYIHEI/paperclip
+# 插件订阅
+```properties
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
+```

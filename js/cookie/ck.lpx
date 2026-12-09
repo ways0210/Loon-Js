@@ -10,6 +10,7 @@
 sfexpress = switch,false,tag=顺丰速运
 tailing = switch,false,tag=台铃智能
 qqmusic = switch,false,tag=QQ音乐
+txsp = switch,false,tag=腾讯视频
 weibo = switch,false,tag=微博超话
 cmcc = switch,false,tag=中国移动
 manmanbuy = switch,false,tag=慢慢买·京东比价
@@ -29,6 +30,6 @@ http-request ^https:\/\/e\.dlife\.cn\/user\/loginMiddle tag=中国电信登录�
 http-response ^https:\/\/e\.dlife\.cn\/user\/loginMiddle tag=中国电信捕获SSON, script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10000/10000ck.js, enable={ctdx}
 http-request ^https:\/\/shop-api\.retail\.mi\.com\/mtop\/mf\/act\/infinite\/(do|done) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/xmsc/mishop.cookie.js, tag=小米商城, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/mishop.png, enable={mishop}
 http-request ^https:\/\/m\.xiaomiyoupin\.com\/mtop\/act\/redPacketSign\/getActInfo script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/youpin/youpin.js, tag=小米有品, enable={youpin}
-
+request if ${url} ~= /^https:\/\/pbaccess\.video\.qq\.com\//i then script("https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/txsp/tenvideo.js") with tag="腾讯视频, enable={txsp}
 [MITM]
-hostname = www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com
+hostname = pbaccess.video.qq.com, vip.video.qq.com,www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com

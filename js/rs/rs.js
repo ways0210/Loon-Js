@@ -119,6 +119,10 @@ const getList = async (item) => {
     } else {
       data = $.toObj(body);
     }
+    if (item.name === "微博" || item.name === "百度") {
+      $.hotUpdate = data?.data?.updated || "";
+      $.hotStale = data?.data?.stale === true;
+    }
     const [l, i] = item.res.split("[0].");
     const list = $.lodash_get(data, l).map((item) => $.lodash_get(item, i));
     return list;
@@ -146,6 +150,7 @@ const getList = async (item) => {
     request = CATEGORY[today.num];
     $.stitle += `,为你推荐[${request.name}]热搜`;
   }
+  $.stitle = `${request.name}热搜`;
   let list = await getList(request);
   if (!list.length) throw new Error("获取热搜榜单失败...");
   if ($.limit < 0 || $.limit > list.length) {
@@ -155,13 +160,16 @@ const getList = async (item) => {
     $.limit = $.isNode() ? list.length : Number($.limit);
     $.debug(`设置的[limit]为: ${$.limit}`);
   }
-  $.content = list
+  const updateText = $.hotUpdate
+    ? `榜单更新时间：${$.hotUpdate}${$.hotStale ? "（缓存数据）" : ""}\n\n`
+    : "";
+  $.content = updateText + list
     .map((it, idx) => `【${operator((idx + 1).toString().padStart(2, "0"))}】${it}`)
     .slice(0, $.limit)
     .join("\n")
     .replace(/\n$/, "");
   // $.msg($.name, $.stitle, $.content)
-  await showMsg($.name, $.stitle, $.content);
+  await showMsg($.stitle, "", $.content);
 })()
   .catch((error) => $.logErr(error))
   .finally(() => $.done({}));

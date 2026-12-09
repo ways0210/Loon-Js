@@ -65,6 +65,316 @@
       "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/caiyun/caiyun.js"
     },
     {
+      "id": "paperclip.qqmusic",
+      "name": "QQ音乐",
+      "keys": [
+        "qqmusic_data",
+        "qqmusic_run_state",
+        "qqmusic_clear",
+        "qqmusic_task_favorite",
+        "qqmusic_task_activity",
+        "qqmusic_debug"
+      ],
+      "settings": [
+        {
+          "id": "qqmusic_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "qqmusic_task_favorite",
+          "name": "收藏任务",
+          "val": "true",
+          "type": "selects",
+          "items": [
+            {
+              "key": "true",
+              "label": "开启"
+            },
+            {
+              "key": "false",
+              "label": "关闭"
+            }
+          ],
+          "desc": "临时收藏歌曲、歌单、有声书并关注歌手，领取任务金币后自动恢复原状态"
+        },
+        {
+          "id": "qqmusic_task_activity",
+          "name": "附属活动任务",
+          "val": "true",
+          "type": "selects",
+          "items": [
+            {
+              "key": "true",
+              "label": "开启"
+            },
+            {
+              "key": "false",
+              "label": "关闭"
+            }
+          ],
+          "desc": "执行金币抽奖签到、使用剩余抽奖次数、红包雨、浮动宝箱和可直接上报的活动任务（含种摇钱树领免费绿钻任务卡）"
+        },
+        {
+          "id": "qqmusic_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印续期、签到与每日任务诊断日志，不输出 Cookie"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/qqMusic",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic_ck.lpx"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/qqmusic.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/qqmusic.png"
+      ]
+    },
+    {
+      "id": "paperclip.mishop",
+      "name": "小米商城",
+      "keys": [
+        "mishop_data",
+        "mishop_clear",
+        "mishop_debug"
+      ],
+      "settings": [
+        {
+          "id": "mishop_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "mishop_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/xmsc",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/xmsc/mishop.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/xmsc/mishop.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/xmsc/xmsc_ck.lpx"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/mishop.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/mishop.png"
+      ]
+    },
+    {
+      "id": "paperclip.youpin",
+      "name": "小米有品",
+      "keys": [
+        "youpin_data",
+        "youpin_clear",
+        "youpin_debug"
+      ],
+      "settings": [
+        {
+          "id": "youpin_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "youpin_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/youpin",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/youpin/youpin.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/youpin.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/youpin.png"
+      ]
+    },
+    {
+      "id": "paperclip.weibotalk",
+      "name": "微博超话",
+      "keys": [
+        "evil_tokenurl",
+        "evil_tokenheaders",
+        "evil_tokenbody",
+        "evil_tokencheckinurl",
+        "evil_tokencheckinheaders",
+        "wb_delete_cookie",
+        "wb_msg_max_num",
+        "wb_request_time"
+      ],
+      "settings": [
+        {
+          "id": "wb_delete_cookie",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次会清空所有已抓的 Cookie，完成后会自动复位为关闭"
+        },
+        {
+          "id": "wb_msg_max_num",
+          "name": "单条通知最大数量",
+          "val": "30",
+          "type": "text",
+          "placeholder": "30",
+          "desc": "单条通知显示的超话数量"
+        },
+        {
+          "id": "wb_request_time",
+          "name": "请求间隔(ms)",
+          "val": "700",
+          "type": "text",
+          "placeholder": "700",
+          "desc": "关注超话多时建议调到 1000+"
+        }
+      ],
+      "author": "@Evilbutcher / @toulanboy, 适配 @MaYIHEI",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/weibo",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/weibo/weibotalk.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/weibo/weibotalk.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/weibo/wbck.lpx"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/weibo.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/weibo.png"
+      ]
+    },
+    {
+      "id": "paperclip.sgcc",
+      "name": "网上国网签到",
+      "keys": [
+        "sgcc_phone",
+        "sgcc_password",
+        "sgcc_sms",
+        "sgcc_session",
+        "sgcc_device",
+        "sgcc_sms_pending",
+        "sgcc_clear",
+        "sgcc_debug"
+      ],
+      "settings": [
+        {
+          "id": "sgcc_phone",
+          "name": "手机号",
+          "val": "",
+          "type": "text",
+          "placeholder": "网上国网登录手机号",
+          "desc": "脚本用手机号 + 密码按 App 方式登录，凭证到期自动重新登录；Loon 插件设置里填了的话以插件为准"
+        },
+        {
+          "id": "sgcc_password",
+          "name": "密码",
+          "val": "",
+          "type": "text",
+          "placeholder": "网上国网登录密码",
+          "desc": "没设过密码的先在 App 里设置；不要分享含账号密码的 BoxJS 备份"
+        },
+        {
+          "id": "sgcc_sms",
+          "name": "短信验证码",
+          "val": "",
+          "type": "text",
+          "placeholder": "6 位验证码",
+          "desc": "首次登录提示新设备验证时，把收到的验证码填这里再手动运行一次签到脚本；登录成功后自动清空"
+        },
+        {
+          "id": "sgcc_clear",
+          "name": "清除登录凭证",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空登录凭证与模拟设备（账号密码保留），完成后自动复位为关闭；下次运行重新登录"
+        },
+        {
+          "id": "sgcc_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印每次签到的请求/响应日志"
+        }
+      ],
+      "author": "@脑瓜, @stevenjoezhang, 移植 @MaYIHEI",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/wsgw",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/wsgw/sgcc.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/sgcc.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/sgcc.png"
+      ]
+    },
+    {
       "id": "TLZN",
       "name": "台铃智能",
       "keys": [

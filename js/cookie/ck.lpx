@@ -1,5 +1,5 @@
 #!name=个人通用Ck获取
-#!desc=本合集仅适配本仓库需要获取Cookie的脚本，打开对应App或签到入口，或手动签到一次，只有电信需要网页端登录获取。每一项都有独立开关，用的是哪个就开哪个，默认全关。
+#!desc=本合集仅适配本仓库需要获取Cookie的脚本，打开对应App或签到入口，或手动签到一次，只有电信需要网页端登录获取。每一项都有独立开关，用的是哪个就开哪个，默认全开。
 #!author=ways0210
 #!homepage=https://github.com/ways0210/Loon-Js/tree/master
 #!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/touxiang.PNG
@@ -7,16 +7,16 @@
 #!tag=Cookie
 
 [Argument]
-sfexpress = switch,false,tag=顺丰速运
-tailing = switch,false,tag=台铃智能
-qqmusic = switch,false,tag=QQ音乐
-txsp = switch,false,tag=腾讯视频
-weibo = switch,false,tag=微博超话
-cmcc = switch,false,tag=中国移动
-manmanbuy = switch,false,tag=慢慢买·京东比价
-ctdx = switch,false,tag=中国电信
-mishop = switch,false,tag=小米商城
-youpin = switch,false,tag=小米有品
+sfexpress = switch,true,tag=顺丰速运
+tailing = switch,true,tag=台铃智能
+qqmusic = switch,true,tag=QQ音乐
+txsp = switch,true,tag=腾讯视频
+weibo = switch,true,tag=微博超话
+cmcc = switch,true,tag=中国移动
+manmanbuy = switch,true,tag=慢慢买·京东比价
+ctdx = switch,true,tag=中国电信
+mishop = switch,true,tag=小米商城
+youpin = switch,true,tag=小米有品
 
 [Script]
 http-request ^https:\/\/ccsp-egmas.sf-express.com\/cx-app-member\/member\/app\/user\/universalSign script-path=https://raw.githubusercontent.com/ways0210/scripts/master/sfexpress/sfexpress.cookie.js, requires-body=true, tag=顺丰速运, enable={sfexpress}

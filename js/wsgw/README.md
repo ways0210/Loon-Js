@@ -27,3 +27,11 @@ https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/wsgw/wsgw.js
 ```properties
 https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
 ```
+# 签到插件
+```properties
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/wsgw/sgcc.lpx
+```
+# 定时脚本
+```properties
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/wsgw/sgcc.js
+```

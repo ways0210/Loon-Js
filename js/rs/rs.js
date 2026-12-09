@@ -161,13 +161,13 @@ const getList = async (item) => {
     $.debug(`设置的[limit]为: ${$.limit}`);
   }
   const updateText = $.hotUpdate
-    ? `榜单更新时间：${$.hotUpdate}${$.hotStale ? "（缓存数据）" : ""}\n\n`
+    ? `\n\n榜单更新时间：${$.hotUpdate}${$.hotStale ? "（缓存数据）" : ""}`
     : "";
-  $.content = updateText + list
+  $.content = list
     .map((it, idx) => `【${operator((idx + 1).toString().padStart(2, "0"))}】${it}`)
     .slice(0, $.limit)
     .join("\n")
-    .replace(/\n$/, "");
+    .replace(/\n$/, "") + updateText;
   // $.msg($.name, $.stitle, $.content)
   await showMsg($.stitle, "", $.content);
 })()

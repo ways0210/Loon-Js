@@ -1,13 +1,13 @@
 #!name=小米商城Ck抓取
 #!desc=打开小米商城 APP → 首页 →「米金商城」入口 → 进入活动页 → 手动点一次签到(触发 /mtop/mf/act/infinite/do 或 /done,已签过也可点,会返回失败但 cookie 照样抓到)
 #!author=MaYIHEI
-#!homepage=https://github.com/MaYIHEI/paperclip/tree/main/loon/paperclip-cookie
+#!homepage=https://github.com/MaYIHEI/paperclip
 #!icon=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/mishop.png
 #!loon_version = 3.5.1(983)
 #!tag=Cookie
 
 [Script]
-request if ${url} ~= /^https:\/\/shop-api\.retail\.mi\.com\/mtop\/mf\/act\/infinite\/(do|done)/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/mishop/mishop.cookie.js") with tag="小米商城 Cookie", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/mishop.png"
+request if ${url} ~= /^https:\/\/shop-api\.retail\.mi\.com\/mtop\/mf\/act\/infinite\/(do|done)/i then script("https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/xmsc/mishop.cookie.js") with tag="小米商城 Cookie", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/mishop.png"
 
 [MITM]
 hostname = shop-api.retail.mi.com

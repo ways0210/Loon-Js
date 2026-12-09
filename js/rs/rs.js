@@ -4,6 +4,7 @@
  * @author 𝐎𝐍𝐙𝟑𝐕
  * @update 20241017
  * @version 1.1.0
+ * 修复微博和百度失效
 ******************************************
 脚本声明:
 1.此脚本仅用于学习研究，不保证其合法性、准确性、有效性，请根据情况自行判断，本人对此不承担任何保证责任。
@@ -52,10 +53,10 @@ Surge配置:
 ******************************************/
 const $ = new Env("热搜榜");
 const CATEGORY = [
-  {
+   {
     name: "微博",
-    req: "https://weibo.com/ajax/statuses/hot_band",
-    res: "data.band_list[0].word",
+    req: "https://api-hot.lhzzs.top/weibo/",
+    res: "data[0].title",
   },
   {
     name: "抖音",
@@ -68,10 +69,9 @@ const CATEGORY = [
     res: "data[0].Title",
   },
   {
-    name: "百度",
-    req: `https://top.baidu.com/board?tab=realtime`,
-    before: (body) => $.toObj(body.match(/<!--s-data:(.*?)-->/)[1]).cards[0],
-    res: "content[0].word",
+  name: "百度",
+  req: "https://api-hot.lhzzs.top/baidu/",
+  res: "data[0].title",
   },
   {
     name: "百度贴吧",

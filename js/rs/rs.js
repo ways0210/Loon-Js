@@ -4,7 +4,7 @@
  * @author 𝐎𝐍𝐙𝟑𝐕
  * @update 20241017
  * @version 1.1.0
- * 修复微博和百度失效
+ * 2026.12.09修复微博和百度热搜榜失效问题
 ******************************************
 脚本声明:
 1.此脚本仅用于学习研究，不保证其合法性、准确性、有效性，请根据情况自行判断，本人对此不承担任何保证责任。
@@ -53,10 +53,10 @@ Surge配置:
 ******************************************/
 const $ = new Env("热搜榜");
 const CATEGORY = [
-   {
-    name: "微博",
-    req: "https://api-hot.lhzzs.top/weibo/",
-    res: "data[0].title",
+  {
+  name: "微博",
+  req: "https://api.vsaa.cn/api/toolbox/hot/hot.php?source=weibo&limit=20",
+  res: "data.sources.weibo.items[0].title",
   },
   {
     name: "抖音",
@@ -70,8 +70,8 @@ const CATEGORY = [
   },
   {
   name: "百度",
-  req: "https://api-hot.lhzzs.top/baidu/",
-  res: "data[0].title",
+  req: "https://api.vsaa.cn/api/toolbox/hot/hot.php?source=baidu&limit=20",
+  res: "data.sources.baidu.items[0].title",
   },
   {
     name: "百度贴吧",

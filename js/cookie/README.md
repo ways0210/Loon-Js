@@ -3,7 +3,7 @@
 
 # 原作者仓库订阅
 ```properties
-https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/cookie/paperclip-cookie.lpx
+https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/paperclip-cookie/paperclip-cookie.lpx
 ```
 # 本仓库抓取合集  
 ```properties

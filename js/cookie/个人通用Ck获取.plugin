@@ -1,0 +1,34 @@
+#!name=个人通用Ck获取
+#!desc=本合集仅适配本仓库需要获取Cookie的脚本，打开对应App或签到入口，或手动签到一次，只有电信需要网页端登录获取。每一项都有独立开关，用的是哪个就开哪个
+#!author=ways0210
+#!homepage=https://github.com/ways0210/Loon-Js/tree/master
+#!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/touxiang.PNG
+#!loon_version = 3.5.3
+#!tag=Cookie
+
+[Argument]
+sfexpress = switch,false,tag=顺丰速运
+tailing = switch,false,tag=台铃智能
+qqmusic = switch,false,tag=QQ音乐
+weibo = switch,false,tag=微博超话
+cmcc = switch,false,tag=中国移动
+manmanbuy = switch,false,tag=慢慢买·京东比价
+ctdx = switch,false,tag=中国电信
+mishop = switch,false,tag=小米商城
+youpin = switch,false,tag=小米有品
+
+[Script]
+http-request ^https:\/\/ccsp-egmas.sf-express.com\/cx-app-member\/member\/app\/user\/universalSign script-path=https://raw.githubusercontent.com/ways0210/scripts/master/sfexpress/sfexpress.cookie.js, requires-body=true, tag=顺丰速运, enable={sfexpress}
+http-request ^https?:\/\/www\.tailgdd\.com\/v1\/api\/app\/centralControl\/carStatus script-path=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/TLZN/tlck.js, requires-body=true, timeout=10, tag=台铃智能, enable={tailing}
+http-request ^https?:\/\/www\.tailgdd\.com\/v1\/api\/app\/sim\/queryDetail script-path=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/TLZN/tlck.js, requires-body=true, timeout=10, tag=台铃智能, enable={tailing}
+http-request ^https://u6\.y\.qq\.com/cgi-bin/musics\.fcg\?.*(EveryDaySignLvzScore|GetSignInSummary) script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js, tag=QQ音乐, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png, requires-body=true, enable={qqmusic}
+http-request ^https?:\/\/(?:[\w-]+\.)*(?:weibo\.cn|weibo\.com)\/2\/statuses\/container_timeline_topicsub script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/weibo/weibotalk.cookie.js, requires-body=true, timeout=10, tag=微博超话, enable={weibo}
+http-request ^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/[LD]N\/(uam(onekey|randcode)login|realPersonAuthentication)\/autoLogin script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/10086.js, tag=中国移动, timeout=60, requires-body=true, enable={cmcc}
+http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu$ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/jdbj/jd_tcck.js, requires-body=true, timeout=60, tag=慢慢买_京东比价, enable={manmanbuy}
+http-request ^https:\/\/e\.dlife\.cn\/user\/loginMiddle tag=中国电信登录地址, script-path=https://raw.githubusercontent.com/ways0210/Script/master/10000/index.js, enable={ctdx}
+http-response ^https:\/\/e\.dlife\.cn\/user\/loginMiddle tag=中国电信捕获SSON, script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10000/10000ck.js, enable={ctdx}
+http-request ^https:\/\/shop-api\.retail\.mi\.com\/mtop\/mf\/act\/infinite\/(do|done) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/xmsc/mishop.cookie.js, tag=小米商城, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/mishop.png, enable={mishop}
+http-request ^https:\/\/m\.xiaomiyoupin\.com\/mtop\/act\/redPacketSign\/getActInfo script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/youpin/youpin.js, tag=小米有品, enable={youpin}
+
+[MITM]
+hostname = www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com

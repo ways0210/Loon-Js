@@ -154,6 +154,48 @@
       ]
     },
     {
+      "id": "paperclip.tenvideo",
+      "name": "腾讯视频",
+      "keys": [
+        "tenvideo_cookie",
+        "tenvideo_clear",
+        "tenvideo_debug"
+      ],
+      "settings": [
+        {
+          "id": "tenvideo_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "tenvideo_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印 Account/Refresh 与签到响应"
+        }
+      ],
+      "author": "@WowYiJiu, 精简 + 适配新接口 @MaYIHEI",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/txsp",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/txsp/tenvideo.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/tenvideo.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/tenvideo.png"
+      ]
+    },
+    {
       "id": "paperclip.mishop",
       "name": "小米商城",
       "keys": [

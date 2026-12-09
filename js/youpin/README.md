@@ -5,3 +5,10 @@
 原作者仓库：https://github.com/MaYIHEI/paperclip/tree/main/app/youpin
 
 # Ck获取  
+```properties
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/youpin/yp.lpx
+```
+# 定时脚本
+```properties
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/youpin/youpin.js
+```

@@ -190,7 +190,7 @@
       "descs_html": [
         "<p>1.自行选择</p>",
         "<p>2.系统自动选择</p>",
-        "<a target='_blank' href='https://raw.githubusercontent.com/Yuheng0101/X/main/Tasks/top.js'>跳转脚本</a>"
+        "<a target='_blank' href='https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/rs/rs.js'>跳转脚本</a>"
       ],
       "keys": [
         "top_debug",

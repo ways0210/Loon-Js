@@ -17,9 +17,9 @@
 
 
 [Script]
-cron "35 8 * * *" script-path=https://raw.githubusercontent.com/General74110/Config/master/Script/Task/xmly.js, timeout=1000, enabled=true, tag=喜马拉雅签到脚本, images-url=https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/Himalaya.png
+cron "35 8 * * *" script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/IP/xmly.js, timeout=1000, enabled=true, tag=喜马拉雅签到脚本, images-url=https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/Himalaya.png
 
-http-request ^https:\/\/m\.ximalaya\.com\/mobile-anchor-web\/api\/v1\/userPage\/getUserPageShow script-path=https://raw.githubusercontent.com/General74110/Config/master/Script/Task/xmly.js, requires-body=false, timeout=60, enabled=true, tag=喜马拉雅获取Cookies, images-url=https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/Himalaya.png
+http-request ^https:\/\/m\.ximalaya\.com\/mobile-anchor-web\/api\/v1\/userPage\/getUserPageShow script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/IP/xmly.js, requires-body=false, timeout=60, enabled=true, tag=喜马拉雅获取Cookies, images-url=https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/Himalaya.png
 
 [MITM]
 hostname = *.ximalaya.com

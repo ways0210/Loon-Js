@@ -1,0 +1,15 @@
+#!name=酷我音乐 Cookie 抓取
+#!desc=手机浏览器切桌面版登录酷我网页版，自动抓 userid/websid 存进本地，供酷我积分脚本使用
+#!author=General74110（原作者）/ 整理
+#!icon=https://raw.githubusercontent.com/deezertidal/private/main/icons/kuwosvip.png
+#!tag=Cookie
+#!loon_version=3.5.3
+
+[Argument]
+kuwo_ck = switch, false, tag=抓取开关, desc=只在需要抓 Cookie 时打开，抓完记得关掉
+
+[Script]
+http-request ^https:\/\/.*\/(newh5app\/singers\/0\?|openapi\/v1\/www\/search\/searchKey\?) script-path=https://cdn.jsdelivr.net/gh/General74110/Scripts@master/Script/Task/kuwo_Cookies.js, requires-body=true, timeout=60, tag=酷我音乐CK抓取, img-url=https://raw.githubusercontent.com/deezertidal/private/main/icons/kuwosvip.png, enable={kuwo_ck}
+
+[MITM]
+hostname = %APPEND% *.kuwo.cn

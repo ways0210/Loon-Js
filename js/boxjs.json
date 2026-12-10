@@ -90,7 +90,7 @@
       "scripts": [
         {
           "name": "酷我音乐（时长）",
-          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/kuwo.js"
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/Kuwomusic.js"
         },
         {
           "name": "酷我音乐（积分）",

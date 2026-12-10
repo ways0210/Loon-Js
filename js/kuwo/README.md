@@ -9,3 +9,7 @@ https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/kwck.lpx
 ```properties
 https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/kuwo.js
 ```
+# 免费听歌时长
+```properties
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/Kuwomusic.js
+```

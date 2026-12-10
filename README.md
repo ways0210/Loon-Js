@@ -26,3 +26,10 @@ https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/cookie/ck.lpx
 ```properties
 https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/iconseo.json
 ```
+# 免责声明  
+* 脚本仅为个人学习使用
+* 切勿非法传播
+* 禁止出现在大陆地区地区
+* 禁止贩卖或以此谋利
+* 请于下载后24小时内删除
+* 否则带来后果自行承担

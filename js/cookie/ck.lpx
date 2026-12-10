@@ -16,6 +16,7 @@ cmcc = switch,true,tag=中国移动
 ctdx = switch,true,tag=中国电信
 mishop = switch,true,tag=小米商城
 youpin = switch,true,tag=小米有品
+aliyunpan = switch,true,tag=阿里云盘
 manmanbuy = switch,true,tag=慢慢买·京东比价
 
 [Script]
@@ -31,5 +32,7 @@ http-response ^https:\/\/e\.dlife\.cn\/user\/loginMiddle tag=中国电信捕获S
 http-request ^https:\/\/shop-api\.retail\.mi\.com\/mtop\/mf\/act\/infinite\/(do|done) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/xmsc/mishop.cookie.js, tag=小米商城, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/mishop.png, enable={mishop}
 http-request ^https:\/\/m\.xiaomiyoupin\.com\/mtop\/act\/redPacketSign\/getActInfo script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/youpin/youpin.js, tag=小米有品, enable={youpin}
 http-request ^https:\/\/pbaccess\.video\.qq\.com\/ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/txsp/tenvideo.js, tag=腾讯视频, enable={txsp}
+http-request ^https:\/\/(auth|aliyundrive)\.alipan\.com\/v2\/account\/token script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/aliyunpan/aliyun.js, requires-body=true, timeout=10, tag=阿里云盘, enable={aliyunpan}
+
 [MITM]
-hostname = pbaccess.video.qq.com, vip.video.qq.com,www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com
+hostname = auth.alipan.com,auth.aliyundrive.com,pbaccess.video.qq.com, vip.video.qq.com,www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com

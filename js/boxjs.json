@@ -90,11 +90,11 @@
       "scripts": [
         {
           "name": "酷我音乐（时长）",
-          "script": "https://raw.githubusercontent.com/General74110/Scripts/master/Script/Task/Kuwomusic.js"
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/kuwo.js"
         },
         {
           "name": "酷我音乐（积分）",
-          "script": "https://raw.githubusercontent.com/General74110/Scripts/master/Script/Task/kuwo.js"
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/kuwo.js"
         }
       ],
       "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/kuwo",

@@ -161,7 +161,7 @@ async function checkin() {
     const now = new Date();
     const runState = getRunState(now);
     const activityEnabled = !taskOff("qqmusic_task_activity");
-    const dailyPending = !runState.dailyAttempted && isDailyFlowDue(now);
+    const dailyPending = true; // 强制执行每日签到
     const timedSources = activityEnabled && isTimerWindow(now) ? getDueTimedSources(runState, now) : [];
     const timerPending = timedSources.length > 0;
     const redPacketSlot = getRedPacketSlot(now);

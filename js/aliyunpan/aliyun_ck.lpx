@@ -1,0 +1,13 @@
+#!name=阿里云盘Ck抓取
+#!desc=打开 阿里云盘 → 我的 或进入福利社等待,抓 Cookie。
+#!author=MaYIHEI
+#!homepage=https://github.com/MaYIHEI/paperclip/tree/main/loon/paperclip-cookie
+#!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/qqmusic.PNG
+#!loon_version = 3.5.1(983)
+#!tag=Cookie
+
+[Script]
+http-request ^https:\/\/(auth|aliyundrive)\.alipan\.com\/v2\/account\/token script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/aliyunpan/aliyun.js, requires-body=true, timeout=10, tag=阿里云盘CK
+
+[MITM]
+auth.alipan.com,auth.aliyundrive.com

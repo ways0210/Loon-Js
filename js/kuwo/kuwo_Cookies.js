@@ -2,7 +2,7 @@
 脚本功能: 获取酷我音乐 loginUid loginSid
 此Cookie同时兼容酷我音乐(时长)和酷我音乐(积分)
 获取Cookies方式: 
-    需要在网页酷我音乐上登陆，登陆成功后自动获取Cookies！
+    需要在网页酷我音乐上登陆，https://www.kuwo.cn 没有登录入口就切换桌面网站后右上角点登陆，登录成功后自动获取Cookies！
     更新登录信息后禁用脚本!
 
 [Script]

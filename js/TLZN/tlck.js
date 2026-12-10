@@ -2,6 +2,9 @@
 // 写入：tailing.ck / tailing.authorization
 // 通知：仅当 HWWAFSESID 变化， 1 分钟窗口内只弹一次
 // 建议：requires-body=true
+// 作者：ways0210
+// 仓库：https://github.com/ways0210/Loon-Js
+// 使用方法：打开 台铃智能APP 提示获取成功即可
 
 const KEY_CK = 'tailing.ck';
 const KEY_AU = 'tailing.authorization';

@@ -13,23 +13,45 @@
  * hostname = u6.y.qq.com
  * [Script]
  * request if ${url} ~= /^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*(EveryDaySignLvzScore|GetSignInSummary)/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js") with tag="QQ音乐 Cookie", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png", requires_body=true
+ * cron "0 30 7 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js") with tag="QQ音乐每日任务", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png"
+ * cron "0 * 9-10 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js") with tag="QQ音乐定时金币", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png"
+ * cron "0 5 0,8,12,16,20,22 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js") with tag="QQ音乐红包雨", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png"
  *
  * ===== Surge =====
  * [MITM]
  * hostname = u6.y.qq.com
  * [Script]
  * QQ音乐 Cookie = type=http-request,pattern=^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*(EveryDaySignLvzScore|GetSignInSummary),requires-body=true,max-size=0,script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png
+ * QQ音乐每日任务 = type=cron,cronexp=30 7 * * *,timeout=1200,script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png
+ * QQ音乐定时金币 = type=cron,cronexp=* 9-10 * * *,timeout=1200,script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png
+ * QQ音乐红包雨 = type=cron,cronexp=5 0,8,12,16,20,22 * * *,timeout=1200,script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png
  *
  * ===== Quantumult X =====
  * [MITM]
  * hostname = u6.y.qq.com
  * [rewrite_local]
  * ^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*(EveryDaySignLvzScore|GetSignInSummary) url script-request-body https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js
+ * [task_local]
+ * 30 7 * * * https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js, tag=QQ音乐每日任务, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png, enabled=true
+ * * 9-10 * * * https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js, tag=QQ音乐定时金币, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png, enabled=true
+ * 5 0,8,12,16,20,22 * * * https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js, tag=QQ音乐红包雨, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png, enabled=true
  *
  * ===== Stash =====
+ * cron:
+ *   script:
+ *     - name: QQ音乐每日任务
+ *       cron: '30 7 * * *'
+ *       timeout: 1200
+ *     - name: QQ音乐定时金币
+ *       cron: '* 9-10 * * *'
+ *       timeout: 1200
+ *     - name: QQ音乐红包雨
+ *       cron: '5 0,8,12,16,20,22 * * *'
+ *       timeout: 1200
  * http:
  *   mitm:
  *     - "u6.y.qq.com"
+ *   script:
  *     - match: ^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*(EveryDaySignLvzScore|GetSignInSummary)
  *       name: QQ音乐 Cookie
  *       type: request
@@ -139,11 +161,11 @@ async function checkin() {
     const now = new Date();
     const runState = getRunState(now);
     const activityEnabled = !taskOff("qqmusic_task_activity");
-    const dailyPending = !runState.dailyAttempted;
-    const timedSources = activityEnabled ? getDueTimedSources(runState, now) : [];
+    const dailyPending = !runState.dailyAttempted && isDailyFlowDue(now);
+    const timedSources = activityEnabled && isTimerWindow(now) ? getDueTimedSources(runState, now) : [];
     const timerPending = timedSources.length > 0;
-    const redPacketSlot = "loon";
-    const redPacketPending = activityEnabled && !runState.redPacketSlots.includes(redPacketSlot);
+    const redPacketSlot = getRedPacketSlot(now);
+    const redPacketPending = activityEnabled && redPacketSlot && !runState.redPacketSlots.includes(redPacketSlot);
 
     if (!dailyPending && !timerPending && !redPacketPending) {
         $.log("[INFO] 当前批次已处理或无对应任务,跳过网络请求");
@@ -1429,6 +1451,15 @@ function localDayKey(date) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+function isTimerWindow(date) {
+    const hour = date.getHours();
+    return hour === 9 || hour === 10;
+}
+
+function isDailyFlowDue(date) {
+    const hour = date.getHours();
+    return hour > 7 || (hour === 7 && date.getMinutes() >= 30);
+}
 
 function getDueTimedSources(runState, date = new Date()) {
     const now = date.getTime();
@@ -1437,6 +1468,10 @@ function getDueTimedSources(runState, date = new Date()) {
         .map(([source]) => source);
 }
 
+function getRedPacketSlot(date) {
+    const hour = date.getHours();
+    return [0, 8, 12, 16, 20, 22].includes(hour) ? String(hour) : "";
+}
 
 function randomHex32() {
     let value = "";

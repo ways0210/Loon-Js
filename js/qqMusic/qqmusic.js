@@ -8,33 +8,42 @@
  * @Channel: Telegram 频道 https://t.me/mayihei
  * @Updated: 2026-10-28
  *
+ * 已修改源脚本执行逻辑
+ * 改为每天前两次执行所有任务
+ * 后面只执行红包雨任务且只有成功才会有通知
+ * 其余全部保持原样不变
+ * 定时时间建议设定样式  
+ * 5 0,8,12,16,20,22 * * *
+ *
+ * 意思是每天0 8 12 16 20 22时的5分各执行一次
+ *
  * ===== Loon =====
  * [MITM]
  * hostname = u6.y.qq.com
  * [Script]
- * request if ${url} ~= /^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*(EveryDaySignLvzScore|GetSignInSummary)/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js") with tag="QQ音乐 Cookie", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png", requires_body=true
- * cron "0 30 7 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js") with tag="QQ音乐每日任务", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png"
- * cron "0 * 9-10 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js") with tag="QQ音乐定时金币", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png"
- * cron "0 5 0,8,12,16,20,22 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js") with tag="QQ音乐红包雨", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png"
+ * request if ${url} ~= /^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*(EveryDaySignLvzScore|GetSignInSummary)/i then script("https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js") with tag="QQ音乐 Cookie", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png", requires_body=true
+ * cron "0 30 7 * * *" then script("https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js") with tag="QQ音乐每日任务", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png"
+ * cron "0 * 9-10 * * *" then script("https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js") with tag="QQ音乐定时金币", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png"
+ * cron "0 5 0,8,12,16,20,22 * * *" then script("https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js") with tag="QQ音乐红包雨", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png"
  *
  * ===== Surge =====
  * [MITM]
  * hostname = u6.y.qq.com
  * [Script]
- * QQ音乐 Cookie = type=http-request,pattern=^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*(EveryDaySignLvzScore|GetSignInSummary),requires-body=true,max-size=0,script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png
- * QQ音乐每日任务 = type=cron,cronexp=30 7 * * *,timeout=1200,script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png
- * QQ音乐定时金币 = type=cron,cronexp=* 9-10 * * *,timeout=1200,script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png
- * QQ音乐红包雨 = type=cron,cronexp=5 0,8,12,16,20,22 * * *,timeout=1200,script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png
+ * QQ音乐 Cookie = type=http-request,pattern=^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*(EveryDaySignLvzScore|GetSignInSummary),requires-body=true,max-size=0,script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png
+ * QQ音乐每日任务 = type=cron,cronexp=30 7 * * *,timeout=1200,script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png
+ * QQ音乐定时金币 = type=cron,cronexp=* 9-10 * * *,timeout=1200,script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png
+ * QQ音乐红包雨 = type=cron,cronexp=5 0,8,12,16,20,22 * * *,timeout=1200,script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png
  *
  * ===== Quantumult X =====
  * [MITM]
  * hostname = u6.y.qq.com
  * [rewrite_local]
- * ^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*(EveryDaySignLvzScore|GetSignInSummary) url script-request-body https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js
+ * ^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*(EveryDaySignLvzScore|GetSignInSummary) url script-request-body https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js
  * [task_local]
- * 30 7 * * * https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js, tag=QQ音乐每日任务, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png, enabled=true
- * * 9-10 * * * https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js, tag=QQ音乐定时金币, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png, enabled=true
- * 5 0,8,12,16,20,22 * * * https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js, tag=QQ音乐红包雨, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png, enabled=true
+ * 30 7 * * * https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js, tag=QQ音乐每日任务, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png, enabled=true
+ * * 9-10 * * * https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js, tag=QQ音乐定时金币, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png, enabled=true
+ * 5 0,8,12,16,20,22 * * * https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js, tag=QQ音乐红包雨, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png, enabled=true
  *
  * ===== Stash =====
  * cron:
@@ -58,13 +67,13 @@
  *       require-body: true
  * script-providers:
  *   QQ音乐每日任务:
- *     url: https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js
+ *     url: https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js
  *     interval: 86400
  *   QQ音乐定时金币:
- *     url: https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js
+ *     url: https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js
  *     interval: 86400
  *   QQ音乐红包雨:
- *     url: https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js
+ *     url: https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js
  *     interval: 86400
  */
 
@@ -161,8 +170,11 @@ async function checkin() {
     const now = new Date();
     const runState = getRunState(now);
     const activityEnabled = !taskOff("qqmusic_task_activity");
-    const dailyPending = true; // 强制执行每日签到
-    const timedSources = activityEnabled && isTimerWindow(now) ? getDueTimedSources(runState, now) : [];
+    // 每天前 N 次被叫起来跑全套任务,之后只补红包雨;改数字即可调整(默认 2 次)
+    const FULL_RUN_LIMIT = Number($.getdata("qqmusic_full_runs") || 2);
+    const isFullRun = Number(runState.fullRuns || 0) < FULL_RUN_LIMIT;
+    const dailyPending = isFullRun; // 前 N 次强制每日签到
+    const timedSources = dailyPending && activityEnabled && isTimerWindow(now) ? getDueTimedSources(runState, now) : [];
     const timerPending = timedSources.length > 0;
     const redPacketSlot = getRedPacketSlot(now);
     const redPacketPending = activityEnabled && redPacketSlot && !runState.redPacketSlots.includes(redPacketSlot);
@@ -175,6 +187,7 @@ async function checkin() {
     // 每日流程先落本地锁,避免重复 cron 或并发运行反复提交写请求。
     if (dailyPending) {
         runState.dailyAttempted = true;
+        runState.fullRuns = Number(runState.fullRuns || 0) + 1;
         saveRunState(runState);
         await refreshKey(snap, uin);
         await checkLvzScore(snap, uin);
@@ -1416,6 +1429,7 @@ function getRunState(now = new Date()) {
         return {
             day,
             dailyAttempted: false,
+            fullRuns: 0,
             timerSources: makeTimerSources(),
             redPacketSlots: [],
             gain: {},
@@ -1425,6 +1439,7 @@ function getRunState(now = new Date()) {
     return {
         day,
         dailyAttempted: Boolean(saved.dailyAttempted),
+        fullRuns: Number(saved.fullRuns || 0),
         timerSources: makeTimerSources(saved.timerSources, oldTimerDone),
         redPacketSlots: Array.isArray(saved.redPacketSlots) ? saved.redPacketSlots.map(String) : [],
         gain: saved.gain && typeof saved.gain === "object" ? saved.gain : {},
@@ -1452,8 +1467,8 @@ function localDayKey(date) {
 }
 
 function isTimerWindow(date) {
-    const hour = date.getHours();
-    return hour === 9 || hour === 10;
+    // 执行时间完全交给 Loon 外部定时,脚本内不再判断时段
+    return true;
 }
 
 function isDailyFlowDue(date) {
@@ -1462,15 +1477,15 @@ function isDailyFlowDue(date) {
 }
 
 function getDueTimedSources(runState, date = new Date()) {
-    const now = date.getTime();
+    // 不再看 nextAt 时间门,只看当天任务是否已做完;跑不跑由 Loon 外部定时决定
     return Object.entries(runState.timerSources)
-        .filter(([, state]) => !state.done && now >= Number(state.nextAt || 0))
+        .filter(([, state]) => !state.done)
         .map(([source]) => source);
 }
 
 function getRedPacketSlot(date) {
-    const hour = date.getHours();
-    return [0, 8, 12, 16, 20, 22].includes(hour) ? String(hour) : "";
+    // 执行时间完全交给 Loon 外部定时,按当前小时记一次,避免同小时重复请求
+    return String(date.getHours());
 }
 
 function randomHex32() {

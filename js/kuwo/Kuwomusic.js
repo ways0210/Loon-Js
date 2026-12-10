@@ -34,11 +34,35 @@ cron "3 6 * * * script-path=https://raw.githubusercontent.com/General74110/Scrip
 const $ = new Env('酷我音乐');
 
 const loginUidArr = [];
-const kuwoNameArr = [];
 const notify = $.isNode() ? require('./sendNotify') : '';
-let message = '';
-let tz = $.getval('tz') || '1'; // 通知设置：0关闭通知，1开启通知
-const logs = 0; // 日志设置：0关闭日志，1开启日志
+let tz = $.getval('tz') || '1';  // 通知：0关闭，1开启
+const logs = 1;                  // 日志：1=打印（排查就开着）
+
+const MAX_LOOP = Number($.getval('kuwo_loop') || 60);  // 最多刷几次，默认 60 次
+const WAIT_MS = 1500;            // 每次间隔（毫秒）
+const FAIL_BREAK = 3;            // 连续失败几次就提前收工
+const EXPIRE_KEY = 'kuwo_last_expire';  // 记住上次拿到的到期时间
+
+let finished = false;
+function doneOnce() {            // 防止 $done 被调用两次，Loon 会报"脚本已结束"
+  if (finished) return;
+  finished = true;
+  $done({});
+}
+
+function notifyPost(title, sub, body) {
+  if (String(tz) === '0') { console.log(title + ' | ' + body); return; }
+  if ($.isNode()) { notify.sendNotify(title, body); return; }
+  $notification.post(title, sub, body);
+}
+
+// 时间戳 → 2026年12月11日 08:30:00
+function fmtTime(ts) {
+  const d = new Date(Number(ts));
+  if (!ts || isNaN(d.getTime())) return '';
+  const p = n => (n < 10 ? '0' + n : '' + n);
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
 
 // 检查是否在 Node.js 环境中
 const isNode = typeof process !== "undefined" && process.env;
@@ -57,78 +81,85 @@ if (logs == 1) {
 
 // **解析 ID，获取 loginUid**
 if (storedIDs) {
-  loginUidArr.push(...storedIDs.split('&').map(a => a.split('@')[0])); // 只取 `loginUid`
-}
-
-// **如果没有数据，则停止脚本**
-if (loginUidArr.length === 0) {
-  console.log('❌ 账号为空，请重新获取Cookies');
-  $.done();
+  loginUidArr.push(...storedIDs.split('&').map(a => a.split('@')[0]).filter(a => a && /^\d+$/.test(a)));
 }
 
 // **执行任务**
-!(async () => {
-  console.log(`检测到 ${loginUidArr.length} 个账号`);
+(async () => {
+
+  // —— 没有 Cookie 就明说，别默默退出 ——
+  if (loginUidArr.length === 0) {
+    $.log('❌ 账号为空，请重新获取Cookies');
+    notifyPost('酷我音乐(时长) 【এ 未登录 এ】', '',
+        '状态：没抓到 Cookie，先去网页版登录抓一次\n 获得时长：0.00小时\n 到期时间：未获取');
+    return;
+  }
+
+  $.log(`检测到 ${loginUidArr.length} 个账号`);
 
   for (let i = 0; i < loginUidArr.length; i++) {
     const currentLoginUid = loginUidArr[i];
 
-    // **获取昵称**
     const nickname = await getNickname(currentLoginUid);
     const displayName = nickname || `用户${i + 1}`;
-    console.log(`开始执行 【এ ${displayName} এ】的任务`);
+    $.log(`开始执行 【এ ${displayName} এ】的任务`);
 
     if (!nickname) {
-      console.log(`⚠️ 账号 ${currentLoginUid} Cookie 失效`);
-      await sendNotification("酷我音乐(时长)", `⚠️ 【এ ${displayName} এ】Cookie 已失效，请更新`);
+      $.log(`⚠️ 账号 ${currentLoginUid} Cookie 失效`);
+      notifyPost(`酷我音乐(时长) 【এ ${displayName} এ】`, '',
+          '状态：Cookie 已失效，请更新\n 获得时长：0.00小时\n到期时间：未获取');
       continue;
     }
 
-    kuwoNameArr[i] = displayName;
-
-    // **执行刷时长任务**
     let totalMinutes = 0;
     let lastExpiryTime = '';
-    let successMessage = '';
+    let successMessage = '还没开始';
+    let okCount = 0;
+    let failStreak = 0;
 
-    const loopCount = Math.floor(Math.random() * 21) + 80; // 80~100次
-    for (let c = 0; c < loopCount; c++) {
-      $.index = c + 1;
-      const taskResult = await Task(currentLoginUid);
-      if (taskResult.success) {
-        totalMinutes += taskResult.singleTime;
-        lastExpiryTime = taskResult.expiryTime;
-        successMessage = taskResult.message;
+    for (let c = 0; c < MAX_LOOP; c++) {
+      const r = await Task(currentLoginUid);
+
+      if (r.success) {
+        okCount++;
+        failStreak = 0;
+        totalMinutes += r.singleTime;
+        lastExpiryTime = r.expiryTime;
+        successMessage = r.message;
+      } else {
+        failStreak++;
+        successMessage = r.message;
+        if (failStreak >= FAIL_BREAK) {
+          $.log(`连续 ${FAIL_BREAK} 次没成功，提前收工`);
+          break;
+        }
       }
-      await $.wait(2000);
+      await $.wait(WAIT_MS);
     }
 
     const totalHours = (totalMinutes / 60).toFixed(2);
-    message = `【এ ${displayName} এ】\n` +
-        `【状态】${successMessage}\n` +
-        `【获得时长】${totalHours} 小时\n` +
-        `【到期时间】${lastExpiryTime}\n`;
 
-    await sendNotification("酷我音乐(时长)", message);
+    // 状态：刷出时长 或 免费次数用完 → 都算"今日已刷完"
+    const statusText = (okCount > 0 || /次数已用|用完/.test(successMessage))
+        ? '今日已刷完！'
+        : (successMessage || '未成功');
+
+    // 到期时间：本次没拿到就用上次记下的
+    let expireShow = lastExpiryTime;
+    if (okCount > 0 && lastExpiryTime) {
+      $persistentStore.write(lastExpiryTime, EXPIRE_KEY);
+    }
+    if (!expireShow) expireShow = $persistentStore.read(EXPIRE_KEY) || '';
+
+    let bodyText = `状态：${statusText} 获得时长：${totalHours}小时`;
+    bodyText += `\n到期时间：${expireShow || '未获取'}`;
+
+    // 名字直接拼进标题，才会显示在第一排
+    notifyPost(`酷我音乐(时长)    【এ ${displayName} এ】`, '', bodyText);
   }
 })()
     .catch((e) => $.logErr(e))
-    .finally(() => $.done());
-
-/**
- * 发送通知
- */
-async function sendNotification(title, content) {
-  if (tz == 1) {
-    if ($.isNode()) {
-      await notify.sendNotify(title, content);
-    } else {
-      $.msg(title, '', content);
-    }
-  } else {
-    console.log(content);
-  }
-}
+    .finally(() => doneOnce());
 
 
 // 获取昵称
@@ -173,20 +204,13 @@ async function Task(loginUid, timeout = 0) {
       let url = {
         url: `https://wapi.kuwo.cn/openapi/v1/user/freemium/h5/switches?reqId=${id}`,
         headers: {
-          'Content-Type':'application/json;;charset=utf-8'
+          'Content-Type':'application/json;charset=utf-8'
         },
         body: body
 
       };
 
       $.post(url, async (err, resp, data) => {
-
-        if (logs == 1) {
-          console.log(`请求 URL: ${url.url}`);
-          console.log(`请求体: ${url.body}`);
-          console.log(`响应状态码: ${resp ? resp.status : '无响应'}`);
-          console.log(`原始响应数据: ${data}`);
-        }
 
         if (err) {
           $.logErr(`请求失败：${err}`);
@@ -218,14 +242,9 @@ async function Task(loginUid, timeout = 0) {
 
           if (data.code === 200) {
             let endTime = data.data.endTime;
-            let date = new Date(Number(endTime));
-            let dateString = date.toLocaleString();
+            let dateString = fmtTime(endTime);
 
-            $.log(
-                `${data.msg}!✅\n` +
-                `获得免费时长: ${data.data.singleTime} 分钟\n` +
-                `到期时间: ${dateString}`
-            );
+            $.log(`${data.msg}!✅ 获得 ${data.data.singleTime} 分钟`);
             resolve({
               success: true,
               singleTime: parseFloat(data.data.singleTime),
@@ -251,7 +270,6 @@ async function Task(loginUid, timeout = 0) {
           }
         } catch (e) {
           $.logErr(`解析 JSON 出错: ${e}`);
-          console.log(`原始响应数据解析失败: ${data}`);
           resolve({
             success: false,
             singleTime: 0,
@@ -262,18 +280,6 @@ async function Task(loginUid, timeout = 0) {
       });
     }, timeout);
   });
-}
-
-async function showmsg() {
-  if (tz == 1) {
-    if ($.isNode()) {
-      await notify.sendNotify($.name, message);
-    } else {
-      $.msg($.name, '', message);
-    }
-  } else {
-    console.log(message);
-  }
 }
 
 // https://github.com/chavyleung/scripts/blob/master/Env.min.js

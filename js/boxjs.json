@@ -65,6 +65,46 @@
       "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/caiyun/caiyun.js"
     },
     {
+      "id": "KuwoMusic",
+      "name": "酷我音乐（时长+积分）",
+      "keys": ["Clear", "Kuwo_cookies"],
+      "desc": "支持多账号，请用 & 或 , 分隔多个 UID 和 SID 组",
+      "settings": [
+        {
+          "id": "Clear",
+          "name": "清除Cookies",
+          "val": "0",
+          "type": "number",
+          "placeholder": "0为关闭,1为开启",
+          "desc": "清除酷我音乐Cookies（时长+积分）"
+        },
+        {
+          "id": "Kuwo_cookies",
+          "name": "登录 UID (时长) / UID@SID (积分)",
+          "val": "",
+          "type": "text",
+          "placeholder": "loginUid 或 loginUid@loginSid（多个用 & 或 , 分隔）",
+          "desc": "时长模式: 仅填 loginUid\n积分模式: 填 loginUid@loginSid\n多个账户请用 & 分隔"
+        }
+      ],
+      "scripts": [
+        {
+          "name": "酷我音乐（时长）",
+          "script": "https://raw.githubusercontent.com/General74110/Scripts/master/Script/Task/Kuwomusic.js"
+        },
+        {
+          "name": "酷我音乐（积分）",
+          "script": "https://raw.githubusercontent.com/General74110/Scripts/master/Script/Task/kuwo.js"
+        }
+      ],
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/kuwo",
+      "icons": [
+        "https://raw.githubusercontent.com/General74110/Scripts/master/images/kuwo.png",
+        "https://raw.githubusercontent.com/General74110/Scripts/master/images/kuwo.png"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/kuwo.js"
+    },
+    {
       "id": "paperclip.qqmusic",
       "name": "QQ音乐",
       "keys": [

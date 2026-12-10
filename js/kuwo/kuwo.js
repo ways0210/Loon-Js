@@ -307,7 +307,7 @@ async function VipExtime(ID) {
             let expireTimestamp = Number(vipData.vipLuxuryExpire || vipData.vipmExpire || vipData.vipExpire || 0);
 
             if (!expireTimestamp || expireTimestamp === 0) {
-                desc = '🔴 未开通会员';
+                desc = '会员状态：未开通会员';
                 $.log(desc);
                 notifyMsg.push(desc);
                 return desc;
@@ -316,9 +316,17 @@ async function VipExtime(ID) {
             // 自动处理秒/毫秒时间戳
             if (expireTimestamp < 1e12) expireTimestamp *= 1000;
 
+            // 已经过期了，就不显示具体时间，只说已过期
+            if (expireTimestamp <= Date.now()) {
+                desc = '会员状态：会员已过期❗️';
+                $.log(desc);
+                notifyMsg.push(desc);
+                return desc;
+            }
+
             // 转换为年月日时分秒
             const expireDate = new Date(expireTimestamp);
-            desc = `🎟️ 会员到期时间：${expireDate.getFullYear()}-${String(expireDate.getMonth() + 1).padStart(2, '0')}-${String(expireDate.getDate()).padStart(2, '0')} ${String(expireDate.getHours()).padStart(2, '0')}:${String(expireDate.getMinutes()).padStart(2, '0')}:${String(expireDate.getSeconds()).padStart(2, '0')}`;
+            desc = `会员状态：会员到期时间：${expireDate.getFullYear()}-${String(expireDate.getMonth() + 1).padStart(2, '0')}-${String(expireDate.getDate()).padStart(2, '0')} ${String(expireDate.getHours()).padStart(2, '0')}:${String(expireDate.getMinutes()).padStart(2, '0')}:${String(expireDate.getSeconds()).padStart(2, '0')}`;
 
             $.log(desc);
             notifyMsg.push(desc);
@@ -354,7 +362,7 @@ async function getAsset(ID) {
             score = obj.data.remainScore ? obj.data.remainScore : 0;
             if (score != 0) {
                 var money = (score / 10000).toFixed(2);
-                desc = `💰${score} --> 💴${money} CNY`;
+                desc = `账户：${score}金币    可兑换：${money} 元`;
             } else desc = `🔴资产查询失败!`;
         } else {
             desc = `❌资产查询: 错误!`;
@@ -385,9 +393,9 @@ async function novel(ID) {
             var obj = JSON.parse(resp.body);
             if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
                 desc = obj.data.description;
-                if (desc === "成功") desc = `🎉每日小说: ${desc}`;
-                else if (desc === "今天已完成任务") desc = `🟢每日小说: ${desc}`;
-                else if (desc === "用户未登录") desc = `🔴每日小说: ${desc}`;
+                if (desc === "成功") desc = `每日小说: ${desc}`;
+                else if (desc === "今天已完成任务") desc = `每日小说: ${desc}`;
+                else if (desc === "用户未登录") desc = `每日小说: ${desc}`;
                 else desc = `⚠️每日小说: ${desc}`;
             } else {
                 desc = `❌每日小说: 错误!`;
@@ -419,7 +427,7 @@ async function mobile(ID) {
         var obj = JSON.parse(resp.body);
         if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
             desc = obj.data.description;
-            if (desc === "成功") desc = `🎉每日听歌: ${desc}`;
+            if (desc === "成功") desc = `每日听歌: ${desc}`;
             else if (desc === "今天已完成任务") desc = `🟢每日听歌: ${desc}`;
             else if (desc === "用户未登录") desc = `🔴每日听歌: ${desc}`;
             else desc = `⚠️每日听歌: ${desc}`;
@@ -523,11 +531,11 @@ async function performListenTask(loginUid, loginSid, listenTime, listenGold, uni
         if (obj.code === 200 && obj.success === true) {
             desc = obj.data.description;
             if (obj.data.status === 1)
-                desc = `🎉 每日听歌成功: ${desc}（使用 ${listenTime} ${unitStr}）`;
+                desc = `每日听歌成功: ${desc}（使用 ${listenTime} ${unitStr}）`;
             else if (desc === "今天已完成任务")
-                desc = `🟢 每日听歌: ${obj.data.description}（使用 ${listenTime} ${unitStr}）`;
+                desc = `每日听歌: ${obj.data.description}（使用 ${listenTime} ${unitStr}）`;
             else if (obj.msg === "用户未登录")
-                desc = `🔴 每日听歌: ${obj.data.description}（使用 ${listenTime} ${unitStr}）`;
+                desc = `每日听歌: ${obj.data.description}（使用 ${listenTime} ${unitStr}）`;
         }
          else {
             desc = `⚠️ 每日听歌: ${obj.data.description}（使用 ${listenTime} ${unitStr}）`;
@@ -550,7 +558,7 @@ async function collect(ID) {
     };
 
     return $.http.get(options).then((resp) => {
-        $.log("🟡正在执行每日收藏任务...");
+        $.log("正在执行每日收藏任务...");
         if (logs === 1) {
             console.log('每日收藏任务调试响应体：',resp.body);
         }
@@ -558,9 +566,9 @@ async function collect(ID) {
         var obj = JSON.parse(resp.body);
         if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
             desc = obj.data.description;
-            if (desc === "成功") desc = `🎉每日收藏: ${desc}`;
-            else if (desc === "今天已完成任务") desc = `🟢每日收藏: ${desc}`;
-            else if (desc === "用户未登录") desc = `🔴每日收藏: ${desc}`;
+            if (desc === "成功") desc = `每日收藏: ${desc}`;
+            else if (desc === "今天已完成任务") desc = `每日收藏: ${desc}`;
+            else if (desc === "用户未登录") desc = `每日收藏: ${desc}`;
             else desc = `⚠️每日收藏: ${desc}`;
         } else {
             desc = `❌每日收藏: 错误!`;
@@ -579,7 +587,7 @@ async function video(ID) {
     };
 
     return $.http.get(options).then((resp) => {
-        $.log("🟡正在执行创意视频任务...");
+        $.log("正在执行创意视频任务...");
         if (logs === 1) {
             console.log('创意视频任务调试响应体：',resp.body);
         }
@@ -587,9 +595,9 @@ async function video(ID) {
         var obj = JSON.parse(resp.body);
         if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
             desc = obj.data.description;
-            if (desc === "成功") desc = `🎉创意视频: ${desc}`;
-            else if (desc === "今天已完成任务") desc = `🟢创意视频: ${desc}`;
-            else if (desc === "用户未登录") desc = `🔴创意视频: ${desc}`;
+            if (desc === "成功") desc = `创意视频: ${desc}`;
+            else if (desc === "今天已完成任务") desc = `创意视频: ${desc}`;
+            else if (desc === "用户未登录") desc = `创意视频: ${desc}`;
             else desc = `⚠️创意视频: ${desc}`;
         } else {
             desc = `❌创意视频: 错误!`;
@@ -608,7 +616,7 @@ async function sign(ID) {
     };
 
     return $.http.get(options).then((resp) => {
-        $.log("🟡正在执行每日签到任务...");
+        $.log("正在执行每日签到任务...");
         if (logs === 1) {
             console.log('每日签到任务调试响应体：',resp.body);
         }
@@ -616,10 +624,10 @@ async function sign(ID) {
         var obj = JSON.parse(resp.body);
         if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
             desc = obj.data.description;
-            if (desc === "成功") desc = `🎉每日签到: ${desc}`;
-            else if (desc === "今天已完成任务") desc = `🟢每日签到: ${desc}`;
-            else if (desc === "用户未登录") desc = `🔴每日签到: ${desc}`;
-            else if (desc === "已达到当日观看额外视频次数") desc = `🟢每日签到: ${desc}`;
+            if (desc === "成功") desc = `每日签到: ${desc}`;
+            else if (desc === "今天已完成任务") desc = `每日签到: ${desc}`;
+            else if (desc === "用户未登录") desc = `每日签到: ${desc}`;
+            else if (desc === "已达到当日观看额外视频次数") desc = `每日签到: ${desc}`;
             else desc = `⚠️每日签到: ${desc}`;
         } else {
             desc = `❌每日签到: 错误!`;
@@ -637,7 +645,7 @@ async function new_sign(ID) {
         headers: kw_headers,
     };
     return $.http.get(options).then((resp) => {
-        $.log("🟡正在执行每日签到任务...");
+        $.log("正在执行每日签到任务...");
         if (logs === 1) {
             console.log('每日签到new任务调试响应体：',resp.body);
         }
@@ -645,8 +653,8 @@ async function new_sign(ID) {
         var obj = JSON.parse(resp.body);
         if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
             desc = obj.data.isSign;
-            if (desc === true) desc = `🟢每日签到: 成功!`;
-            else if (desc === "用户未登录") desc = `🔴每日签到: 失败`;
+            if (desc === true) desc = `每日签到: 成功!`;
+            else if (desc === "用户未登录") desc = `每日签到: 失败`;
         } else {
             desc = `❌每日签到: 错误!`;
             $.log(resp.body);
@@ -669,7 +677,7 @@ async function Earning(ID) {
                 headers: kw_headers,
             };
 
-            $.log("🟡正在执行今日累计奖励任务...");
+            $.log("正在执行今日累计奖励任务...");
             try {
                 let resp = await $.http.get(options);
                 if (logs === 1) {
@@ -681,9 +689,9 @@ async function Earning(ID) {
 
                 if (obj.code === 200 && obj.msg === "success" && obj.success === true && obj.data.obtain !== 0) {
                     desc = obj.data.description;
-                    if (obj.data.status === 1) desc = `🎉今日累计奖励任务: ${desc}`;
-                    else if (obj.data.status === 0) desc = `🟢今日累计奖励任务: ${desc}`;
-                    else if (desc === "用户未登录") desc = `🔴今日累计奖励任务: ${desc}`;
+                    if (obj.data.status === 1) desc = `今日累计奖励任务: ${desc}`;
+                    else if (obj.data.status === 0) desc = `今日累计奖励任务: ${desc}`;
+                    else if (desc === "用户未登录") desc = `今日累计奖励任务: ${desc}`;
                     else desc = `⚠️今日累计奖励任务: ${desc}`;
                 } else {
                     desc = `❌今日累计奖励任务: 错误!`;
@@ -711,17 +719,17 @@ async function loterry_free(ID) {
     };
 
     return $.http.get(options).then((resp) => {
-        $.log("🟡正在执行免费抽奖任务...");
+        $.log("正在执行免费抽奖任务...");
         if (logs === 1) {
             console.log('免费抽奖任务调试响应体：',resp.body);
         }
         var desc;
         var obj = JSON.parse(resp.body);
         if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
-            desc = obj.data.loterryname ? `🎉免费抽奖: ${obj.data.loterryname}` : `❌免费抽奖: 错误!`;
-        } else desc = obj.msg ? `🔴免费抽奖: ${obj.msg}` : `❌免费抽奖: 错误!`;
-        if (desc === `🔴免费抽奖: 免费次数用完了`) {
-            desc = `🟢免费抽奖: 免费次数用完了`;
+            desc = obj.data.loterryname ? `免费抽奖: ${obj.data.loterryname}` : `❌免费抽奖: 错误!`;
+        } else desc = obj.msg ? `免费抽奖: ${obj.msg}` : `❌免费抽奖: 错误!`;
+        if (desc === `免费抽奖: 免费次数用完了`) {
+            desc = `免费抽奖: 免费次数用完了`;
         }
         if (desc === `❌免费抽奖: 错误!`) {
             $.log(resp.body);
@@ -739,17 +747,17 @@ async function loterry_video(ID) {
     };
 
     return $.http.get(options).then((resp) => {
-        $.log("🟡正在执行视频抽奖任务...");
+        $.log("正在执行视频抽奖任务...");
         if (logs === 1) {
             console.log('视频抽奖任务调试响应体：',resp.body);
         }
         var desc;
         var obj = JSON.parse(resp.body);
         if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
-            desc = obj.data.loterryname ? `🎉视频抽奖: ${obj.data.loterryname}` : `❌视频抽奖: 错误!`;
-        } else desc = obj.msg ? `🔴视频抽奖: ${obj.msg}` : `❌视频抽奖: 错误!`;
-        if (desc === `🔴视频抽奖: 视频次数用完了`) {
-            desc = `🟢视频抽奖: 视频次数用完了`;
+            desc = obj.data.loterryname ? `视频抽奖: ${obj.data.loterryname}` : `❌视频抽奖: 错误!`;
+        } else desc = obj.msg ? `视频抽奖: ${obj.msg}` : `❌视频抽奖: 错误!`;
+        if (desc === `视频抽奖: 视频次数用完了`) {
+            desc = `视频抽奖: 视频次数用完了`;
         }
         if (desc === `❌视频抽奖: 错误!`) {
             $.log(resp.body);
@@ -833,7 +841,7 @@ async function surprise(ID, time) {
 
     try {
         const resp = await $.http.get(options);
-        $.log(`🟡 正在执行惊喜任务...`);
+        $.log(`正在执行惊喜任务...`);
 
         if (logs === 1) console.log('惊喜任务调试响应体：', resp.body);
 
@@ -843,9 +851,9 @@ async function surprise(ID, time) {
         if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
             desc = obj.data.description;
 
-            if (obj.data.status === 1) desc = `🎉惊喜任务: ${desc}`;
-            else if (obj.data.status === 0) desc = `🟢惊喜任务: ${desc}`;
-            else if (desc === "用户未登录") desc = `🔴惊喜任务: ${desc}`;
+            if (obj.data.status === 1) desc = `惊喜任务: ${desc}`;
+            else if (obj.data.status === 0) desc = `惊喜任务: ${desc}`;
+            else if (desc === "用户未登录") desc = `惊喜任务: ${desc}`;
             else desc = `⚠️惊喜任务: ${desc}`;
 
             // 更新运行次数和时间
@@ -918,7 +926,7 @@ async function box_new(ID, time) {
     };
 
     return $.http.get(options).then((resp) => {
-        $.log("🟡正在执行定时宝箱任务...");
+        $.log("正在执行定时宝箱任务...");
         if (logs === 1) {
             console.log('定时宝箱任务调试响应体：',resp.body);
         }
@@ -926,9 +934,9 @@ async function box_new(ID, time) {
         var obj = JSON.parse(resp.body);
         if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
             desc = obj.data.description;
-            if (desc === "成功") desc = `🎉定时宝箱: ${desc}`;
-            else if (desc === "今天已完成任务") desc = `🟢定时宝箱: ${desc}`;
-            else if (desc === "用户未登录") desc = `🔴定时宝箱: ${desc}`;
+            if (desc === "成功") desc = `定时宝箱: ${desc}`;
+            else if (desc === "今天已完成任务") desc = `定时宝箱: ${desc}`;
+            else if (desc === "用户未登录") desc = `定时宝箱: ${desc}`;
             else desc = `⚠️定时宝箱: ${desc}`;
         } else {
             desc = `❌定时宝箱: 错误!`;
@@ -949,7 +957,7 @@ async function box_old(ID, time) {
     };
 
     return $.http.get(options).then((resp) => {
-        $.log("🟡正在执行补领宝箱任务...");
+        $.log("正在执行补领宝箱任务...");
         if (logs === 1) {
             console.log('补领宝箱任务调试响应体：',resp.body);
         }
@@ -957,9 +965,9 @@ async function box_old(ID, time) {
         var obj = JSON.parse(resp.body);
         if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
             desc = obj.data.description;
-            if (desc === "成功") desc = `🎉补领宝箱: ${desc}`;
-            else if (desc === "今天已完成任务") desc = `🟢补领宝箱: ${desc}`;
-            else if (desc === "用户未登录") desc = `🔴补领宝箱: ${desc}`;
+            if (desc === "成功") desc = `补领宝箱: ${desc}`;
+            else if (desc === "今天已完成任务") desc = `补领宝箱: ${desc}`;
+            else if (desc === "用户未登录") desc = `补领宝箱: ${desc}`;
             else desc = `⚠️补领宝箱: ${desc}`;
         } else {
             desc = `❌补领宝箱: 错误!`;
@@ -982,7 +990,7 @@ async function BoxTask(ID, time) {
     };
 
     return $.http.get(listOptions).then((resp) => {
-        $.log("🟡正在执行活动宝箱奖励金额查询任务...");
+        $.log("正在执行活动宝箱奖励金额查询任务...");
         if (logs === 1) console.log('活动宝箱奖励金额查询调试响应体：', resp.body);
 
         let data = JSON.parse(resp.body);
@@ -990,7 +998,7 @@ async function BoxTask(ID, time) {
 
         if (data.code === 200 && data.msg === "success" && data.success === true) {
             goldNum = data.data.goldNum;
-            console.log(`🟢可获得金币: ${goldNum}`);
+            console.log(`可获得金币: ${goldNum}`);
         } else {
             console.log(`❌宝箱奖励查询失败: ${data.msg}`);
             notifyMsg.push(`❌宝箱奖励查询失败: ${data.msg}`);
@@ -1004,16 +1012,16 @@ async function BoxTask(ID, time) {
         };
 
         return $.http.get(finishOptions).then((finishResp) => {
-            $.log("🟡正在执行活动宝箱任务...");
+            $.log("正在执行活动宝箱任务...");
             if (logs === 1) console.log('活动宝箱任务调试响应体：', finishResp.body);
 
             let desc;
             let obj = JSON.parse(finishResp.body);
             if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
                 desc = obj.data.description;
-                if (desc === "成功") desc = `🎉活动宝箱: ${desc} (获得金币 ${goldNum})`;
-                else if (obj.data.status === 0) desc = `🟢活动宝箱: ${desc}`;
-                else if (desc === "用户未登录") desc = `🔴活动宝箱: ${desc}`;
+                if (desc === "成功") desc = `活动宝箱: ${desc} (获得金币 ${goldNum})`;
+                else if (obj.data.status === 0) desc = `活动宝箱: ${desc}`;
+                else if (desc === "用户未登录") desc = `活动宝箱: ${desc}`;
                 else desc = `⚠️活动宝箱: ${desc}`;
             } else {
                 desc = `❌活动宝箱: 错误!`;
@@ -1037,7 +1045,7 @@ async function Convert(ID) {
     };
 
     return $.http.get(options).then((resp) => {
-        $.log("🟡正在执行会员兑换任务...");
+        $.log("正在执行会员兑换任务...");
         if (logs === 1) {
             console.log('会员兑换任务调试响应体：',resp.body);
         }
@@ -1045,9 +1053,9 @@ async function Convert(ID) {
         var obj = JSON.parse(resp.body);
         if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
             desc = obj.data.description;
-            if (desc === "成功") desc = `🎉会员兑换: ${desc}`;
-            else if (desc === "您的余额不足，继续做任务赚金币吧") desc = `🔴会员兑换: ${desc}`;
-            else if (desc === "用户未登录") desc = `🔴会员兑换: ${desc}`;
+            if (desc === "成功") desc = `会员兑换: ${desc}`;
+            else if (desc === "您的余额不足，继续做任务赚金币吧") desc = `会员兑换: ${desc}`;
+            else if (desc === "用户未登录") desc = `会员兑换: ${desc}`;
             else desc = `⚠️会员兑换: ${desc}`;
         } else {
             desc = `❌会员兑换: 错误!`;
@@ -1068,7 +1076,7 @@ async function Clockin(ID) {
     };
 
     return $.http.get(options).then((resp) => {
-        $.log("🟡正在执行整点打卡任务...");
+        $.log("正在执行整点打卡任务...");
         if (logs === 1) {
             console.log('整点打卡任务调试响应体：',resp.body);
         }
@@ -1076,9 +1084,9 @@ async function Clockin(ID) {
         var obj = JSON.parse(resp.body);
         if (obj.code === 200 && obj.msg === "success" && obj.success === true) {
             desc = obj.data.description;
-            if (obj.data.status === 1) desc = `🎉整点打卡: ${desc}`;
-            else if (obj.data.status === 0) desc = `🟢整点打卡: ${desc}`;
-            else if (desc === "用户未登录") desc = `🔴整点打卡: ${desc}`;
+            if (obj.data.status === 1) desc = `整点打卡: ${desc}`;
+            else if (obj.data.status === 0) desc = `整点打卡: ${desc}`;
+            else if (desc === "用户未登录") desc = `整点打卡: ${desc}`;
             else desc = `⚠️整点打卡任务: ${desc}`;
         } else {
             desc = `❌整点打卡任务: 错误!`;

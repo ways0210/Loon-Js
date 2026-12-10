@@ -1,5 +1,5 @@
 #!name=Ck获取合集
-#!desc=本合集仅适配本仓库需要获取Cookie的脚本，打开对应App或签到入口，或手动签到一次，只有电信需要网页端登录获取。每一项都有独立开关，用的是哪个就开哪个，默认全开。
+#!desc=本合集仅适配本仓库需要获取Cookie的脚本，打开对应App或签到入口，或手动签到一次，实在不会用就点开对应脚本查看里面有使用说明，每一项都有独立开关，默认全开。
 #!author=ways0210
 #!homepage=https://github.com/ways0210/Loon-Js/tree/master
 #!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/touxiang.PNG
@@ -17,6 +17,7 @@ ctdx = switch,true,tag=中国电信
 mishop = switch,true,tag=小米商城
 youpin = switch,true,tag=小米有品
 aliyunpan = switch,true,tag=阿里云盘
+kwmusic = switch,true,tag=酷我音乐
 manmanbuy = switch,true,tag=慢慢买·京东比价
 
 [Script]
@@ -33,6 +34,7 @@ http-request ^https:\/\/shop-api\.retail\.mi\.com\/mtop\/mf\/act\/infinite\/(do|
 http-request ^https:\/\/m\.xiaomiyoupin\.com\/mtop\/act\/redPacketSign\/getActInfo script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/youpin/youpin.js, tag=小米有品, enable={youpin}
 http-request ^https:\/\/pbaccess\.video\.qq\.com\/ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/txsp/tenvideo.js, tag=腾讯视频, enable={txsp}
 http-request ^https:\/\/(auth|aliyundrive)\.alipan\.com\/v2\/account\/token script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/aliyunpan/aliyun.js, requires-body=true, timeout=10, tag=阿里云盘, enable={aliyunpan}
+http-request ^https:\/\/.*\/(newh5app\/singers\/0\?|openapi\/v1\/www\/search\/searchKey\?) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/kuwo_Cookies.js, requires-body=true, timeout=60, tag=酷我音乐CK抓取, enable={kwmusic}
 
 [MITM]
-hostname = auth.alipan.com,auth.aliyundrive.com,pbaccess.video.qq.com, vip.video.qq.com,www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com
+hostname = *.kuwo.cn,auth.alipan.com,auth.aliyundrive.com,pbaccess.video.qq.com, vip.video.qq.com,www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com

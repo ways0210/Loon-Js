@@ -16,7 +16,9 @@ https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/sfexpress/sfck.js
 
 其它代理使用请自行适配，不提供任何帮助 ！！！
 
-更新时间：2026.11.28
+更新时间：2026.12.11
+修复连续签到状态不在为7天后从1开始 
+修复后显示实际天数
 
 */
 
@@ -406,9 +408,9 @@ function showmsg() {
 
   // 当前积分、今日领取积分及完成任务数量
   $.desc.push(
-    `当前积分：${$.currentPoints == null ? '未知' : $.currentPoints}  今日领取：${$.todayPoints == null ? '未知' : $.todayPoints + '积分'}`
+    `当前积分：${$.currentPoints == null ? '未知' : $.currentPoints}  今日领取：${$.todayPoints == null ? '未知' : $.todayPoints + '积分\n'}`
   )
-  $.desc.push(`完成任务：${$.completedTaskCount}个`)
+  $.desc.push(`完成任务：${$.completedTaskCount}个\n`)
 
   // 每日任务（保持各行连续，不插入空行）
   $.desc.push('每日任务：')

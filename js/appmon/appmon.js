@@ -1,6 +1,11 @@
 // AppStore 版本监控｜Loon + BoxJS
 // 规则只有一条:商店版本 > 你填的本地版本 才通知;相等、本地更旧、比不出来,一律静默。
 // 同一商店版本默认只提醒一次,避免你暂时不想升级时每天被烦。
+// 作者：ways0210
+// 仓库：https://github.com/ways0210/Loon-Js
+// boxjs仓库：https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
+// 2026.12.11
+
 const NOTIFY_ONCE = true; // 改成 false 就是只要商店比本地新,每次运行都提醒
 
 const appList = [];

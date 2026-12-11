@@ -1,6 +1,6 @@
 #!name=Ck获取合集
 #!desc=本合集仅适配本仓库需要获取Cookie的脚本，打开对应App或签到入口，或手动签到一次，实在不会用就点开下方对应脚本，或仓库的脚本目录里查看，有使用说明，每一项都有独立开关，默认全开。
-#!author=ways0210
+#!author=ways0210[https://github.com/ways0210/Loon-Js/tree/master/js/cookie]
 #!homepage=https://github.com/ways0210/Loon-Js/tree/master
 #!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/touxiang.PNG
 #!loon_version = 3.5.3

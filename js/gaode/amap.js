@@ -14,7 +14,7 @@
  * hostname = m5.amap.com, m5-zb.amap.com
  * [Script]
  * http-response ^https:\/\/m5(-zb)?\.amap\.com\/ws\/yuece\/(act|openapi\/activity\/current)\/query script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/gaode/amap.js, requires-body=true, tag=高德地图 Cookie, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png
- * http-request ^https:\/\/m5(-zb)?\.amap\.com\/ws\/(vip\/marketing-center\/member-card|user\/mileage\/signin\/calendar|member\/growth-value\/auto\/receive) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/gaode/amap.js, requires-body=true, tag=高德地图 Cookie, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png
+ * http-request ^https:\/\/m5(-zb)?\.amap\.com\/ws\/(vip\/marketing-center\/member-card|user\/mileage\/signin\/calendar|member\/growth-value\/auto\/receive) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/gaode/amap.js, tag=高德地图 Cookie, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png
  * cron "10 9 * * *" then script("https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/gaode/amap.js") with tag="高德地图签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png"
  *
  * ===== Surge =====
@@ -83,7 +83,7 @@ $.merge = typeof $argument === "string" ? /(^|&)merge=true(&|$)/.test($argument)
 const CHECKIN_RUN = typeof $request !== "undefined" && /^http:\/\/1\.1\.1\.1\/checkin\//.test($request.url);
 if (CHECKIN_RUN) { const end = $.done.bind($); $.done = () => end({ response: { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" }, body: $.getdata("amap_status") || "{}" } }); }
 
-const SCRIPT_VERSION = "2026-12-11.r3"; // 改一次 +1,确认拉到最新版
+const SCRIPT_VERSION = "2026-12-11.r4"; // 改一次 +1,确认拉到最新版
 $.log(`[INFO] 脚本版本 ${SCRIPT_VERSION}`);
 
 const KEY_COOKIE = "amap_cookie"; // JSON:{ sessionid, adiu, userId }

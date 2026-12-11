@@ -43,4 +43,4 @@ http-request ^https:\/\/m5(-zb)?\.amap\.com\/ws\/(vip\/marketing-center\/member-
 
 
 [MITM]
-hostname = m5.amap.com,m5-zb.amap.com,interface3.music.163.com,*.kuwo.cn,auth.alipan.com,auth.aliyundrive.com,pbaccess.video.qq.com, vip.video.qq.com,www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com
+hostname = m5.amap.com, m5-zb.amap.com,interface3.music.163.com,*.kuwo.cn,auth.alipan.com,auth.aliyundrive.com,pbaccess.video.qq.com, vip.video.qq.com,www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com

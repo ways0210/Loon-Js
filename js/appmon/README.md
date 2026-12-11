@@ -18,5 +18,5 @@ https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
 ```
 # 脚本订阅
 ```properties
-https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/appmon/appmon.js
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/appmon/appmon.js
 ```

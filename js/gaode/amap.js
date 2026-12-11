@@ -104,32 +104,87 @@ const RSA_E = 65537n;
 
 // ─── 抓 Cookie ───────────────────────────────────────────────────────────────
 // 福利中心页面加载时的活动查询:请求头带 sessionid,响应里有 uid 和 adiu
-function getCookie() {
-    $.log(`[INFO] 抓取钩子触发 ${$request.url}`);
-    const h = $request.headers || {};
-    const header = (name) => Object.keys(h).filter((k) => k.toLowerCase() === name).map((k) => h[k]).join("; ");
-    let sessionid = header("sessionid");
-    if (!sessionid) {
-        // Loon 走 HTTP/2 时 Cookie 会拆成多个头,全部拼起来再找
-        const m = header("cookie").match(/(?:^|[;,\s])sessionid=([^;,\s]+)/);
-        sessionid = m ? m[1] : "";
+// 同一个头名可能出现多次(HTTP/2 会拆开),值也可能是数组,全部收进来
+function headerValues(h, name) {
+    const out = [];
+    for (const k in h || {}) {
+        if (String(k).toLowerCase() !== name) continue;
+        const v = h[k];
+        if (Array.isArray(v)) v.forEach((x) => out.push(String(x)));
+        else if (v != null) out.push(String(v));
     }
-    const body = parseJSON($response.body);
-    const c = (body && body.content) || {};
-    if (!sessionid || !c.uid || !c.adiu) {
-        $.log(`[WARN] 没拿全 sessionid/uid/adiu,跳过: sessionid=${!!sessionid} 响应=${String($response.body).slice(0, 200)}`);
+    return out;
+}
+
+// sessionid 三个来源挨个试:同名的头 → cookie 里的键 → URL 参数
+function pickSession(h, url) {
+    const direct = headerValues(h, "sessionid").join(";").trim();
+    if (direct) return direct.split(/[;,\s]+/)[0];
+    const cooks = [];
+    ["cookie", "cookie2", "set-cookie", "cookies"].forEach((n) => headerValues(h, n).forEach((x) => cooks.push(x)));
+    const m = cooks.join("; ").match(/(?:^|[;,\s])sessionid=([^;,\s]+)/i);
+    if (m) return m[1];
+    const q = String(url || "").match(/[?&]sessionid=([^&#]+)/i);
+    return q ? decodeURIComponent(q[1]) : "";
+}
+
+// 在响应里找字段:先找当前层,再往下找几层,兼容 content/data/result 换位置
+function pickField(obj, names, depth = 0) {
+    if (!obj || typeof obj !== "object" || depth > 3) return "";
+    for (const k in obj) {
+        if (!names.includes(String(k).toLowerCase())) continue;
+        const v = obj[k];
+        if (v !== undefined && v !== null && v !== "") return String(v);
+    }
+    for (const k in obj) {
+        const v = obj[k];
+        if (!v || typeof v !== "object") continue;
+        const got = pickField(v, names, depth + 1);
+        if (got) return got;
+    }
+    return "";
+}
+
+// 同一条提示 60 秒内只弹一次,避免进页面连发几次请求时刷屏
+function hintOnce(text) {
+    const t = Number($.getdata("amap_hint_t") || 0);
+    if (Date.now() - t < 60 * 1000) return;
+    $.setdata(String(Date.now()), "amap_hint_t");
+    $.msg($.name, "⚠️ 高德 Cookie 没抓全", text);
+}
+
+function getCookie() {
+    const url = $request.url || "";
+    $.log(`[INFO] 抓取钩子触发 ${url.split("?")[0]}`);
+    const h = $request.headers || {};
+    const sessionid = pickSession(h, url);
+    const raw = String(($response && $response.body) || "");
+    const body = parseJSON(raw);
+    const root = (body && (body.content || body.data || body.result || body.info)) || body || {};
+    let uid = pickField(root, ["uid", "userid", "user_id"]);
+    let adiu = pickField(root, ["adiu", "adiuid", "adiu_id"]) || headerValues(h, "adiu").join("");
+    const prev = parseJSON($.getdata(KEY_COOKIE));
+    // 同一个 sessionid 重进页面时,响应偶尔解不出来(或 body 太大被截断),用上次这套会话的 uid/adiu 补上
+    if (sessionid && prev && prev.sessionid === sessionid) {
+        if (!uid && prev.userId) uid = prev.userId;
+        if (!adiu && prev.adiu) adiu = prev.adiu;
+    }
+    if (!sessionid || !uid || !adiu) {
+        const miss = [!sessionid && "sessionid", !uid && "uid", !adiu && "adiu"].filter(Boolean).join(" / ");
+        $.log(`[WARN] 抓取不完整,缺 ${miss};响应=${raw.slice(0, 300)}`);
+        hintOnce(`这次缺 ${miss}。退出「福利中心」再重新进一次;一直缺的话把 Loon 日志发我看`);
         return;
     }
-    const ck = { sessionid, adiu: String(c.adiu), userId: String(c.uid) };
-    const old = parseJSON($.getdata(KEY_COOKIE));
+    const ck = { sessionid, adiu: String(adiu), userId: String(uid) };
+    const old = prev;
     // 页面会连发几次同一请求,凭据没变就不重复通知
-    if (old && old.sessionid === ck.sessionid && old.userId === ck.userId) {
+    if (old && old.sessionid === ck.sessionid && old.userId === ck.userId && old.adiu === ck.adiu) {
         $.log("[INFO] Cookie 未变化");
         return;
     }
     $.setdata(JSON.stringify(ck), KEY_COOKIE);
     $.setdata("", STATUS_KEY); // 新 Cookie 待签到验证,先撤掉旧的结果
-    $.msg($.name, "✅ 高德地图 Cookie 获取成功", `sessionid: ${mask(sessionid)}`);
+    $.msg($.name, "✅ 高德地图 Cookie 获取成功", `sessionid: ${mask(sessionid)}\nuid: ${mask(uid)}`);
     $.setdata(String(Date.now()), "amap_ck"); // Cookie 抓取时间(变了才记),签到战报显示 Cookie 已用几天
 }
 
@@ -137,14 +192,20 @@ function getCookie() {
 const REPLAYS = { card: /\/vip\/marketing-center\/member-card/, calendar: /\/user\/mileage\/signin\/calendar/, growth: /\/member\/growth-value\/auto\/receive/ };
 const REPLAY_NAME = { card: "里程余额", calendar: "成长值签到", growth: "成长值签到" };
 function saveReplay() {
-    const name = Object.keys(REPLAYS).find((k) => REPLAYS[k].test($request.url));
-    $.log(`[INFO] 抓取钩子触发 ${name} ${$request.url.split("?")[0]}`);
+    const url = String(($request && $request.url) || "");
+    const name = Object.keys(REPLAYS).find((k) => REPLAYS[k].test(url));
     if (!name) return;
+    $.log(`[INFO] 抓取钩子触发 ${name} ${url.split("?")[0]}`);
     const headers = {};
-    for (const k in $request.headers || {}) if (!/^(content-length|host|connection|accept-encoding)$/i.test(k)) headers[k] = $request.headers[k];
+    for (const k in $request.headers || {}) {
+        if (/^(content-length|host|connection|accept-encoding)$/i.test(k)) continue;
+        const v = $request.headers[k];
+        // 同名头被合并成数组时拼回一条,原样重发才不会格式出错
+        headers[k] = Array.isArray(v) ? v.join("; ") : String(v);
+    }
     const all = parseJSON($.getdata(KEY_REPLAY)) || {};
     const first = !Object.keys(all).some((k) => REPLAY_NAME[k] === REPLAY_NAME[name]);
-    all[name] = { url: $request.url, method: $request.method || "POST", headers, body: $request.body || "", t: Date.now() };
+    all[name] = { url, method: $request.method || "POST", headers, body: $request.body || "", t: Date.now() };
     $.setdata(JSON.stringify(all), KEY_REPLAY);
     if (first) $.msg($.name, `✅ 高德地图 Cookie 获取成功`, `ℹ️ 已抓到${REPLAY_NAME[name]}`);
 }

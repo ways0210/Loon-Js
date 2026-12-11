@@ -74,13 +74,15 @@ $.merge = typeof $argument === "string" ? /(^|&)merge=true(&|$)/.test($argument)
 const CHECKIN_RUN = typeof $request !== "undefined" && /^http:\/\/1\.1\.1\.1\/checkin\//.test($request.url);
 if (CHECKIN_RUN) { const end = $.done.bind($); $.done = () => end({ response: { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" }, body: $.getdata("netease_status") || "{}" } }); }
 
-const SCRIPT_VERSION = "2026-12-11.r3"; // 改一次 +1,确认拉到最新版
+const SCRIPT_VERSION = "2026-12-11.r4"; // 改一次 +1,确认拉到最新版
 $.log(`[INFO] 脚本版本 ${SCRIPT_VERSION}`);
 
 const KEY_COOKIE = "netease_cookie";
 const CLEAR_KEY = "netease_clear";
 const DEBUG_KEY = "netease_debug";
 const STATUS_KEY = "netease_status";
+const FULL_KEY = "netease_full_runs"; // 当天已跑过几次全套任务
+const FULL_LIMIT = Number($.getdata("netease_full_runs") || 2); // 每天前 N 次跑全套,之后只补红包雨
 const API = "https://interface3.music.163.com/eapi/";
 const UA = "NeteaseMusic 9.6.41/7870 (iPhone; iOS 27.0.1; zh_CN)";
 const EAPI_KEY = "e82ckenh8dichen8";
@@ -149,8 +151,18 @@ async function main() {
         $.msg($.name, "🚫 缺少 Cookie", "ℹ️ 抓取:开启重写规则，打开网易云音乐 App → 进「云贝中心」");
         return;
     }
+    // 每天前 FULL_LIMIT 次跑全套任务,其余次数只补红包雨
+    const fs = fullRunState();
+    const fullRun = fs.n < FULL_LIMIT;
+    if (fullRun) {
+        fs.n += 1;
+        $.setdata(JSON.stringify(fs), FULL_KEY);
+        $.log(`[INFO] 今日第 ${fs.n} 次运行,执行全套任务`);
+    } else {
+        $.log(`[INFO] 今日已跑 ${fs.n} 次,本次只补红包雨`);
+    }
     // 多个账号同时跑:每个账号内部仍按原来的间隔一项项做,总耗时和单账号差不多,不会超时
-    const res = await Promise.all(list.map((a) => runAccount(a).catch((e) => ({ s: "fail", title: "❌ 运行异常", text: `❌ 运行异常:${String(e).slice(0, 100)}`, why: String(e).slice(0, 40) }))));
+    const res = await Promise.all(list.map((a) => runAccount(a, fullRun).catch((e) => ({ s: "fail", title: "❌ 运行异常", text: `❌ 运行异常:${String(e).slice(0, 100)}`, why: String(e).slice(0, 40) }))));
 
     // 旧版单账号数据补上用户 ID 和昵称;同一账号重复的只留一条
     const seen = new Set(), next = [];
@@ -182,7 +194,8 @@ async function main() {
             if (r.undone.length) parts.push(`没完成:${r.undone.join("、")}`);
             saveStatus("ok", parts.join(" · "), asset, total, gains);
         }
-        $.msg($.name, r.title, r.text);
+        // 失败静默;全套跑通、或本次红包雨真有收获才通知;CooKie 失效必须提醒
+        if (r.s === "cookie" || (fullRun ? r.s === "ok" : (r.rainGain || 0) > 0)) $.msg($.name, r.title, r.text);
         return;
     }
 
@@ -193,18 +206,21 @@ async function main() {
     // 有账号要重抓时整体记为需重抓,汇总里才会提醒
     saveStatus(ck ? "cookie" : bad && !ok ? "fail" : "ok", parts.join(" · "), asset, total, gains);
     const title = ck ? "🚫 有账号 Cookie 已失效" : bad ? "⚠️ 部分账号失败" : res.some((r) => r.undone && r.undone.length) ? "⚠️ 部分没完成" : res.some((r) => r.gain > 0) ? "✅ 签到成功" : "✨ 今日已签到";
-    $.msg($.name, title, res.map((r, k) => `👤 ${maskName(r.name || list[k].name) || `账号 ${k + 1}`}\n${r.text}`).join("\n\n"));
+    // 失败静默;全套跑通、或本次红包雨真有收获才通知;CooKie 失效必须提醒
+    if (ck > 0 || (fullRun ? ok > 0 : res.some((r) => (r.rainGain || 0) > 0))) {
+        $.msg($.name, title, res.map((r, k) => `👤 ${maskName(r.name || list[k].name) || `账号 ${k + 1}`}\n${r.text}`).join("\n\n"));
+    }
 }
 
 // 跑一个账号:返回 { s, uid, name, title, text, why, gain, balance, rain, undone }
-async function runAccount(a) {
+async function runAccount(a, fullRun = true) {
     const cookie = `MUSIC_U=${a.token}`;
     const acc = await api(cookie, "/api/nuser/account/get");
     if (!acc) return { s: "fail", title: "❌ 网络无响应", text: "❌ 账号查询:无响应，稍后手动运行一次", why: "账号查询无响应" };
     if (!acc.account || acc.code === 301) return { s: "cookie", title: "🚫 Cookie 已失效", text: "❌ 登录:已失效\nℹ️ 重新抓取:打开网易云音乐 App → 进「云贝中心」", why: "登录已失效" };
     const uid = acc.account.id, name = (acc.profile && acc.profile.nickname) || a.name;
 
-    // 每项独立跑,一项出错不影响后面
+    // 每项独立跑,一项出错不影响后面;当天次数用完后只跑红包雨
     const steps = [
         ["云贝签到", () => doSign(cookie)],
         ["VIP 签到", () => doVipSign(cookie)],
@@ -213,9 +229,9 @@ async function runAccount(a) {
         ["红包雨", () => doRedPacket(cookie, uid)],
         ["抽奖", () => doGames(cookie)],
         ["预约领云贝", () => doReserve(cookie)],
-    ];
+    ].filter(([n]) => fullRun || n === "红包雨");
     const lines = [], undone = [];
-    let gain = 0, rain = "";
+    let gain = 0, rain = "", rainGain = 0;
     for (const [n, fn] of steps) {
         let r;
         try {
@@ -227,13 +243,14 @@ async function runAccount(a) {
         gain += r.gain || 0;
         if (r.undone) undone.push(...r.undone);
         if (r.rain) rain = r.rain;
+        if (n === "红包雨") rainGain = r.gain || 0;
     }
 
     const home = await api(cookie, "/api/pointmall/point/home/core");
     const balance = home && home.data ? home.data.yunbeiBalance : undefined;
     if (balance !== undefined) lines.push(`云贝 ${balance}`);
     const title = undone.length ? "⚠️ 部分没完成" : gain > 0 ? "✅ 签到成功" : "✨ 今日已签到";
-    return { s: "ok", uid, name, title, text: lines.join("\n"), gain, balance, rain, undone };
+    return { s: "ok", uid, name, title, text: lines.join("\n"), gain, balance, rain, rainGain, undone };
 }
 
 // 云贝签到:已签时返回 sign:false
@@ -425,6 +442,14 @@ function day(t) {
 
 function parseJSON(s) {
     try { return JSON.parse(s); } catch (e) { return null; }
+}
+
+// 当天的全套执行次数,跨天自动归零
+function fullRunState() {
+    const key = day(Date.now());
+    const saved = parseJSON($.getdata(FULL_KEY));
+    if (!saved || saved.day !== key) return { day: key, n: 0 };
+    return { day: key, n: Number(saved.n || 0) };
 }
 
 function mask(s) {

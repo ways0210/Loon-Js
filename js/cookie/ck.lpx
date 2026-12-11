@@ -18,6 +18,7 @@ mishop = switch,true,tag=小米商城
 youpin = switch,true,tag=小米有品
 aliyunpan = switch,true,tag=阿里云盘
 kwmusic = switch,true,tag=酷我音乐
+wyymusic = switch,true,tag=网易云音乐
 manmanbuy = switch,true,tag=慢慢买·京东比价
 
 [Script]
@@ -35,6 +36,7 @@ http-request ^https:\/\/m\.xiaomiyoupin\.com\/mtop\/act\/redPacketSign\/getActIn
 http-request ^https:\/\/pbaccess\.video\.qq\.com\/ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/txsp/tenvideo.js, tag=腾讯视频, enable={txsp}
 http-request ^https:\/\/(auth|aliyundrive)\.alipan\.com\/v2\/account\/token script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/aliyunpan/aliyun.js, requires-body=true, timeout=10, tag=阿里云盘, enable={aliyunpan}
 http-request ^https:\/\/.*\/(newh5app\/singers\/0\?|openapi\/v1\/www\/search\/searchKey\?) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/kuwo_Cookies.js, requires-body=true, timeout=60, tag=酷我音乐, enable={kwmusic}
+http-request ^https:\/\/interface3\.music\.163\.com\/x?eapi\/new\/yunbei\/task\/list\/all script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/wyy/netease.js, tag=网易云 Cookie, enable={wyymusic}
 
 [MITM]
-hostname = *.kuwo.cn,auth.alipan.com,auth.aliyundrive.com,pbaccess.video.qq.com, vip.video.qq.com,www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com
+hostname = interface3.music.163.com,*.kuwo.cn,auth.alipan.com,auth.aliyundrive.com,pbaccess.video.qq.com, vip.video.qq.com,www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com

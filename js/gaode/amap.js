@@ -83,7 +83,7 @@ $.merge = typeof $argument === "string" ? /(^|&)merge=true(&|$)/.test($argument)
 const CHECKIN_RUN = typeof $request !== "undefined" && /^http:\/\/1\.1\.1\.1\/checkin\//.test($request.url);
 if (CHECKIN_RUN) { const end = $.done.bind($); $.done = () => end({ response: { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" }, body: $.getdata("amap_status") || "{}" } }); }
 
-const SCRIPT_VERSION = "2026-12-12.r7"; // 改一次 +1,确认拉到最新版
+const SCRIPT_VERSION = "2026-12-11.r4"; // 改一次 +1,确认拉到最新版
 $.log(`[INFO] 脚本版本 ${SCRIPT_VERSION}`);
 
 const KEY_COOKIE = "amap_cookie"; // JSON:{ sessionid, adiu, userId }
@@ -200,26 +200,12 @@ function getCookie() {
 }
 
 // 里程余额、成长值这几个接口的请求自己构造不出来,存下 App 发过的那条,签到时原样重发;每次进页面都会刷新
-// 只认关键片段,不认完整路径:高德改一级前缀、换 m5 / m5-zb 都能命中
-const REPLAYS = { card: /marketing-center\/member-card/, calendar: /mileage\/signin\/calendar|signin\/calendar/, growth: /growth-value|growthValue/ };
+const REPLAYS = { card: /\/vip\/marketing-center\/member-card/, calendar: /\/user\/mileage\/signin\/calendar/, growth: /\/member\/growth-value\/auto\/receive/ };
 const REPLAY_NAME = { card: "里程余额", calendar: "成长值签到", growth: "成长值签到" };
 function saveReplay() {
     const url = String(($request && $request.url) || "");
     const name = Object.keys(REPLAYS).find((k) => REPLAYS[k].test(url));
-    if (!name) {
-        // 没命中也要留痕:同一个路径只记一次,最多 40 条,方便看出真实接口长什么样
-        const seen = parseJSON($.getdata("amap_seen")) || {};
-        const today = day(Date.now());
-        if (seen.day !== today) { seen.day = today; seen.urls = {}; }
-        if (!seen.urls) seen.urls = {};
-        const key = url.split("?")[0];
-        if (!seen.urls[key] && Object.keys(seen.urls).length < 40) {
-            seen.urls[key] = 1;
-            $.setdata(JSON.stringify(seen), "amap_seen");
-            $.log(`[INFO] 未命中的请求 ${key}`);
-        }
-        return;
-    }
+    if (!name) return;
     $.log(`[INFO] 抓取钩子触发 ${name} ${url.split("?")[0]}`);
     const headers = {};
     for (const k in $request.headers || {}) {
@@ -229,15 +215,10 @@ function saveReplay() {
         headers[k] = Array.isArray(v) ? v.join("; ") : String(v);
     }
     const all = parseJSON($.getdata(KEY_REPLAY)) || {};
+    const first = !Object.keys(all).some((k) => REPLAY_NAME[k] === REPLAY_NAME[name]);
     all[name] = { url, method: $request.method || "POST", headers, body: $request.body || "", t: Date.now() };
     $.setdata(JSON.stringify(all), KEY_REPLAY);
-    // 每次抓到都给回执,同一项 60 秒内不重复弹,进页面时不会被刷屏
-    const capKey = `amap_cap_${name}`;
-    if (Date.now() - Number($.getdata(capKey) || 0) > 60 * 1000) {
-        $.setdata(String(Date.now()), capKey);
-        const path = url.replace(/^https?:\/\/[^/]+/, "").split("?")[0];
-        $.msg($.name, `✅ 已抓到${REPLAY_NAME[name]}`, `路径：${path}\n请求体：${String($request.body || "").length} 字节\n抓完回脚本里手动跑一次,看能不能领到`);
-    }
+    if (first) $.msg($.name, `✅ 高德地图 Cookie 获取成功`, `ℹ️ 已抓到${REPLAY_NAME[name]}`);
 }
 
 // ─── 签到 ────────────────────────────────────────────────────────────────────
@@ -304,15 +285,11 @@ async function main() {
         const cal = rp.calendar && (await replay("calendar", rp.calendar));
         const got = rp.growth && (await replay("growth", rp.growth));
         const cd = cal && String(cal.code) === "1" && cal.data;
-        const gd = got && String(got.code) === "1" ? got.data : null;
-        // 字段名不同版本叫法不一样,都认一下
-        const gv = gd && typeof gd === "object"
-            ? Number(gd.growth_value != null ? gd.growth_value : (gd.growthValue != null ? gd.growthValue : 0)) || 0
-            : null;
+        const gv = got && String(got.code) === "1" && got.data ? got.data.growth_value || 0 : null;
         if (cd || gv !== null) {
             const bits = [];
             if (cd) bits.push(cd.today_signed ? `已签 连签 ${cd.continuity_days} 天` : "今天还没签上");
-            if (gv !== null) bits.push(gv ? `领取 +${gv}` : (cd && cd.today_signed ? "今天已领过" : "没有可领的"));
+            if (gv !== null) bits.push(gv ? `领取 +${gv}` : "没有可领的");
             lines.push(`${cd && !cd.today_signed ? "⚠️" : "✅"} 成长值签到:${bits.join(" · ")}`);
             if (gv) parts.push(`成长值 +${gv}`);
             if (cd && !cd.today_signed) undone.push("成长值签到");
@@ -343,22 +320,9 @@ async function main() {
 }
 
 // 原样重发存下的 App 请求
-// 领取类接口对时间敏感:旧 body 里的时间戳会被服务端当成重复请求,这里只把常见时间字段换成当前时间再发
-function refreshTs(body) {
-    const raw = String(body || "");
-    if (!raw) return raw;
-    const ms = Date.now();
-    let out = raw.replace(/("(?:time|timestamp|ts|_t|reqTime|requestTime|curTime)"\s*:\s*)(\d{10,13})/g,
-        (m, p1, p2) => p1 + (p2.length === 10 ? Math.floor(ms / 1000) : ms));
-    out = out.replace(/(^|[&?])(time|timestamp|ts|_t|reqTime|requestTime|curTime)=(\d{10,13})/g,
-        (m, p1, p2, p3) => `${p1}${p2}=${p3.length === 10 ? Math.floor(ms / 1000) : ms}`);
-    return out;
-}
-
 function replay(name, r) {
-    const body = name === "growth" || name === "calendar" ? refreshTs(r.body) : r.body;
     return new Promise((resolve) => {
-        $[r.method === "GET" ? "get" : "post"]({ url: r.url, headers: r.headers, body }, (err, resp, res) => {
+        $[r.method === "GET" ? "get" : "post"]({ url: r.url, headers: r.headers, body: r.body }, (err, resp, res) => {
             if (err) {
                 $.log(`[ERROR] 重放 ${name} ${err}`);
                 return resolve(null);

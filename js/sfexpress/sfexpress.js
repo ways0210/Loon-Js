@@ -28,6 +28,11 @@ $.KEY_login = 'chavy_login_sfexpress'
   $.taskQueryError = ''
   $.continuousSign = null
   $.continuousSignError = ''
+  $.continuousDays = null
+  $.pointsBefore = null
+  $.currentPoints = null
+  $.todayPoints = null
+  $.completedTaskCount = 0
 
   // 原有登录流程
   await loginapp()
@@ -35,19 +40,52 @@ $.KEY_login = 'chavy_login_sfexpress'
   await loginweb()
   await $.wait(1000)
 
-  // 新增：每日签到 
+  // 记录签到和任务处理前的积分，用于统计本次运行实际领取的积分
+  $.pointsBefore = await queryTotalPoints()
+
+  // 每日签到：优先读取服务器真实连续签到天数
   try {
-    await signContinuous()
+    const today = await queryTodaySign()
 
-    const result = $.continuousSign || {}
+    if (today && today.success && today.obj) {
+      $.continuousDays = today.obj.dayCount
 
-    if (result.success === true) {
-      $.continuousSignStatus = '🎉签到成功🎉'
-    } else if (String(result.errorCode) === '3400002') {
-      $.continuousSignStatus = '❗️重复签到❗️'
+      if (today.obj.signed) {
+        $.continuousSign = today
+        $.continuousSignStatus = '❗️重复签到❗️'
+      } else {
+        await signContinuous()
+        const result = $.continuousSign || {}
+        if (result.success === true) {
+          $.continuousDays =
+            result.obj && result.obj.dayCount != null
+              ? result.obj.dayCount
+              : $.continuousDays
+          $.continuousSignStatus = '🎉签到成功🎉'
+        } else if (String(result.errorCode) === '3400002') {
+          $.continuousSignStatus = '❗️重复签到❗️'
+        } else {
+          $.continuousSignStatus =
+            result.errorMessage || '签到结果未知'
+        }
+      }
     } else {
-      $.continuousSignStatus =
-        result.errorMessage || '签到结果未知'
+      $.log('连续签到状态查询失败，尝试执行签到接口')
+      await signContinuous()
+      const result = $.continuousSign || {}
+      $.continuousDays =
+        result.obj && result.obj.dayCount != null
+          ? result.obj.dayCount
+          : null
+
+      if (result.success === true) {
+        $.continuousSignStatus = '🎉签到成功🎉'
+      } else if (String(result.errorCode) === '3400002') {
+        $.continuousSignStatus = '❗️重复签到❗️'
+      } else {
+        $.continuousSignStatus =
+          result.errorMessage || '签到结果未知'
+      }
     }
   } catch (e) {
     $.continuousSignError = e.message || String(e)
@@ -68,6 +106,17 @@ $.KEY_login = 'chavy_login_sfexpress'
     $.taskQueryError = e.message || String(e)
     $.log(`每日任务处理异常：${$.taskQueryError}`)
   }
+
+  // 任务全部处理后重新查询积分余额，并统计本次运行获得的积分
+  $.currentPoints = await queryTotalPoints()
+  if ($.pointsBefore != null && $.currentPoints != null) {
+    $.todayPoints = Math.max(0, $.currentPoints - $.pointsBefore)
+  }
+  $.completedTaskCount = getCompletedTaskCount()
+
+  $.log(
+    `当前积分：${$.currentPoints == null ? '未知' : $.currentPoints}  今日领取：${$.todayPoints == null ? '未知' : $.todayPoints + '积分'}`
+  )
 
   showmsg()
 })()
@@ -131,6 +180,52 @@ function loginweb() {
 // ==========================================
 // 每日签到
 // ==========================================
+// 查询服务器今日签到状态及真实连续签到天数
+function queryTodaySign() {
+  return $.http.post({
+    url: 'https://mcs-mimp-web.sf-express.com/mcs-mimp/commonPost/~memberNonactivity~integralSignV2Service~getTodaySign',
+    body: JSON.stringify({}),
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  }).then(resp => parseResponse(resp, '连续签到状态查询'))
+}
+
+// 查询当前积分余额
+function queryTotalPoints() {
+  return $.http.post({
+    url: 'https://mcs-mimp-web.sf-express.com/mcs-mimp/commonPost/~memberNonactivity~integralTaskStrategyService~queryPointTaskAndSignFromES',
+    body: JSON.stringify({
+      channelType: '1'
+    }),
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  }).then(resp => {
+    const data = parseResponse(resp, '当前积分查询')
+    if (data && data.success && data.obj && data.obj.totalPoint != null) {
+      return Number(data.obj.totalPoint)
+    }
+    $.log(`当前积分查询失败：${data && (data.errorMessage || data.message) || '未返回totalPoint'}`)
+    return null
+  }).catch(e => {
+    $.log(`当前积分查询异常：${e.message || String(e)}`)
+    return null
+  })
+}
+
+// 统计已完成或已领取积分的任务数量
+function getCompletedTaskCount() {
+  return ($.tasks || []).filter(task =>
+    task && (
+      task.status === 3 ||
+      task.result === '成功' ||
+      task.result === '积分已领取！'
+    )
+  ).length
+}
+
+// 每日签到
 function signContinuous() {
   return $.http.post({
     url: 'https://mcs-mimp-web.sf-express.com/mcs-mimp/commonPost/~memberNonactivity~integralSignV2Service~sign',
@@ -302,19 +397,21 @@ function showmsg() {
     ($.continuousSignStatus || '未取得签到结果')
   )
 
-  // 连续签到状态
-  if (success) {
-    $.desc.push(
-      `签到状态：已连续签到${signObj.countDay == null ? '未知' : signObj.countDay}天`
-    )
+  // 连续签到状态：使用服务器返回的真实累计天数，不再使用七天循环字段
+  if ($.continuousDays != null) {
+    $.desc.push(`签到状态：已连续签到${$.continuousDays}天`)
   } else {
-    $.desc.push(
-      `签到状态：${signData.errorMessage || signData.message || '未取得有效签到结果'}`
-    )
+    $.desc.push('签到状态：未取得连续签到天数')
   }
 
-  // 每日任务
-  $.desc.push('', '每日任务：')
+  // 当前积分、今日领取积分及完成任务数量
+  $.desc.push(
+    `当前积分：${$.currentPoints == null ? '未知' : $.currentPoints}  今日领取：${$.todayPoints == null ? '未知' : $.todayPoints + '积分'}`
+  )
+  $.desc.push(`完成任务：${$.completedTaskCount}个`)
+
+  // 每日任务（保持各行连续，不插入空行）
+  $.desc.push('每日任务：')
 
   if ($.taskQueryError) {
     $.desc.push(`查询失败：${$.taskQueryError}`)

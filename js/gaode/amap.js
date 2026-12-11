@@ -7,7 +7,7 @@
  *
  * @Author: MaYIHEI <https://github.com/MaYIHEI/paperclip>
  * @Channel: Telegram 频道 https://t.me/mayihei
- * @Updated: 2026-12-12
+ * @Updated: 2026-12-11
  *
  * ===== Loon =====
  * [MITM]
@@ -83,7 +83,7 @@ $.merge = typeof $argument === "string" ? /(^|&)merge=true(&|$)/.test($argument)
 const CHECKIN_RUN = typeof $request !== "undefined" && /^http:\/\/1\.1\.1\.1\/checkin\//.test($request.url);
 if (CHECKIN_RUN) { const end = $.done.bind($); $.done = () => end({ response: { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" }, body: $.getdata("amap_status") || "{}" } }); }
 
-const SCRIPT_VERSION = "2026-12-12.r5"; // 改一次 +1,确认拉到最新版
+const SCRIPT_VERSION = "2026-12-12.r7"; // 改一次 +1,确认拉到最新版
 $.log(`[INFO] 脚本版本 ${SCRIPT_VERSION}`);
 
 const KEY_COOKIE = "amap_cookie"; // JSON:{ sessionid, adiu, userId }
@@ -229,10 +229,15 @@ function saveReplay() {
         headers[k] = Array.isArray(v) ? v.join("; ") : String(v);
     }
     const all = parseJSON($.getdata(KEY_REPLAY)) || {};
-    const first = !Object.keys(all).some((k) => REPLAY_NAME[k] === REPLAY_NAME[name]);
     all[name] = { url, method: $request.method || "POST", headers, body: $request.body || "", t: Date.now() };
     $.setdata(JSON.stringify(all), KEY_REPLAY);
-    if (first) $.msg($.name, `✅ 高德地图 Cookie 获取成功`, `ℹ️ 已抓到${REPLAY_NAME[name]}`);
+    // 每次抓到都给回执,同一项 60 秒内不重复弹,进页面时不会被刷屏
+    const capKey = `amap_cap_${name}`;
+    if (Date.now() - Number($.getdata(capKey) || 0) > 60 * 1000) {
+        $.setdata(String(Date.now()), capKey);
+        const path = url.replace(/^https?:\/\/[^/]+/, "").split("?")[0];
+        $.msg($.name, `✅ 已抓到${REPLAY_NAME[name]}`, `路径：${path}\n请求体：${String($request.body || "").length} 字节\n抓完回脚本里手动跑一次,看能不能领到`);
+    }
 }
 
 // ─── 签到 ────────────────────────────────────────────────────────────────────
@@ -338,9 +343,22 @@ async function main() {
 }
 
 // 原样重发存下的 App 请求
+// 领取类接口对时间敏感:旧 body 里的时间戳会被服务端当成重复请求,这里只把常见时间字段换成当前时间再发
+function refreshTs(body) {
+    const raw = String(body || "");
+    if (!raw) return raw;
+    const ms = Date.now();
+    let out = raw.replace(/("(?:time|timestamp|ts|_t|reqTime|requestTime|curTime)"\s*:\s*)(\d{10,13})/g,
+        (m, p1, p2) => p1 + (p2.length === 10 ? Math.floor(ms / 1000) : ms));
+    out = out.replace(/(^|[&?])(time|timestamp|ts|_t|reqTime|requestTime|curTime)=(\d{10,13})/g,
+        (m, p1, p2, p3) => `${p1}${p2}=${p3.length === 10 ? Math.floor(ms / 1000) : ms}`);
+    return out;
+}
+
 function replay(name, r) {
+    const body = name === "growth" || name === "calendar" ? refreshTs(r.body) : r.body;
     return new Promise((resolve) => {
-        $[r.method === "GET" ? "get" : "post"]({ url: r.url, headers: r.headers, body: r.body }, (err, resp, res) => {
+        $[r.method === "GET" ? "get" : "post"]({ url: r.url, headers: r.headers, body }, (err, resp, res) => {
             if (err) {
                 $.log(`[ERROR] 重放 ${name} ${err}`);
                 return resolve(null);

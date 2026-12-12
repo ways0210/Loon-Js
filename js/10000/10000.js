@@ -1,9 +1,9 @@
 /**
- * 中国电信独立查询 V4.1
+ * 中国电信独立查询 V1.0
  * 适用：Loon 3.5.3
  * 不需要抓ck
  * 功能：
- * 1. RSA PKCS#1 v1.5 加密登录
+ * 1. RSA PKCS#1 加密登录
  * 2. 自动获取最新 Token
  * 3. 保存最新登录数据
  * 4. 自动请求 qryImportantData
@@ -15,15 +15,19 @@
  * 原组件仓库：https://github.com/MaYIHEI/patch/tree/main/scripting/sanwang
  * 移植脚本作者：ways0210
  * 仓库地址：https://github.com/ways0210/Loon-Js/tree/master/js/10000
- * 日期：2026.12.12
+ * 日期：2026.12.13
  * 使用预知
  * 1.先从本仓库提供的链接安装小组件
  * 2.在组件里成功登录电信账号
  * 3.在组件编辑页找到 telecom.ts 文件
  * 4.点右下角运行组件 然后点 立即刷新
  * 5.返回目录打开“放大镜”旁的控制台查看日志
- * 6.在日志里往下拉找到 DeviceID 后面的一串字符并完整复制下来
+ * 6.在日志里往下拉找到  DeviceID 后面的一串字符并完整复制下来
  * 7.在Boxjs的配置页粘贴
+ *
+ * 所需小组件安装地址
+ * 复制到浏览器打开 按提示进行安装
+https://www.scripting.fun/import_scripts/?urls=%5B%22https%3A%2F%2Fwww.imarkr.com%2Fapi%2Fgithub%2Fdownload%2Fways0210%2FLoon-Js%2Fjs%2F10000%2Fxzj.zip%22%5D
  *
  * 脚本每次查询会重新用已经保存的账号密码重新登录查询
  * 不影响小组件正常使用
@@ -466,7 +470,7 @@ function selectCommonFlow(list) {
 function formatFlow(item, title) {
   return (
     title +
-    "：总量：" + showData(
+    "：" + showData(
       item && item.rightTitleEnd
         ? item.rightTitleEnd.replace("/", "")
         : item ? item.rightTitleEnd : undefined
@@ -504,7 +508,7 @@ function parseData(data) {
 
   const commonFlow = formatFlow(
     commonItem,
-    "通用流量"
+    "全国通用流量"
   );
 
   // 定向流量：没有实际数据就不显示
@@ -533,7 +537,7 @@ function parseData(data) {
     }
 
     if (item.rightTitleEnd) {
-      parts.push("总量：" + item.rightTitleEnd.replace("/", ""));
+      parts.push("总空间：" + item.rightTitleEnd.replace("/", ""));
     }
 
     return parts.join("  ");
@@ -541,7 +545,7 @@ function parseData(data) {
 
   return {
     planName: findPlanName(data),
-    phone: TEL.length === 11 ? TEL.slice(0, 3) + "****" + TEL.slice(-4) : TEL,
+    phone: TEL.replace(/^(\\d{3})\\d{4}(\\d{4})$/, "$1****$2"),
 
     balance: val(balanceDetail.balance),
     arrear: val(balanceDetail.arrear),
@@ -663,7 +667,7 @@ function printData(info) {
     "账户余额：" + info.balance + "元  " +
     "欠费金额：" + info.arrear + "元"
   );
-  console.log("当月实时费用：" + info.realFee);
+  console.log("上月费用：" + info.realFee);
 
   console.log("--------------------------------");
 
@@ -681,11 +685,11 @@ function printData(info) {
 
   console.log("【语音信息】");
 
-  console.log(
-    "总分钟：" + info.voiceTotal +
-    "  已用：" + info.voiceUsedLog +
-    "  剩余：" + info.voiceRemainingLog
-  );
+console.log(
+    "全国通话：" + info.voiceTotal + " 分钟 " +
+    "  已用：" + info.voiceUsedLog + " 分钟 " +
+    "  剩余：" + info.voiceRemainingLog + " 分钟 "
+);
 
   console.log("--------------------------------");
 
@@ -722,11 +726,11 @@ function notifySuccess(info) {
     p(now.getUTCSeconds());
 
   const notifyBody =
-    "📱话费: " + info.balance + "元   📶流量: " +
+    "📱话费余额: " + info.balance + "元   📶流量剩余: " +
     (info.remainingFlow === "暂无数据" ? "--" : info.remainingFlow) + "\n" +
     "📊已用流量: " +
     (info.usedFlow === "暂无数据" ? "--" : info.usedFlow) +
-    "  📞语音: " + info.voiceNotifyRemaining + "\n" +
+    "  📞语音剩余: " + info.voiceNotifyRemaining + "\n" +
     "更新时间：" + updateTime;
 
   $notification.post(
@@ -758,7 +762,7 @@ function notifyFailure(message) {
 
     notifySuccess(info);
 
-    log("中国电信 V4.1 执行成功");
+    log("中国电信 V1.0 执行成功");
 
   } catch (e) {
     log("执行失败：" + String(e));

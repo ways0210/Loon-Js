@@ -67,7 +67,10 @@
     {
       "id": "KuwoMusic",
       "name": "酷我音乐",
-      "keys": ["Clear", "Kuwo_cookies"],
+      "keys": [
+        "Clear",
+        "Kuwo_cookies"
+      ],
       "desc": "支持多账号，请用 & 或 , 分隔多个 UID 和 SID 组",
       "settings": [
         {
@@ -687,24 +690,40 @@
       "id": "10000Ck",
       "name": "中国电信",
       "keys": [
-        "china_telecom_cookie"
+        "TEL",
+        "PASSWORD",
+        "DEVICE_ID"
       ],
       "settings": [
         {
-          "id": "china_telecom_cookie",
-          "name": "电信登录地址",
-          "val": null,
+          "id": "TEL",
+          "name": "手机号码",
+          "val": "",
           "type": "text",
-          "desc": ""
+          "desc": "填写中国电信手机号码"
+        },
+        {
+          "id": "PASSWORD",
+          "name": "登录密码",
+          "val": "",
+          "type": "text",
+          "desc": "填写中国电信服务密码"
+        },
+        {
+          "id": "DEVICE_ID",
+          "name": "设备ID",
+          "val": "",
+          "type": "text",
+          "desc": "设备标识；首次运行生成或按脚本要求填写"
         }
       ],
       "author": "@ways0210",
-      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/10000",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/telecom",
       "icons": [
-        "https://raw.githubusercontent.com/Orz-3/mini/master/Alpha/10000.png",
-        "https://raw.githubusercontent.com/Orz-3/mini/master/Color/10000.png"
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10000.PNG",
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10000.PNG"
       ],
-      "script": "https://raw.githubusercontent.com/ways0210/Script/master/10000/index.js"
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/telecom/telecom.js"
     },
     {
       "id": "sfexpress",

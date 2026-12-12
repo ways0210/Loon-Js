@@ -15,9 +15,6 @@
 
 // ==================== BoxJS配置 ====================
 
-const BOXJS_STORE = "@china_telecom.Settings";
-const BOXJS_PREFIX = BOXJS_STORE + ".";
-
 let TEL = "";
 let PASSWORD = "";
 let DEVICE_ID = "";

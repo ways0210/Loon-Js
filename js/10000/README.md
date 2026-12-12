@@ -1,6 +1,8 @@
 # 中国电信 套餐余量（Loon）  
-* 不需要抓ck
-* 支持余额、费用、流量、语音、积分、云盘 查询
+* 无需抓ck 需要搭配小组件和Boxjs
+* 支持余额、费用、流量、语音
+* 积分、云盘 查询
+* 
 * Scripting 小组件移植版
 * 原组件作者：MaYIHEI
 * 原组件仓库：https://github.com/MaYIHEI/patch/tree/main/scripting/sanwang
@@ -13,10 +15,14 @@
 * 5.在日志里往下拉找到 DeviceID 后面的一串字符并完整复制下来
 * 6.在Boxjs的配置页粘贴
 *
-* 脚本每次查询会重新用已经保存的账号密码重新登录查询
+* 脚本每次查询会重新用已经保存的账号密码登录查询
 * 不影响小组件正常使用
 
 # 脚本订阅
 ```properties
 https://raw.githubusercontent.com/ways0210/Loon-Js/master/10000/10000.js
+```
+# Boxjs订阅 
+```properties
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
 ```

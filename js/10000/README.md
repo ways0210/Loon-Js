@@ -29,8 +29,8 @@ https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/boxjs.json
 # Scripting 安装
 最低系统要求IOS 17.0
 [点击跳转AppStore](https://apps.apple.com/cn/app/scripting-ai-agent-%E4%B8%8E%E8%84%9A%E6%9C%AC%E5%B7%A5%E5%85%B7/id6479691128)
-# 小组件安装
+# 小组件安装（修改版）
 复制链接在浏览器打开按提示跳转小组件进行安装
 ```properties
-https://www.scripting.fun/import_scripts/?urls=%5B%22https%3A%2F%2Fwww.imarkr.com%2Fapi%2Fgithub%2Fdownload%2Fways0210%2FLoon-Js%2Fjs%2F10000%2Fxzj.zip
+https://www.scripting.fun/import_scripts/?urls=%5B%22https%3A%2F%2Fwww.imarkr.com%2Fapi%2Fgithub%2Fdownload%2Fways0210%2FLoon-Js%2Fjs%2F10000%2Fxzj.zip%22%5D
 ```

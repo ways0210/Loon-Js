@@ -541,7 +541,7 @@ function parseData(data) {
 
   return {
     planName: findPlanName(data),
-    phone: TEL.replace(/^(\\d{3})\\d{4}(\\d{4})$/, "$1****$2"),
+    phone: TEL.length === 11 ? TEL.slice(0, 3) + "****" + TEL.slice(-4) : TEL,
 
     balance: val(balanceDetail.balance),
     arrear: val(balanceDetail.arrear),

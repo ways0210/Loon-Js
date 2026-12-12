@@ -726,15 +726,15 @@ function notifySuccess(info) {
     p(now.getUTCSeconds());
 
   const notifyBody =
-    "📱话费余额: " + info.balance + "元   📶流量剩余: " +
+    "💰话费余额: " + info.balance + "元   📶流量剩余: " +
     (info.remainingFlow === "暂无数据" ? "--" : info.remainingFlow) + "\n" +
     "📊已用流量: " +
     (info.usedFlow === "暂无数据" ? "--" : info.usedFlow) +
-    "  📞语音剩余: " + info.voiceNotifyRemaining + "\n" +
+    "   📞语音剩余: " + info.voiceNotifyRemaining + "\n" +
     "更新时间：" + updateTime;
 
   $notification.post(
-    "中国电信套餐余量",
+    "中国电信 套餐余量",
     "",
     notifyBody
   );

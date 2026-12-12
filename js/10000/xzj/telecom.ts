@@ -41,6 +41,8 @@ export async function loadTelecom(tel: string): Promise<Account> {
   const data = await queryData(tel)
   // 套餐名在流量包接口里; 查不到不影响主数据
   const cred = JSON.parse(Keychain.get(KEYCHAIN_LOGIN + tel)!) as Cred
+  console.log('[电信设备信息] DeviceID:', cred.device)
+  console.log('[电信设备信息] 长度:', cred.device?.length)
   const pkg = await query(tel, cred, 'userFluxPackage', FLUX_FIELDS).catch(() => null)
   return buildAccount(tel, data, pkg)
 }

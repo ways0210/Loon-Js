@@ -14,7 +14,7 @@
  * 原组件作者：MaYIHEI
  * 原组件仓库：https://github.com/MaYIHEI/patch/tree/main/scripting/sanwang
  * 移植脚本作者：ways0210
- * 仓库地址：https://github.com/ways0210/Loon-Js
+ * 仓库地址：https://github.com/ways0210/Loon-Js/tree/master/js/10000
  * 日期：2026.12.12
  * 使用预知
  * 1.先从本仓库提供的链接安装小组件

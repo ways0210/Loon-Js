@@ -86,46 +86,14 @@ function val(v, fallback = "暂无数据") {
 
 function loadBoxConfig() {
 
-  const raw = $persistentStore.read(BOXJS_STORE);
+  // 直接读取 BoxJS 中的三个独立配置项
+  TEL = String($persistentStore.read("TEL") || "").trim();
+  PASSWORD = String($persistentStore.read("PASSWORD") || "").trim();
+  DEVICE_ID = String($persistentStore.read("DEVICE_ID") || "").trim();
 
-  if (!raw) {
-    throw new Error("没有读取到BoxJS配置，请检查中国电信配置页面");
-  }
-
-  let settings;
-
-  try {
-    settings = JSON.parse(raw);
-  } catch (e) {
-    throw new Error("BoxJS配置解析失败");
-  }
-
-  function getValue(key) {
-
-    const fullKey = BOXJS_PREFIX + key;
-
-    let value = settings[key];
-
-    if (value === undefined || value === null) {
-      value = settings[fullKey];
-    }
-
-    if (value === undefined || value === null) {
-      value = $persistentStore.read(fullKey);
-    }
-
-    return value === undefined || value === null
-      ? ""
-      : String(value).trim();
-  }
-
-  TEL = getValue("tel");
-  PASSWORD = getValue("password");
-  DEVICE_ID = getValue("device_id");
-
-  if (!TEL) throw new Error("BoxJS没有填写电信手机号");
-  if (!PASSWORD) throw new Error("BoxJS没有填写电信服务密码");
-  if (!DEVICE_ID) throw new Error("BoxJS没有填写DeviceID");
+  if (!TEL) throw new Error("BoxJS没有填写电信手机号（TEL）");
+  if (!PASSWORD) throw new Error("BoxJS没有填写电信服务密码（PASSWORD）");
+  if (!DEVICE_ID) throw new Error("BoxJS没有填写DeviceID（DEVICE_ID）");
 
   STORAGE_KEY = "telecom_login_test." + TEL;
 

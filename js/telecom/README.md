@@ -6,11 +6,11 @@ https://github.com/dompling/Script
  * 不建议使用
 ————————————————————————----
 中国电信Cookie获取 远程插件（点击跳转安装）
-(https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10000/index.js)
+(https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/telecom/index.js)
 
 定时脚本链接（长按复制手动添加）
 ```properties
-https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10000/10000.js
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/telecom/telecom.js
 ```
 
 Ck登录获取地址  

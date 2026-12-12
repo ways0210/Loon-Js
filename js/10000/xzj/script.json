@@ -1,5 +1,5 @@
 {
-  "name": "三网组件",
+  "name": "三网组件（修改版）",
   "version": "3.0.0",
   "description": "China Mobile / Unicom / Telecom balance & data widget",
   "author": {
@@ -17,7 +17,7 @@
   "intentInputTypes": [],
   "localizedNames": {
     "en": "China Carriers",
-    "zh": "三网组件"
+    "zh": "三网组件（修改版）"
   },
   "localizedDescriptions": {
     "en": "Shows China Mobile, Unicom and Telecom balance and data usage on your home screen.",

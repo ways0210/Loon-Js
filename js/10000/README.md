@@ -21,7 +21,7 @@
 
 # 脚本订阅
 ```properties
-https://raw.githubusercontent.com/ways0210/Loon-Js/master/10000/10000.js
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10000/10000.js
 ```
 # Boxjs订阅 
 ```properties

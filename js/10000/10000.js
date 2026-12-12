@@ -348,6 +348,23 @@ async function login() {
 // ==================== 套餐名称识别 ====================
 
 function findPlanName(data) {
+  // 优先读取主套餐专用字段；主查询中则使用话费组成的首个套餐名称
+  const mainPlan =
+    data &&
+    data.mainProductOFFInfo &&
+    data.mainProductOFFInfo.productOFFName;
+
+  if (mainPlan) return String(mainPlan);
+
+  const billPlan =
+    data &&
+    data.balanceInfo &&
+    Array.isArray(data.balanceInfo.phoneBillBars) &&
+    data.balanceInfo.phoneBillBars[0] &&
+    data.balanceInfo.phoneBillBars[0].title;
+
+  if (billPlan) return String(billPlan);
+
   const keys = [
     "packageName",
     "productName",
@@ -524,6 +541,7 @@ function parseData(data) {
 
   return {
     planName: findPlanName(data),
+    phone: TEL.replace(/^(\\d{3})\\d{4}(\\d{4})$/, "$1****$2"),
 
     balance: val(balanceDetail.balance),
     arrear: val(balanceDetail.arrear),
@@ -640,7 +658,7 @@ function printData(info) {
 
   console.log("========== 电信账户信息 ==========");
 
-  console.log("【账户信息】" + info.planName);
+  console.log("当前号码：" + info.phone + "   " + info.planName);
   console.log(
     "账户余额：" + info.balance + "元  " +
     "欠费金额：" + info.arrear + "元"
@@ -713,7 +731,7 @@ function notifySuccess(info) {
 
   $notification.post(
     "中国电信套餐余量",
-    "账户查询成功",
+    "",
     notifyBody
   );
 }

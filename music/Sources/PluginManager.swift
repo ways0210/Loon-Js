@@ -19,6 +19,7 @@ final class PluginManager: ObservableObject {
         var enabled: Bool
         var kind: String?
         var platforms: [String]?
+        var url: String?
     }
 
     init() {
@@ -42,14 +43,15 @@ final class PluginManager: ObservableObject {
             guard let source = try? String(contentsOf: url, encoding: .utf8) else { return nil }
             return PluginInfo(id: meta.id, name: meta.name, version: meta.version,
                               author: meta.author, source: source, enabled: meta.enabled,
-                              kind: meta.kind ?? "mf", platforms: meta.platforms ?? [])
+                              kind: meta.kind ?? "mf", platforms: meta.platforms ?? [],
+                              url: meta.url ?? "")
         }
     }
 
     private func save() {
         let metas = plugins.map { Meta(id: $0.id, name: $0.name, version: $0.version,
                                        author: $0.author, enabled: $0.enabled,
-                                       kind: $0.kind, platforms: $0.platforms) }
+                                       kind: $0.kind, platforms: $0.platforms, url: $0.url) }
         if let data = try? JSONEncoder().encode(metas) {
             try? data.write(to: manifestURL)
         }
@@ -77,7 +79,8 @@ final class PluginManager: ObservableObject {
     // MARK: - 导入
 
     @discardableResult
-    func add(source: String, presetName: String? = nil) throws -> PluginInfo {
+    @discardableResult
+    func add(source: String, presetName: String? = nil, origin: String = "") throws -> PluginInfo {
         let isLX = source.contains("EVENT_NAMES") || source.contains("globalThis.lx")
             || source.contains("musicUrl") || source.contains("lx.request")
         if isLX {
@@ -100,7 +103,7 @@ final class PluginManager: ObservableObject {
 
         let info = PluginInfo(id: String(id), name: name, version: version.trimmingCharacters(in: .whitespaces),
                               author: author.trimmingCharacters(in: .whitespaces), source: source,
-                              enabled: true, kind: kind, platforms: [])
+                              enabled: true, kind: kind, platforms: [], url: origin)
         try source.write(to: dir.appendingPathComponent(info.fileName), atomically: true, encoding: .utf8)
         plugins.append(info)
         save()
@@ -130,12 +133,12 @@ final class PluginManager: ObservableObject {
            let sub = first["url"] as? String, let subURL = URL(string: sub) {
             let (d2, _) = try await URLSession.shared.data(from: subURL)
             let s2 = String(data: d2, encoding: .utf8) ?? ""
-            try add(source: s2, presetName: first["name"] as? String)
+            try add(source: s2, presetName: first["name"] as? String, origin: sub)
             return
         }
         var preset: String?
         if raw.hasSuffix(".json") { preset = nil }
-        try add(source: content, presetName: preset)
+        try add(source: content, presetName: preset, origin: raw)
     }
 
     func importFromFile(_ url: URL) throws {
@@ -161,6 +164,26 @@ final class PluginManager: ObservableObject {
     func delete(_ id: String) {
         plugins.removeAll { $0.id == id }
         try? FileManager.default.removeItem(at: dir.appendingPathComponent(id + ".js"))
+        save()
+        reload()
+    }
+
+    /// 从原地址重新下载并替换内容
+    func update(_ id: String) async throws {
+        guard let idx = plugins.firstIndex(where: { $0.id == id }) else { return }
+        let raw = plugins[idx].url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard raw.hasPrefix("http"), let url = URL(string: raw) else {
+            throw NSError(domain: "插件", code: 6, userInfo: [NSLocalizedDescriptionKey: "这个音源不是从链接导入的，没有更新地址，删掉重新导入就行"])
+        }
+        let (data, _) = try await URLSession.shared.data(from: url)
+        let content = String(data: data, encoding: .utf8) ?? ""
+        guard !content.isEmpty else {
+            throw NSError(domain: "插件", code: 7, userInfo: [NSLocalizedDescriptionKey: "下载到的内容是空的"])
+        }
+        try content.write(to: dir.appendingPathComponent(plugins[idx].fileName), atomically: true, encoding: .utf8)
+        plugins[idx].source = content
+        plugins[idx].version = parse(content, pattern: "@version\\s+([^\\n\\r*]+)")
+            ?? parse(content, pattern: "version\\s*:\\s*[\"']([^\"']+)") ?? plugins[idx].version
         save()
         reload()
     }

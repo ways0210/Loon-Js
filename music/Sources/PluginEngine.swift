@@ -307,8 +307,10 @@ extension PluginEngine {
 
     func lyric(song: Song) async -> String {
         if song.pluginId == BuiltInSource.pluginId {
-            let sid = (song.rawDict["id"] as? String) ?? ""
-            return await BuiltInSource.lyric(songId: sid)
+            let sid = (song.rawDict["songmid"] as? String) ?? (song.rawDict["id"] as? String) ?? ""
+            let map = ["wy": "netease", "tx": "tencent", "kg": "kugou", "kw": "kuwo"]
+            let src = map[(song.rawDict["source"] as? String) ?? "wy"] ?? "netease"
+            return await BuiltInSource.lyric(songId: sid, source: src)
         }
         guard let res = try? await call(pluginId: song.pluginId, method: "getLyric", args: [song.rawDict]),
               let dict = res as? [String: Any] else { return "" }

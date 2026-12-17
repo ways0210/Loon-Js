@@ -77,7 +77,7 @@ final class DownloadManager: NSObject, ObservableObject {
             let found = await self.resolve(song: job.song)
             DispatchQueue.main.async {
                 guard let found = found else {
-                    self.finish(jobId: job.id, error: "这首歌所有音源都下不了")
+                    self.finish(jobId: job.id, error: "这首在所有平台都下不到，换一首试试")
                     return
                 }
                 self.beginDownload(jobId: job.id, url: found.url, headers: found.headers)
@@ -91,8 +91,8 @@ final class DownloadManager: NSObject, ObservableObject {
         if let r = await PluginEngine.shared.mediaSource(song: song, qualities: qualities) {
             return r
         }
-        let others = PluginManager.shared.enabledPlugins.filter { $0.id != song.pluginId }
         let keyword = [song.title, song.artist].filter { !$0.isEmpty }.joined(separator: " ")
+        let others = PluginManager.shared.enabledPlugins.filter { $0.id != song.pluginId }
         for plugin in others {
             let found = await PluginEngine.shared.search(query: keyword, pluginIds: [plugin.id])
             if let match = found.first(where: {
@@ -102,6 +102,21 @@ final class DownloadManager: NSObject, ObservableObject {
                 if let r = await PluginEngine.shared.mediaSource(song: match, qualities: qualities) {
                     return r
                 }
+            }
+        }
+
+        // 再换平台：拿歌名去别的平台搜一遍
+        let currentPlatform = song.rawDict["source"] as? String ?? ""
+        let targets = MusicPlatform.allCases.filter { $0.lxKey != currentPlatform }
+        for p in targets {
+            let found = await BuiltInSource.searchOne(keyword, platform: p)
+            guard !found.isEmpty else { continue }
+            let match = found.first { item in
+                item.title.replacingOccurrences(of: " ", with: "") == song.title.replacingOccurrences(of: " ", with: "")
+                && (item.artist.contains(song.artist) || song.artist.contains(item.artist))
+            } ?? found[0]
+            if let r = await PluginEngine.shared.mediaSource(song: match, qualities: qualities) {
+                return r
             }
         }
         return nil

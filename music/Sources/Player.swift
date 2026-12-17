@@ -74,6 +74,10 @@ final class Player: ObservableObject {
     @Published private(set) var lyricLines: [LyricLine] = []
     @Published var showFullPlayer = false
     @Published var toast: String?
+    /// 定时停止：到点自动暂停
+    @Published var sleepDeadline: Date?
+    /// 播完当前这首就停
+    @Published var stopAfterCurrent = false
 
     private let player = AVPlayer()
     private var timeObserver: Any?
@@ -92,6 +96,15 @@ final class Player: ObservableObject {
         return text
     }
 
+    /// 当前歌词行号（用于滚动定位）
+    var currentLyricIndex: Int? {
+        guard !lyricLines.isEmpty else { return nil }
+        let t = elapsed + 0.2
+        var idx: Int?
+        for (i, line) in lyricLines.enumerated() where line.time <= t { idx = i }
+        return idx ?? 0
+    }
+
     private init() {
         if let raw = UserDefaults.standard.string(forKey: "playMode"),
            let m = PlayMode(rawValue: raw) {
@@ -106,6 +119,7 @@ final class Player: ObservableObject {
                 self.duration = d
             }
             self.updateNowPlaying()
+            self.checkSleep()
         }
         endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: nil, queue: .main) { [weak self] _ in
             self?.advance(auto: true)
@@ -141,6 +155,13 @@ final class Player: ObservableObject {
 
     func advance(auto: Bool = false) {
         guard !queue.isEmpty else { return }
+        if auto && stopAfterCurrent {
+            stopAfterCurrent = false
+            player.pause()
+            isPlaying = false
+            toast = "播完这首，已经停了"
+            return
+        }
         if mode == .singleLoop && auto {
             player.seek(to: .zero)
             player.play()
@@ -170,6 +191,43 @@ final class Player: ObservableObject {
         let target = CMTime(seconds: max(0, seconds), preferredTimescale: 600)
         player.seek(to: target)
         elapsed = max(0, seconds)
+    }
+
+    // MARK: - 定时停止
+
+    var sleepActive: Bool { sleepDeadline != nil || stopAfterCurrent }
+
+    var sleepLabel: String {
+        if stopAfterCurrent { return "本曲结束" }
+        guard let d = sleepDeadline else { return "定时" }
+        let left = max(0, Int(d.timeIntervalSinceNow / 60) + 1)
+        return "\(left) 分钟"
+    }
+
+    func setSleep(minutes: Int) {
+        stopAfterCurrent = false
+        sleepDeadline = Date().addingTimeInterval(Double(minutes) * 60)
+        toast = "已设置 \(minutes) 分钟后停止"
+    }
+
+    func setSleepAfterCurrent() {
+        sleepDeadline = nil
+        stopAfterCurrent = true
+        toast = "播完这首就停"
+    }
+
+    func clearSleep() {
+        sleepDeadline = nil
+        stopAfterCurrent = false
+        toast = "已取消定时"
+    }
+
+    private func checkSleep() {
+        guard let d = sleepDeadline, Date() >= d else { return }
+        sleepDeadline = nil
+        player.pause()
+        isPlaying = false
+        toast = "定时到了，已经停下"
     }
 
     func cycleMode() {

@@ -37,9 +37,9 @@ struct SettingsView: View {
                         Text("Hi-Res").tag("flac24bit")
                     }
                 } header: {
-                    Text("播放")
+                    Text("音质")
                 } footer: {
-                    Text("播放和下载都先按这个音质要，取不到就自动降一档。")
+                    Text("播放和下载都先按这个音质要；取不到就自动降一档，再取不到就换平台。")
                         .font(.system(size: 12))
                 }
 
@@ -87,6 +87,7 @@ struct SourceManageView: View {
     @State private var showFilePicker = false
     @State private var message: String?
     @State private var busy = false
+    @State private var updatingId: String?
 
     var body: some View {
         List {
@@ -129,6 +130,37 @@ struct SourceManageView: View {
                             set: { _ in plugins.toggle(plugin.id) }
                         ))
                         .labelsHidden()
+                        Menu {
+                            Button {
+                                updatingId = plugin.id
+                                Task {
+                                    do {
+                                        try await plugins.update(plugin.id)
+                                        DispatchQueue.main.async {
+                                            updatingId = nil
+                                            message = "「\(plugin.name)」已检查更新"
+                                        }
+                                    } catch {
+                                        DispatchQueue.main.async {
+                                            updatingId = nil
+                                            message = error.localizedDescription
+                                        }
+                                    }
+                                }
+                            } label: {
+                                Label("检查更新", systemImage: "arrow.triangle.2.circlepath")
+                            }
+                            Button(role: .destructive) {
+                                plugins.delete(plugin.id)
+                            } label: {
+                                Label("删除音源", systemImage: "trash")
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis.circle")
+                                .font(.system(size: 17))
+                                .foregroundColor(.secondary)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 .onDelete { indexSet in
@@ -148,7 +180,7 @@ struct SourceManageView: View {
             } header: {
                 Text("已导入")
             } footer: {
-                Text("右边开关控制是否启用；长按右侧可以拖动排序。插件是别人写的 js，导入前请自己确认来源。")
+                Text("右边开关控制启用；点「⋯」可以检查更新或删除；从链接导入的音源才能在线更新，从文件导入的删掉重新导入就是新版。")
                     .font(.system(size: 12))
             }
         }
@@ -258,13 +290,18 @@ struct DownloadView: View {
     @ObservedObject private var downloads = DownloadManager.shared
     @ObservedObject private var player = Player.shared
 
+    @State private var shareItem: ShareItem?
+
     private var folder: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("下载", isDirectory: true)
     }
 
+    @State private var refreshTick = 0
+
     private var files: [String] {
-        (try? FileManager.default.contentsOfDirectory(atPath: folder.path))?.sorted() ?? []
+        _ = refreshTick
+        return (try? FileManager.default.contentsOfDirectory(atPath: folder.path))?.sorted() ?? []
     }
 
     var body: some View {
@@ -314,16 +351,68 @@ struct DownloadView: View {
                     Text("下载完成的文件会存在这里，也可以在「文件」App 里打开").font(.system(size: 13)).foregroundColor(.secondary)
                 }
                 ForEach(files, id: \.self) { name in
-                    Text(name).font(.system(size: 13))
+                    let path = folder.appendingPathComponent(name)
+                    HStack(spacing: 10) {
+                        Image(systemName: "music.note.list")
+                            .font(.system(size: 14))
+                            .foregroundColor(.secondary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(name).font(.system(size: 13)).lineLimit(1)
+                            Text(fileSize(path)).font(.system(size: 11)).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture { shareItem = ShareItem(url: path) }
+                    .swipeActions(edge: .trailing) {
+                        Button(role: .destructive) {
+                            try? FileManager.default.removeItem(at: path)
+                            refreshTick += 1
+                        } label: {
+                            Label("删除", systemImage: "trash")
+                        }
+                        Button {
+                            shareItem = ShareItem(url: path)
+                        } label: {
+                            Label("分享", systemImage: "square.and.arrow.up")
+                        }
+                        .tint(.blue)
+                    }
+                    .contextMenu {
+                        Button {
+                            shareItem = ShareItem(url: path)
+                        } label: {
+                            Label("分享 / 保存到文件", systemImage: "square.and.arrow.up")
+                        }
+                        Button(role: .destructive) {
+                            try? FileManager.default.removeItem(at: path)
+                            refreshTick += 1
+                        } label: {
+                            Label("删除文件", systemImage: "trash")
+                        }
+                    }
                 }
             } header: {
                 Text("已下载")
             } footer: {
-                Text("文件位置：本机「文件 - 我的 iPhone - 随身听 - 下载」")
+                Text("左滑可以分享或删除；点文件名也能直接弹出分享（保存到「文件」里）。")
                     .font(.system(size: 12))
             }
         }
         .listStyle(.insetGrouped)
         .navigationTitle("下载管理")
+        .sheet(item: $shareItem) { item in
+            ShareSheet(items: [item.url])
+        }
+    }
+
+    private func fileSize(_ url: URL) -> String {
+        var bytes: Int64 = 0
+        if let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+           let size = attrs[.size] as? NSNumber {
+            bytes = size.int64Value
+        }
+        let mb = Double(bytes) / 1024 / 1024
+        return String(format: "%.1f MB", mb)
     }
 }

@@ -11,16 +11,18 @@ struct DiscoverView: View {
     @State private var hasSearched = false
     @State private var groups: [TopListGroup] = []
     @State private var loadingTops = false
+    @State private var platform: MusicPlatform = .netease
     @FocusState private var searchFocused: Bool
 
     var body: some View {
         NavigationView {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 16) {
                     searchBar
                     if hasSearched {
                         searchResults
                     } else {
+                        platformBar
                         topListArea
                     }
                 }
@@ -32,9 +34,6 @@ struct DiscoverView: View {
         }
         .navigationViewStyle(.stack)
         .task { await loadTops() }
-        .onChange(of: plugins.plugins.count) { _ in
-            Task { await loadTops() }
-        }
     }
 
     // MARK: - 搜索栏
@@ -66,12 +65,41 @@ struct DiscoverView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
+    // MARK: - 平台切换
+
+    private var platformBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(MusicPlatform.allCases) { p in
+                    Button {
+                        guard platform != p else { return }
+                        platform = p
+                        groups = []
+                        Task { await loadTops() }
+                    } label: {
+                        Text(p.title)
+                            .font(.system(size: 13, weight: platform == p ? .semibold : .regular))
+                            .foregroundColor(platform == p ? .white : .primary)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                            .background(platform == p
+                                        ? Color(red: 0.10, green: 0.55, blue: 0.47)
+                                        : Color(.secondarySystemBackground))
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.vertical, 1)
+        }
+    }
+
     // MARK: - 搜索结果
 
     private var searchResults: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("共 \(results.count) 首")
+                Text(searching ? "正在搜索…" : "共 \(results.count) 首")
                     .font(.system(size: 13))
                     .foregroundColor(.secondary)
                 Spacer()
@@ -86,13 +114,12 @@ struct DiscoverView: View {
             if searching {
                 HStack {
                     Spacer()
-                    ProgressView("正在搜索…")
+                    ProgressView()
                     Spacer()
                 }
                 .padding(.vertical, 40)
             } else if results.isEmpty {
-                EmptyHint(icon: "magnifyingglass", title: "没搜到结果",
-                          detail: plugins.enabledPlugins.isEmpty ? "先去「设置 - 音源管理」导入音源" : "换个关键词，或者换一个音源试试")
+                EmptyHint(icon: "magnifyingglass", title: "没搜到结果", detail: "换个关键词试试")
             } else {
                 LazyVStack(spacing: 0) {
                     ForEach(Array(results.enumerated()), id: \.element.id) { index, song in
@@ -107,7 +134,6 @@ struct DiscoverView: View {
                             Button(library.isFavorite(song) ? "取消收藏" : "收藏") {
                                 library.toggleFavorite(song)
                             }
-                            Button("加入歌单…") { library.add(song, to: Library.favId) }
                             Button("下载") {
                                 DownloadManager.shared.enqueue(song)
                                 player.toast = "已加入下载"
@@ -124,10 +150,7 @@ struct DiscoverView: View {
 
     private var topListArea: some View {
         VStack(alignment: .leading, spacing: 18) {
-            if plugins.enabledPlugins.isEmpty {
-                EmptyHint(icon: "square.stack.3d.up.slash", title: "还没有音源",
-                          detail: "去「设置 - 音源管理」导入一个 MusicFree 插件，就能搜索和播放了")
-            } else if loadingTops {
+            if loadingTops {
                 HStack {
                     Spacer()
                     ProgressView("正在读取榜单…")
@@ -135,8 +158,9 @@ struct DiscoverView: View {
                 }
                 .padding(.vertical, 40)
             } else if groups.isEmpty {
-                EmptyHint(icon: "list.star", title: "这个音源没有提供榜单",
-                          detail: "可以在顶部搜索框直接搜歌播放")
+                EmptyHint(icon: "list.star",
+                          title: platform == .kuwo ? "酷我暂时没有榜单" : "榜单没取到",
+                          detail: platform == .kuwo ? "酷我只能搜索，直接在上面搜歌就行" : "检查一下网络，或者换个平台看看")
             } else {
                 ForEach(groups) { group in
                     VStack(alignment: .leading, spacing: 10) {
@@ -158,6 +182,12 @@ struct DiscoverView: View {
                     }
                 }
             }
+
+            if !platform.supportsTopList {
+                Text("酷我的榜单接口要额外校验，先只做搜索，别处都能正常听。")
+                    .font(.system(size: 11))
+                    .foregroundColor(.secondary)
+            }
         }
     }
 
@@ -170,17 +200,14 @@ struct DiscoverView: View {
         hasSearched = true
         searching = true
         results = []
-        let ids = plugins.mfPlugins.map { $0.id }
-        let useBuiltin = plugins.hasLX
+        let mfIds = plugins.mfPlugins.map { $0.id }
         Task {
             var list: [Song] = []
-            if !ids.isEmpty {
-                list = await PluginEngine.shared.search(query: kw, pluginIds: ids)
+            if !mfIds.isEmpty {
+                list = await PluginEngine.shared.search(query: kw, pluginIds: mfIds)
             }
-            if useBuiltin {
-                let builtin = await BuiltInSource.search(kw)
-                list = builtin + list
-            }
+            let builtin = await BuiltInSource.search(kw, platforms: MusicPlatform.allCases)
+            list = builtin + list
             DispatchQueue.main.async {
                 results = list
                 searching = false
@@ -189,12 +216,16 @@ struct DiscoverView: View {
     }
 
     private func loadTops() async {
-        let ids = plugins.mfPlugins.map { $0.id }
-        guard !ids.isEmpty else { groups = []; return }
-        loadingTops = groups.isEmpty
-        let list = await PluginEngine.shared.topLists(pluginIds: ids)
+        loadingTops = true
+        let platformGroups = await BuiltInSource.topLists(platform: platform)
+        var all = platformGroups
+        let mfIds = plugins.mfPlugins.map { $0.id }
+        if !mfIds.isEmpty {
+            let extra = await PluginEngine.shared.topLists(pluginIds: mfIds)
+            all.append(contentsOf: extra)
+        }
         DispatchQueue.main.async {
-            groups = list
+            groups = all
             loadingTops = false
         }
     }
@@ -207,6 +238,8 @@ struct TopListDetailView: View {
 
     @State private var songs: [Song] = []
     @State private var loading = true
+
+    private var platform: MusicPlatform? { MusicPlatform(rawValue: item.pluginId) }
 
     var body: some View {
         List {
@@ -221,7 +254,7 @@ struct TopListDetailView: View {
                                 .foregroundColor(.secondary)
                                 .lineLimit(2)
                         }
-                        Text("\(item.pluginName) · \(songs.count) 首")
+                        Text("\(songs.count) 首")
                             .font(.system(size: 12))
                             .foregroundColor(.secondary)
                     }
@@ -267,7 +300,11 @@ struct TopListDetailView: View {
         .navigationTitle(item.title)
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            songs = await PluginEngine.shared.topListDetail(item: item)
+            if let p = platform {
+                songs = await BuiltInSource.topDetail(platform: p, listId: item.rawDict["id"] as? String ?? "")
+            } else {
+                songs = await PluginEngine.shared.topListDetail(item: item)
+            }
             loading = false
         }
     }

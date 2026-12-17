@@ -144,6 +144,8 @@ struct PluginInfo: Identifiable, Codable, Equatable {
     var kind: String = "mf"
     /// 洛雪音源支持的平台，例如 wy / tx / kw / kg / mg
     var platforms: [String] = []
+    /// 从链接导入时记下地址，用来检查更新
+    var url: String = ""
     var loadError: String?
 
     var isLX: Bool { kind == "lx" }

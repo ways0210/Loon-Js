@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct CoverImage: View {
     let url: String
@@ -187,4 +188,20 @@ struct EmptyHint: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 40)
     }
+}
+
+/// 分享面板（保存到「文件」、发给别人）
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+
+struct ShareItem: Identifiable {
+    let id = UUID()
+    let url: URL
 }

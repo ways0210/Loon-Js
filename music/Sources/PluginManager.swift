@@ -79,7 +79,6 @@ final class PluginManager: ObservableObject {
     // MARK: - 导入
 
     @discardableResult
-    @discardableResult
     func add(source: String, presetName: String? = nil, origin: String = "") throws -> PluginInfo {
         let isLX = source.contains("EVENT_NAMES") || source.contains("globalThis.lx")
             || source.contains("musicUrl") || source.contains("lx.request")
@@ -101,11 +100,21 @@ final class PluginManager: ObservableObject {
         let version = parse(source, pattern: "@version\\s+([^\\n\\r*]+)") ?? parse(source, pattern: "version\\s*:\\s*[\"']([^\"']+)") ?? ""
         let author = parse(source, pattern: "@author\\s+([^\\n\\r*]+)") ?? parse(source, pattern: "author\\s*:\\s*[\"']([^\"']+)") ?? ""
 
-        let info = PluginInfo(id: String(id), name: name, version: version.trimmingCharacters(in: .whitespaces),
+        var info = PluginInfo(id: String(id), name: name, version: version.trimmingCharacters(in: .whitespaces),
                               author: author.trimmingCharacters(in: .whitespaces), source: source,
                               enabled: true, kind: kind, platforms: [], url: origin)
+
+        // 同名的当作「更新」，直接替换内容，不新增一条
+        if let i = plugins.firstIndex(where: { $0.name == name }) {
+            info.id = plugins[i].id
+            info.enabled = plugins[i].enabled
+            info.platforms = plugins[i].platforms
+            if origin.isEmpty { info.url = plugins[i].url }
+            plugins[i] = info
+        } else {
+            plugins.append(info)
+        }
         try source.write(to: dir.appendingPathComponent(info.fileName), atomically: true, encoding: .utf8)
-        plugins.append(info)
         save()
         reload()
         return info

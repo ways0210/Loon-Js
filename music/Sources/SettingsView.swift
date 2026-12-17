@@ -99,19 +99,23 @@ struct SourceManageView: View {
                             Text(plugin.name)
                                 .font(.system(size: 15, weight: .medium))
                             HStack(spacing: 6) {
+                                Text(plugin.kindTitle)
                                 if !plugin.version.isEmpty {
                                     Text("v\(plugin.version)")
                                 }
-                                if !plugin.author.isEmpty {
-                                    Text("· \(plugin.author)")
-                                }
-                                if let err = plugins.loadErrors[plugin.id] {
+                                Text("· \(plugin.author.isEmpty ? "未知作者" : plugin.author)")
+                                if plugins.loadErrors[plugin.id] != nil {
                                     Text("· 加载失败")
                                         .foregroundColor(.red)
                                 }
                             }
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
+                            if plugin.isLX && !plugin.platforms.isEmpty {
+                                Text("支持：" + plugin.platforms.joined(separator: " / "))
+                                    .font(.system(size: 11))
+                                    .foregroundColor(.secondary)
+                            }
                             if let err = plugins.loadErrors[plugin.id] {
                                 Text(err)
                                     .font(.system(size: 11))
@@ -164,6 +168,11 @@ struct SourceManageView: View {
                     } label: {
                         Label("从文件导入", systemImage: "doc")
                     }
+                    Button {
+                        importClipboard()
+                    } label: {
+                        Label("从剪贴板导入", systemImage: "doc.on.clipboard")
+                    }
                 } label: {
                     Image(systemName: "plus")
                 }
@@ -179,7 +188,7 @@ struct SourceManageView: View {
             Button("导入") { importURL() }
         }
         .fileImporter(isPresented: $showFilePicker,
-                      allowedContentTypes: [UTType(filenameExtension: "js") ?? .data, .json, .plainText],
+                      allowedContentTypes: [.item],
                       allowsMultipleSelection: false) { result in
             switch result {
             case .success(let urls):
@@ -209,6 +218,19 @@ struct SourceManageView: View {
                     .background(.regularMaterial)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
             }
+        }
+    }
+
+    private func importClipboard() {
+        guard let text = UIPasteboard.general.string, !text.isEmpty else {
+            message = "剪贴板是空的，先复制音源代码再点这里"
+            return
+        }
+        do {
+            try plugins.add(source: text)
+            message = "导入成功"
+        } catch {
+            message = error.localizedDescription
         }
     }
 

@@ -170,9 +170,17 @@ struct DiscoverView: View {
         hasSearched = true
         searching = true
         results = []
-        let ids = plugins.enabledPlugins.map { $0.id }
+        let ids = plugins.mfPlugins.map { $0.id }
+        let useBuiltin = plugins.hasLX
         Task {
-            let list = await PluginEngine.shared.search(query: kw, pluginIds: ids)
+            var list: [Song] = []
+            if !ids.isEmpty {
+                list = await PluginEngine.shared.search(query: kw, pluginIds: ids)
+            }
+            if useBuiltin {
+                let builtin = await BuiltInSource.search(kw)
+                list = builtin + list
+            }
             DispatchQueue.main.async {
                 results = list
                 searching = false
@@ -181,7 +189,7 @@ struct DiscoverView: View {
     }
 
     private func loadTops() async {
-        let ids = plugins.enabledPlugins.map { $0.id }
+        let ids = plugins.mfPlugins.map { $0.id }
         guard !ids.isEmpty else { groups = []; return }
         loadingTops = groups.isEmpty
         let list = await PluginEngine.shared.topLists(pluginIds: ids)

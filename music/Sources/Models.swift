@@ -132,7 +132,7 @@ struct SongList: Identifiable, Codable, Equatable {
     var isSystem: Bool = false
 }
 
-/// MusicFree 插件
+/// MusicFree 插件 / 洛雪音源
 struct PluginInfo: Identifiable, Codable, Equatable {
     var id: String
     var name: String
@@ -140,7 +140,13 @@ struct PluginInfo: Identifiable, Codable, Equatable {
     var author: String
     var source: String
     var enabled: Bool
+    /// mf = MusicFree 插件；lx = 洛雪音源
+    var kind: String = "mf"
+    /// 洛雪音源支持的平台，例如 wy / tx / kw / kg / mg
+    var platforms: [String] = []
     var loadError: String?
 
+    var isLX: Bool { kind == "lx" }
     var fileName: String { id + ".js" }
+    var kindTitle: String { isLX ? "洛雪音源" : "MusicFree" }
 }

@@ -17,6 +17,8 @@ final class PluginManager: ObservableObject {
         var version: String
         var author: String
         var enabled: Bool
+        var kind: String?
+        var platforms: [String]?
     }
 
     init() {
@@ -39,13 +41,15 @@ final class PluginManager: ObservableObject {
             let url = dir.appendingPathComponent(meta.id + ".js")
             guard let source = try? String(contentsOf: url, encoding: .utf8) else { return nil }
             return PluginInfo(id: meta.id, name: meta.name, version: meta.version,
-                              author: meta.author, source: source, enabled: meta.enabled)
+                              author: meta.author, source: source, enabled: meta.enabled,
+                              kind: meta.kind ?? "mf", platforms: meta.platforms ?? [])
         }
     }
 
     private func save() {
         let metas = plugins.map { Meta(id: $0.id, name: $0.name, version: $0.version,
-                                       author: $0.author, enabled: $0.enabled) }
+                                       author: $0.author, enabled: $0.enabled,
+                                       kind: $0.kind, platforms: $0.platforms) }
         if let data = try? JSONEncoder().encode(metas) {
             try? data.write(to: manifestURL)
         }
@@ -53,18 +57,39 @@ final class PluginManager: ObservableObject {
 
     func reload() {
         let list = plugins
-        PluginEngine.shared.reload(plugins: list) { [weak self] errors in
-            self?.loadErrors = errors
+        PluginEngine.shared.reload(plugins: list) { [weak self] errors, platforms in
+            guard let self = self else { return }
+            self.loadErrors = errors
+            for i in self.plugins.indices {
+                if let list = platforms[self.plugins[i].id] {
+                    self.plugins[i].platforms = list
+                }
+            }
+            self.save()
         }
     }
+
+    /// 是否有启用的洛雪音源（决定要不要开内置搜索）
+    var hasLX: Bool { plugins.contains { $0.enabled && $0.isLX } }
+
+    var mfPlugins: [PluginInfo] { plugins.filter { $0.enabled && !$0.isLX } }
 
     // MARK: - 导入
 
     @discardableResult
     func add(source: String, presetName: String? = nil) throws -> PluginInfo {
-        guard source.contains("getMediaSource") || source.contains("search") else {
-            throw NSError(domain: "插件", code: 1, userInfo: [NSLocalizedDescriptionKey: "这不像一个音乐插件文件"])
+        let isLX = source.contains("EVENT_NAMES") || source.contains("globalThis.lx")
+            || source.contains("musicUrl") || source.contains("lx.request")
+        if isLX {
+            guard source.contains("musicUrl") || source.contains("EVENT_NAMES") else {
+                throw NSError(domain: "插件", code: 1, userInfo: [NSLocalizedDescriptionKey: "这个洛雪音源里没找到播放接口"])
+            }
+        } else {
+            guard source.contains("getMediaSource") || source.contains("search") else {
+                throw NSError(domain: "插件", code: 1, userInfo: [NSLocalizedDescriptionKey: "这不像一个音源文件（既不是 MusicFree 插件，也不是洛雪音源）"])
+            }
         }
+        let kind = isLX ? "lx" : "mf"
         let id = UUID().uuidString.prefix(8).lowercased()
         var name = presetName ?? parse(source, pattern: "platform\\s*:\\s*[\"']([^\"']+)") ?? ""
         if name.isEmpty { name = parse(source, pattern: "@name\\s+([^\\n\\r*]+)") ?? "" }
@@ -74,7 +99,8 @@ final class PluginManager: ObservableObject {
         let author = parse(source, pattern: "@author\\s+([^\\n\\r*]+)") ?? parse(source, pattern: "author\\s*:\\s*[\"']([^\"']+)") ?? ""
 
         let info = PluginInfo(id: String(id), name: name, version: version.trimmingCharacters(in: .whitespaces),
-                              author: author.trimmingCharacters(in: .whitespaces), source: source, enabled: true)
+                              author: author.trimmingCharacters(in: .whitespaces), source: source,
+                              enabled: true, kind: kind, platforms: [])
         try source.write(to: dir.appendingPathComponent(info.fileName), atomically: true, encoding: .utf8)
         plugins.append(info)
         save()

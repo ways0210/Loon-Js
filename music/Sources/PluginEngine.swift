@@ -22,6 +22,7 @@ final class PluginEngine {
     private var seq = 0
     private var waiting: [String: (Result<String, Error>) -> Void] = [:]
     private var pluginNames: [String: String] = [:]
+    private var lxPluginIds: [String] = []
     private lazy var session: URLSession = {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 30
@@ -37,7 +38,7 @@ final class PluginEngine {
     // MARK: - 加载
 
     /// 重建 JS 环境并加载所有启用的插件（同步阻塞在引擎线程）
-    func reload(plugins: [PluginInfo], completion: @escaping ([String: String]) -> Void) {
+    func reload(plugins: [PluginInfo], completion: @escaping ([String: String], [String: [String]]) -> Void) {
         queue.async {
             let vm = JSContext()!
             vm.exceptionHandler = { _, exc in
@@ -56,9 +57,12 @@ final class PluginEngine {
             self.pluginNames = Dictionary(uniqueKeysWithValues: plugins.map { ($0.id, $0.name) })
 
             var errors: [String: String] = [:]
+            var platforms: [String: [String]] = [:]
+            var lxIds: [String] = []
             for p in plugins where p.enabled {
+                let meta: [String: Any] = ["name": p.name, "version": p.version, "author": p.author]
                 guard let fn = vm.objectForKeyedSubscript("__loadPlugin"),
-                      let res = fn.call(withArguments: [p.id, p.source]),
+                      let res = fn.call(withArguments: [p.id, p.source, p.kind, meta]),
                       let text = res.toString(),
                       let data = text.data(using: .utf8),
                       let dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
@@ -67,9 +71,17 @@ final class PluginEngine {
                 }
                 if let ok = dict["ok"] as? Bool, ok == false {
                     errors[p.id] = (dict["error"] as? String) ?? "插件加载失败"
+                    continue
+                }
+                if p.kind == "lx" {
+                    lxIds.append(p.id)
+                    if let srcs = dict["sources"] as? [String: Any] {
+                        platforms[p.id] = Array(srcs.keys).sorted()
+                    }
                 }
             }
-            DispatchQueue.main.async { completion(errors) }
+            self.lxPluginIds = lxIds
+            DispatchQueue.main.async { completion(errors, platforms) }
         }
     }
 
@@ -140,6 +152,30 @@ final class PluginEngine {
             sself.performHTTP(rid: rid, method: method, url: url, headersJSON: headersJSON, body: body, timeout: timeout)
         }
         vm.setObject(httpBlock, forKeyedSubscript: "__nativeHttp" as NSString)
+
+        let timerBlock: @convention(block) (String, Double, Bool) -> Void = { [weak self] tid, ms, repeatFlag in
+            guard let sself = self else { return }
+            let interval = max(ms, 1) / 1000
+            if repeatFlag {
+                DispatchQueue.main.async {
+                    Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { _ in
+                        sself.fireTimer(tid)
+                    }
+                }
+            } else {
+                DispatchQueue.main.asyncAfter(deadline: .now() + interval) {
+                    sself.fireTimer(tid)
+                }
+            }
+        }
+        vm.setObject(timerBlock, forKeyedSubscript: "__nativeTimer" as NSString)
+    }
+
+    private func fireTimer(_ tid: String) {
+        queue.async {
+            guard let vm = self.ctx, let fn = vm.objectForKeyedSubscript("__timerFire") else { return }
+            fn.call(withArguments: [tid])
+        }
     }
 
     private func performHTTP(rid: String, method: String, url: String, headersJSON: String, body: String, timeout: Double) {
@@ -227,23 +263,53 @@ extension PluginEngine {
 
     /// 获取播放地址，按音质依次尝试
     func mediaSource(song: Song, qualities: [String]) async -> (url: String, headers: [String: String])? {
+        // 内置搜索的歌：轮着问所有洛雪音源要链接
+        if song.pluginId == BuiltInSource.pluginId {
+            let ids = await lxIds()
+            let raw = song.rawDict
+            for q in qualities {
+                for pid in ids {
+                    if let res = try? await call(pluginId: pid, method: "getMediaSource", args: [raw, q]),
+                       let dict = res as? [String: Any],
+                       let url = dict["url"] as? String, !url.isEmpty {
+                        return (url, headersFrom(dict))
+                    }
+                }
+            }
+            return nil
+        }
+
         for q in qualities {
             guard let res = try? await call(pluginId: song.pluginId, method: "getMediaSource", args: [song.rawDict, q]),
                   let dict = res as? [String: Any],
                   let url = dict["url"] as? String, !url.isEmpty else { continue }
-            var headers: [String: String] = [:]
-            if let h = dict["headers"] as? [String: Any] {
-                h.forEach { headers[$0.key] = "\($0.value)" }
-            }
-            if let ua = dict["userAgent"] as? String, !ua.isEmpty {
-                headers["User-Agent"] = ua
-            }
-            return (url, headers)
+            return (url, headersFrom(dict))
         }
         return nil
     }
 
+    private func headersFrom(_ dict: [String: Any]) -> [String: String] {
+        var headers: [String: String] = [:]
+        if let h = dict["headers"] as? [String: Any] {
+            h.forEach { headers[$0.key] = "\($0.value)" }
+        }
+        if let ua = dict["userAgent"] as? String, !ua.isEmpty {
+            headers["User-Agent"] = ua
+        }
+        return headers
+    }
+
+    private func lxIds() async -> [String] {
+        await withCheckedContinuation { cont in
+            queue.async { cont.resume(returning: self.lxPluginIds) }
+        }
+    }
+
     func lyric(song: Song) async -> String {
+        if song.pluginId == BuiltInSource.pluginId {
+            let sid = (song.rawDict["id"] as? String) ?? ""
+            return await BuiltInSource.lyric(songId: sid)
+        }
         guard let res = try? await call(pluginId: song.pluginId, method: "getLyric", args: [song.rawDict]),
               let dict = res as? [String: Any] else { return "" }
         return (dict["lyric"] as? String) ?? (dict["rawLrc"] as? String) ?? ""

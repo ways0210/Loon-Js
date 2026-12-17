@@ -14,31 +14,33 @@ struct RootView: View {
     @State private var tab: Int = 0
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            TabView(selection: $tab) {
-                DiscoverView()
-                    .tabItem { Label("发现", systemImage: "sparkles") }
-                    .tag(0)
-                PlaylistsView()
-                    .tabItem { Label("歌单", systemImage: "music.note.list") }
-                    .tag(1)
-                SettingsView()
-                    .tabItem { Label("设置", systemImage: "gearshape") }
-                    .tag(2)
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
+        GeometryReader { geo in
+            ZStack(alignment: .bottom) {
+                TabView(selection: $tab) {
+                    DiscoverView()
+                        .tabItem { Label("发现", systemImage: "sparkles") }
+                        .tag(0)
+                    PlaylistsView()
+                        .tabItem { Label("歌单", systemImage: "music.note.list") }
+                        .tag(1)
+                    SettingsView()
+                        .tabItem { Label("设置", systemImage: "gearshape") }
+                        .tag(2)
+                }
+
                 if player.current != nil {
                     MiniPlayerBar()
+                        .padding(.bottom, 49 + geo.safeAreaInsets.bottom)
                 }
-            }
 
-            if let toast = player.toast {
-                ToastBanner(text: toast)
-                    .onAppear {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                            withAnimation { player.toast = nil }
+                if let toast = player.toast {
+                    ToastBanner(text: toast)
+                        .onAppear {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                                withAnimation { player.toast = nil }
+                            }
                         }
-                    }
+                }
             }
         }
         .fullScreenCover(isPresented: $player.showFullPlayer) {

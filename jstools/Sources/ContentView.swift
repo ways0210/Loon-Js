@@ -10,6 +10,7 @@ struct ContentView: View {
     @State private var sheet: SheetKind?
     @State private var showImporter = false
     @State private var alertMessage: AlertMessage?
+    @State private var showDeleteAll = false
     @State private var openFile: ScriptFile?
     @State private var pendingFile: ScriptFile?
 
@@ -88,6 +89,12 @@ struct ContentView: View {
                         } label: {
                             Label("从文件导入", systemImage: "folder")
                         }
+                        Divider()
+                        Button(role: .destructive) {
+                            showDeleteAll = true
+                        } label: {
+                            Label("删除全部脚本", systemImage: "trash")
+                        }
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .font(.title3)
@@ -121,6 +128,10 @@ struct ContentView: View {
             }
             .alert(item: $alertMessage) { msg in
                 Alert(title: Text("提示"), message: Text(msg.text), dismissButton: .default(Text("好")))
+            }
+            .confirmationDialog("确定删除全部脚本吗？删掉就找不回来了", isPresented: $showDeleteAll, titleVisibility: .visible) {
+                Button("全部删除", role: .destructive) { store.deleteAll() }
+                Button("取消", role: .cancel) { }
             }
         }
         .navigationViewStyle(.stack)
@@ -412,6 +423,7 @@ struct EditorScreen: View {
     @StateObject private var holder = EditorHolder()
     @State private var showOutput = false
     @State private var copied = false
+    @State private var keyboardUp = false
     @AppStorage("themeMode") private var themeMode = "auto"
 
     private let symbols: [(String, String)] = [
@@ -425,72 +437,83 @@ struct EditorScreen: View {
     ]
 
     var body: some View {
-        WebViewBox(controller: holder.controller)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 0) {
+        ZStack(alignment: .top) {
+            WebViewBox(controller: holder.controller)
+                .opacity(showOutput ? 0 : 1)
+                .allowsHitTesting(!showOutput)
+
+            if showOutput {
+                outputFull
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if keyboardUp && !showOutput {
+                symbolBar
+            }
+        }
+        .navigationTitle(file.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
                     if showOutput {
-                        outputPanel
-                    }
-                    symbolBar
-                }
-            }
-            .navigationTitle(file.name)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button {
-                        if showOutput {
-                            withAnimation(.easeInOut(duration: 0.2)) { showOutput = false }
-                        } else {
-                            holder.controller.dismissKeyboard()
-                            withAnimation(.easeInOut(duration: 0.2)) { showOutput = true }
+                        withAnimation(.easeInOut(duration: 0.2)) { showOutput = false }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                            holder.controller.refreshLayout()
                         }
-                    } label: {
-                        Image(systemName: showOutput ? "terminal.fill" : "terminal")
+                    } else {
+                        holder.controller.dismissKeyboard()
+                        withAnimation(.easeInOut(duration: 0.2)) { showOutput = true }
                     }
+                } label: {
+                    Image(systemName: showOutput ? "terminal.fill" : "terminal")
                 }
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Menu {
-                        Picker("配色", selection: $themeMode) {
-                            Text("跟随系统").tag("auto")
-                            Text("浅色").tag("light")
-                            Text("深色").tag("dark")
-                        }
-                    } label: {
-                        Image(systemName: themeMode == "dark" ? "moon.fill" : (themeMode == "light" ? "sun.max.fill" : "circle.lefthalf.filled"))
+            }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Menu {
+                    Picker("配色", selection: $themeMode) {
+                        Text("跟随系统").tag("auto")
+                        Text("浅色").tag("light")
+                        Text("深色").tag("dark")
                     }
-                }
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: runScript) {
-                        Image(systemName: "play.fill")
-                    }
+                } label: {
+                    Image(systemName: themeMode == "dark" ? "moon.fill" : (themeMode == "light" ? "sun.max.fill" : "circle.lefthalf.filled"))
                 }
             }
-            .onAppear {
-                holder.controller.load(code: store.read(file.url))
-                holder.controller.setThemeMode(themeMode)
-            }
-            .onDisappear {
-                saveOnly()
-            }
-            .onChange(of: themeMode) { newValue in
-                holder.controller.setThemeMode(newValue)
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
-                let height = keyboardHeight(from: note)
-                if height > 60 && showOutput {
-                    withAnimation(.easeOut(duration: 0.18)) { showOutput = false }
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
-                    holder.controller.refreshLayout()
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button(action: runScript) {
+                    Image(systemName: "play.fill")
                 }
             }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
-                    holder.controller.refreshLayout()
-                }
+        }
+        .onAppear {
+            holder.controller.load(code: store.read(file.url))
+            holder.controller.setThemeMode(themeMode)
+        }
+        .onDisappear {
+            saveOnly()
+        }
+        .onChange(of: themeMode) { newValue in
+            holder.controller.setThemeMode(newValue)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
+            let height = keyboardHeight(from: note)
+            keyboardUp = height > 60
+            if keyboardUp && showOutput {
+                withAnimation(.easeOut(duration: 0.18)) { showOutput = false }
             }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+                holder.controller.refreshLayout()
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardUp = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+                holder.controller.refreshLayout()
+            }
+        }
     }
 
     private func keyboardHeight(from note: Notification) -> CGFloat {
@@ -519,27 +542,21 @@ struct EditorScreen: View {
         .background(Color(uiColor: .tertiarySystemBackground))
     }
 
-    private var outputPanel: some View {
+    private var outputFull: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 14) {
-                Text("输出")
-                    .font(.caption)
+            HStack(spacing: 16) {
+                Text(engine.isRunning ? "输出 · 运行中…" : "输出")
+                    .font(.footnote)
                     .foregroundColor(.secondary)
                 Spacer()
-                if engine.isRunning {
-                    ProgressView().scaleEffect(0.7)
-                }
                 Button(copied ? "已复制" : "复制") { copyOutput() }
-                    .font(.caption)
+                    .font(.callout)
                 Button("清空") { engine.clear() }
-                    .font(.caption)
-                Button("收起") {
-                    withAnimation(.easeInOut(duration: 0.2)) { showOutput = false }
-                }
-                .font(.caption)
+                    .font(.callout)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 7)
+            .background(Color(uiColor: .secondarySystemBackground))
 
             Divider()
 
@@ -553,8 +570,8 @@ struct EditorScreen: View {
                     LogTextView(text: engine.output)
                 }
             }
-            .frame(height: 190)
         }
+        .background(Color(uiColor: .secondarySystemBackground))
     }
 
     private func copyOutput() {

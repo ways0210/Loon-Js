@@ -71,6 +71,13 @@ final class ScriptStore: ObservableObject {
         return files.first(where: { $0.url.lastPathComponent == candidate.lastPathComponent })
     }
 
+    func deleteAll() {
+        for file in files {
+            try? FileManager.default.removeItem(at: file.url)
+        }
+        reload()
+    }
+
     func delete(_ file: ScriptFile) {
         try? FileManager.default.removeItem(at: file.url)
         reload()

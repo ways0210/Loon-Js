@@ -25,8 +25,8 @@ targets:
             CFBundleIconFiles:
               - Icon-60
             CFBundleIconName: AppIcon
-        CFBundleShortVersionString: "1.7"
-        CFBundleVersion: "8"
+        CFBundleShortVersionString: "1.8"
+        CFBundleVersion: "9"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -38,8 +38,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ways0210.jsrunner
-        MARKETING_VERSION: "1.7"
-        CURRENT_PROJECT_VERSION: "8"
+        MARKETING_VERSION: "1.8"
+        CURRENT_PROJECT_VERSION: "9"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_IDENTITY: ""

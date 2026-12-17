@@ -110,7 +110,8 @@
 
   function setCode(s) {
     editor.setValue(s || "");
-    editor.setCursor(editor.lineCount(), 0);
+    editor.setCursor({ line: 0, ch: 0 });
+    editor.scrollTo(0, 0);
     applyTheme();
   }
   function getCode() { return editor.getValue(); }

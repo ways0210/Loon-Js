@@ -47,6 +47,19 @@
     viewportMargin: 20
   });
 
+  // 让系统气泡里的「全选」真正作用到编辑器（CodeMirror 自己管选区，系统那条命令原本无效）
+  (function () {
+    var rawExec = document.execCommand ? document.execCommand.bind(document) : null;
+    document.execCommand = function (cmd) {
+      if (cmd === 'selectAll') {
+        editor.execCommand('selectAll');
+        editor.focus();
+        return true;
+      }
+      return rawExec ? rawExec.apply(null, arguments) : false;
+    };
+  })();
+
   function isDark() {
     if (themeMode === 'dark') return true;
     if (themeMode === 'light') return false;

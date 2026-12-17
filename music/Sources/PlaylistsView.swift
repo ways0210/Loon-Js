@@ -141,8 +141,8 @@ struct SongListView: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if !isSystem {
-                ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                if !isSystem {
                     Button("重命名") {
                         renameText = title
                         showRename = true

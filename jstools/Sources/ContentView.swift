@@ -473,6 +473,27 @@ struct EditorScreen: View {
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
+                    Button {
+                        holder.controller.selectAllCode()
+                    } label: {
+                        Label("全选代码", systemImage: "text.cursor")
+                    }
+                    Button {
+                        copyAllCode()
+                    } label: {
+                        Label("复制全部代码", systemImage: "doc.on.doc")
+                    }
+                    Button {
+                        pasteCode()
+                    } label: {
+                        Label("粘贴到光标处", systemImage: "doc.on.clipboard")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+            }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Menu {
                     Picker("配色", selection: $themeMode) {
                         Text("跟随系统").tag("auto")
                         Text("浅色").tag("light")
@@ -572,6 +593,22 @@ struct EditorScreen: View {
             }
         }
         .background(Color(uiColor: .secondarySystemBackground))
+    }
+
+    private func copyAllCode() {
+        holder.controller.getCode { code in
+            UIPasteboard.general.string = code
+            holder.controller.toast("已复制全部代码")
+        }
+    }
+
+    private func pasteCode() {
+        guard let text = UIPasteboard.general.string, !text.isEmpty else {
+            holder.controller.toast("剪贴板是空的")
+            return
+        }
+        holder.controller.insert(text)
+        holder.controller.toast("已粘贴")
     }
 
     private func copyOutput() {

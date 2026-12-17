@@ -58,6 +58,14 @@ final class EditorController: NSObject, WKNavigationDelegate {
         webView.evaluateJavaScript("refreshLayout();", completionHandler: nil)
     }
 
+    func selectAllCode() {
+        webView.evaluateJavaScript("selectAllCode();", completionHandler: nil)
+    }
+
+    func toast(_ message: String) {
+        webView.evaluateJavaScript("showToast(\(Self.jsQuote(message)));", completionHandler: nil)
+    }
+
     func dismissKeyboard() {
         webView.endEditing(true)
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)

@@ -15,9 +15,16 @@
   body.dark .CodeMirror-cursor { border-left:2px solid #4ec9b0; }
   body.dark .CodeMirror-selected { background:#37474f !important; }
   .CodeMirror-lines { padding-top:6px; padding-bottom:60px; }
+  #toast {
+    position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%);
+    background: rgba(0,0,0,0.78); color: #fff; font-size: 13px;
+    padding: 8px 16px; border-radius: 18px; opacity: 0;
+    transition: opacity .25s; pointer-events: none; z-index: 999;
+  }
 </style>
 </head>
 <body>
+<div id="toast"></div>
 <script src="codemirror.min.js"></script>
 <script src="javascript.min.js"></script>
 <script src="closebrackets.min.js"></script>
@@ -78,6 +85,19 @@
     editor.setCursor({ line: n - 1, ch: 0 });
     editor.scrollIntoView({ line: n - 1, ch: 0 }, 120);
     editor.focus();
+  }
+
+  function selectAllCode() {
+    editor.execCommand('selectAll');
+    editor.focus();
+  }
+
+  function showToast(msg) {
+    var d = document.getElementById('toast');
+    d.textContent = msg;
+    d.style.opacity = '1';
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(function () { d.style.opacity = '0'; }, 1400);
   }
 
   function refreshLayout() {

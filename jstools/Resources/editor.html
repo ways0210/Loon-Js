@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link rel="stylesheet" href="codemirror.min.css">
+<link rel="stylesheet" href="material-darker.min.css">
+<style>
+  html, body { margin:0; padding:0; height:100%; background:#212121; }
+  .CodeMirror { height:100%; font-size:15px; line-height:1.5; }
+  .CodeMirror-gutters { background:#1b1b1b; border-right:1px solid #2c2c2c; }
+  .CodeMirror-linenumber { color:#6b6b6b; }
+  .CodeMirror-cursor { border-left:2px solid #4ec9b0; }
+  .CodeMirror-selected { background:#37474f !important; }
+</style>
+</head>
+<body>
+<script src="codemirror.min.js"></script>
+<script src="javascript.min.js"></script>
+<script src="closebrackets.min.js"></script>
+<script src="matchbrackets.min.js"></script>
+<script>
+  var editor = CodeMirror(document.body, {
+    value: "",
+    mode: { name: "javascript", json: true },
+    theme: "material-darker",
+    lineNumbers: true,
+    lineWrapping: true,
+    indentUnit: 2,
+    tabSize: 2,
+    autoCloseBrackets: true,
+    matchBrackets: true,
+    styleActiveLine: true,
+    viewportMargin: 20
+  });
+
+  function setCode(s) {
+    editor.setValue(s || "");
+    editor.setCursor(editor.lineCount(), 0);
+  }
+  function getCode() { return editor.getValue(); }
+  function insertText(s) {
+    editor.replaceSelection(s);
+    editor.focus();
+  }
+  function gotoLine(n) {
+    n = Math.max(1, Math.min(editor.lineCount(), parseInt(n) || 1));
+    editor.setCursor({ line: n - 1, ch: 0 });
+    editor.scrollIntoView({ line: n - 1, ch: 0 }, 120);
+    editor.focus();
+  }
+  editor.focus();
+</script>
+</body>
+</html>

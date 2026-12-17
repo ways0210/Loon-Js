@@ -60,6 +60,31 @@
     };
   })();
 
+  // 系统气泡里的「全选」选中整段时，同步给编辑器（CodeMirror 自己画选区，系统的选中看不见）
+  document.addEventListener('selectionchange', function () {
+    try {
+      var sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+      var wrapper = editor.getWrapperElement();
+      var range = sel.getRangeAt(0);
+      if (!wrapper.contains(range.commonAncestorContainer)) return;
+      var code = wrapper.querySelector('.CodeMirror-code');
+      if (!code) return;
+      var all = document.createRange();
+      all.selectNodeContents(code);
+      var covers = range.compareBoundaryPoints(Range.START_TO_START, all) <= 0 &&
+                   range.compareBoundaryPoints(Range.END_TO_END, all) >= 0;
+      if (covers && !window.__syncingAll) {
+        window.__syncingAll = true;
+        setTimeout(function () {
+          editor.execCommand('selectAll');
+          editor.focus();
+          window.__syncingAll = false;
+        }, 0);
+      }
+    } catch (e) {}
+  });
+
   function isDark() {
     if (themeMode === 'dark') return true;
     if (themeMode === 'light') return false;

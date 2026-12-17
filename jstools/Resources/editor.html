@@ -80,6 +80,14 @@
     editor.focus();
   }
 
+  function refreshLayout() {
+    editor.setSize("100%", "100%");
+    editor.refresh();
+  }
+
+  window.addEventListener('resize', function () { setTimeout(refreshLayout, 60); });
+  window.addEventListener('orientationchange', function () { setTimeout(refreshLayout, 200); });
+
   applyTheme();
   editor.focus();
 </script>

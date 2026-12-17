@@ -54,6 +54,10 @@ final class EditorController: NSObject, WKNavigationDelegate {
         webView.evaluateJavaScript("setThemeMode(\(Self.jsQuote(mode)));", completionHandler: nil)
     }
 
+    func refreshLayout() {
+        webView.evaluateJavaScript("refreshLayout();", completionHandler: nil)
+    }
+
     func gotoLine(_ line: Int) {
         webView.evaluateJavaScript("gotoLine(\(line));", completionHandler: nil)
     }

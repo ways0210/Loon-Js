@@ -1,11 +1,13 @@
 import SwiftUI
-import UniformTypeIdentifiers
 import UIKit
+import UniformTypeIdentifiers
+import Combine
+
+// MARK: - 首页
 
 struct ContentView: View {
     @StateObject private var store = ScriptStore()
-    @State private var showURLImport = false
-    @State private var showNewScript = false
+    @State private var sheet: SheetKind?
     @State private var showImporter = false
     @State private var alertMessage: AlertMessage?
     @State private var openFile: ScriptFile?
@@ -42,6 +44,23 @@ struct ContentView: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        Button {
+                            sheet = .share(file.url)
+                        } label: {
+                            Label("分享 / 导出", systemImage: "square.and.arrow.up")
+                        }
+                        Button {
+                            sheet = .rename(file)
+                        } label: {
+                            Label("重命名", systemImage: "pencil")
+                        }
+                        Button(role: .destructive) {
+                            store.delete(file)
+                        } label: {
+                            Label("删除", systemImage: "trash")
+                        }
+                    }
                 }
                 .onDelete { indexSet in
                     let victims = indexSet.map { store.files[$0] }
@@ -55,12 +74,12 @@ struct ContentView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
                         Button {
-                            showNewScript = true
+                            sheet = .newScript
                         } label: {
                             Label("新建脚本", systemImage: "square.and.pencil")
                         }
                         Button {
-                            showURLImport = true
+                            sheet = .urlImport
                         } label: {
                             Label("从链接导入", systemImage: "link")
                         }
@@ -75,14 +94,22 @@ struct ContentView: View {
                     }
                 }
             }
-            .sheet(isPresented: $showNewScript, onDismiss: openPending) {
-                NewScriptSheet { name in
-                    pendingFile = store.create(name: name)
-                }
-            }
-            .sheet(isPresented: $showURLImport, onDismiss: openPending) {
-                ImportURLSheet { name, content in
-                    pendingFile = store.importFile(name: name, content: content)
+            .sheet(item: $sheet, onDismiss: openPending) { kind in
+                switch kind {
+                case .newScript:
+                    NewScriptSheet { name in
+                        pendingFile = store.create(name: name)
+                    }
+                case .urlImport:
+                    ImportURLSheet { name, content in
+                        pendingFile = store.importFile(name: name, content: content)
+                    }
+                case .share(let url):
+                    ShareSheet(items: [url])
+                case .rename(let file):
+                    RenameSheet(original: file.name) { newName in
+                        store.rename(file, to: newName)
+                    }
                 }
             }
             .fileImporter(
@@ -143,7 +170,7 @@ struct ContentView: View {
             defer { if accessed { url.stopAccessingSecurityScopedResource() } }
             if let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8) {
                 pendingFile = store.importFile(name: url.lastPathComponent, content: text)
-                openPending()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { openPending() }
             } else {
                 alertMessage = AlertMessage(text: "文件读不出来，可能不是纯文本的 .js 文件")
             }
@@ -153,9 +180,37 @@ struct ContentView: View {
     }
 }
 
+enum SheetKind: Identifiable {
+    case newScript
+    case urlImport
+    case share(URL)
+    case rename(ScriptFile)
+
+    var id: String {
+        switch self {
+        case .newScript: return "new"
+        case .urlImport: return "url"
+        case .share(let url): return "share-\(url.absoluteString)"
+        case .rename(let file): return "rename-\(file.id)"
+        }
+    }
+}
+
 struct AlertMessage: Identifiable {
     let id = UUID()
     let text: String
+}
+
+// MARK: - 分享面板
+
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 
 // MARK: - 新建脚本
@@ -187,6 +242,41 @@ struct NewScriptSheet: View {
                     }
                 }
             }
+        }
+    }
+}
+
+// MARK: - 重命名
+
+struct RenameSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let original: String
+    var onFinish: (String) -> Void
+    @State private var name: String = ""
+
+    var body: some View {
+        NavigationView {
+            Form {
+                Section(header: Text("新的名字")) {
+                    TextField(original, text: $name)
+                        .autocapitalization(.none)
+                        .disableAutocorrection(true)
+                }
+            }
+            .navigationTitle("重命名")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("确定") {
+                        onFinish(name.isEmpty ? original : name)
+                        dismiss()
+                    }
+                }
+            }
+            .onAppear { name = original }
         }
     }
 }
@@ -262,6 +352,52 @@ struct ImportURLSheet: View {
     }
 }
 
+// MARK: - 日志视图（可选可复制）
+
+struct LogTextView: UIViewRepresentable {
+    let text: String
+
+    func makeUIView(context: Context) -> UITextView {
+        let tv = UITextView()
+        tv.isEditable = false
+        tv.isSelectable = true
+        tv.isScrollEnabled = true
+        tv.backgroundColor = .clear
+        tv.alwaysBounceVertical = true
+        tv.textContainerInset = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
+        tv.dataDetectorTypes = []
+        return tv
+    }
+
+    func updateUIView(_ tv: UITextView, context: Context) {
+        tv.attributedText = LogTextView.build(text)
+    }
+
+    static func build(_ text: String) -> NSAttributedString {
+        let font = UIFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+        let result = NSMutableAttributedString()
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+        for (index, line) in lines.enumerated() {
+            let string = String(line)
+            let attrs: [NSAttributedString.Key: Any] = [
+                .font: font,
+                .foregroundColor: colorFor(string)
+            ]
+            let piece = string + (index == lines.count - 1 ? "" : "\n")
+            result.append(NSAttributedString(string: piece, attributes: attrs))
+        }
+        return result
+    }
+
+    static func colorFor(_ line: String) -> UIColor {
+        if line.hasPrefix("❌") { return .systemRed }
+        if line.hasPrefix("→") || line.hasPrefix("←") { return .systemBlue }
+        if line.hasPrefix("🔔") { return .systemOrange }
+        if line.hasPrefix("✅") { return .systemGreen }
+        return .label
+    }
+}
+
 // MARK: - 编辑器页面
 
 final class EditorHolder: ObservableObject {
@@ -276,6 +412,7 @@ struct EditorScreen: View {
     @StateObject private var holder = EditorHolder()
     @State private var showOutput = false
     @State private var copied = false
+    @State private var keyboardHeight: CGFloat = 0
     @AppStorage("themeMode") private var themeMode = "auto"
 
     private let symbols: [(String, String)] = [
@@ -293,12 +430,14 @@ struct EditorScreen: View {
             WebViewBox(controller: holder.controller)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            symbolBar
-
             if showOutput {
                 outputPanel
             }
+
+            symbolBar
         }
+        .padding(.bottom, keyboardHeight)
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .navigationTitle(file.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -336,6 +475,24 @@ struct EditorScreen: View {
         .onChange(of: themeMode) { newValue in
             holder.controller.setThemeMode(newValue)
         }
+        .onChange(of: keyboardHeight) { _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                holder.controller.refreshLayout()
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
+            updateKeyboard(note)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            withAnimation(.easeOut(duration: 0.22)) { keyboardHeight = 0 }
+        }
+    }
+
+    private func updateKeyboard(_ note: Notification) {
+        guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+        let screenHeight = UIScreen.main.bounds.height
+        let height = max(0, screenHeight - frame.origin.y)
+        withAnimation(.easeOut(duration: 0.22)) { keyboardHeight = height }
     }
 
     private var symbolBar: some View {
@@ -361,7 +518,7 @@ struct EditorScreen: View {
 
     private var outputPanel: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
+            HStack(spacing: 14) {
                 Text("输出")
                     .font(.caption)
                     .foregroundColor(.secondary)
@@ -383,39 +540,18 @@ struct EditorScreen: View {
 
             Divider()
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 2) {
-                    if engine.output.isEmpty {
-                        Text("（还没有输出）")
-                            .font(.system(.caption, design: .monospaced))
-                            .foregroundColor(.secondary)
-                    } else {
-                        ForEach(outputLines.indices, id: \.self) { i in
-                            Text(outputLines[i])
-                                .font(.system(.caption, design: .monospaced))
-                                .foregroundColor(colorFor(outputLines[i]))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .textSelection(.enabled)
-                        }
-                    }
+            ZStack {
+                Color(uiColor: .secondarySystemBackground)
+                if engine.output.isEmpty {
+                    Text("（还没有输出）")
+                        .font(.system(.caption, design: .monospaced))
+                        .foregroundColor(.secondary)
+                } else {
+                    LogTextView(text: engine.output)
                 }
-                .padding(10)
             }
-            .frame(minHeight: 150, maxHeight: 260)
-            .background(Color(uiColor: .secondarySystemBackground))
+            .frame(height: 190)
         }
-    }
-
-    private var outputLines: [String] {
-        engine.output.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
-    }
-
-    private func colorFor(_ line: String) -> Color {
-        if line.hasPrefix("❌") { return .red }
-        if line.hasPrefix("→") || line.hasPrefix("←") { return .blue }
-        if line.hasPrefix("🔔") { return .orange }
-        if line.hasPrefix("✅") { return .green }
-        return .primary
     }
 
     private func copyOutput() {

@@ -75,4 +75,24 @@ final class ScriptStore: ObservableObject {
         try? FileManager.default.removeItem(at: file.url)
         reload()
     }
+
+    @discardableResult
+    func rename(_ file: ScriptFile, to newName: String) -> ScriptFile? {
+        var clean = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if clean.isEmpty { return file }
+        if (clean as NSString).pathExtension.isEmpty { clean += ".js" }
+        let stem = (clean as NSString).deletingPathExtension
+        let ext = (clean as NSString).pathExtension
+        var dest = dir.appendingPathComponent(clean)
+        var i = 1
+        while FileManager.default.fileExists(atPath: dest.path) && dest.lastPathComponent != file.url.lastPathComponent {
+            dest = dir.appendingPathComponent("\(stem)_\(i).\(ext)")
+            i += 1
+        }
+        if dest.lastPathComponent != file.url.lastPathComponent {
+            try? FileManager.default.moveItem(at: file.url, to: dest)
+        }
+        reload()
+        return files.first(where: { $0.url.lastPathComponent == dest.lastPathComponent })
+    }
 }

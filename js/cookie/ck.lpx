@@ -1,0 +1,47 @@
+#!name=Ck获取合集
+#!desc=本合集仅适配本仓库需要获取Cookie的脚本，打开对应App或签到入口，或手动签到一次，实在不会用就点开下方对应脚本，或仓库的脚本目录里查看，有使用说明，每一项都有独立开关，默认全开。
+#!author=ways0210[https://github.com/ways0210/Loon-Js/tree/master]
+#!homepage=https://github.com/ways0210/Loon-Js/tree/master/js/cookie
+#!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/touxiang.PNG
+#!loon_version = 3.5.3
+#!tag=Cookie
+
+[Argument]
+sfexpress = switch,true,tag=顺丰速运
+tailing = switch,true,tag=台铃智能
+qqmusic = switch,true,tag=QQ音乐
+txsp = switch,true,tag=腾讯视频
+weibo = switch,true,tag=微博超话
+cmcc = switch,true,tag=中国移动
+ctdx = switch,true,tag=中国电信
+mishop = switch,true,tag=小米商城
+youpin = switch,true,tag=小米有品
+aliyunpan = switch,true,tag=阿里云盘
+kwmusic = switch,true,tag=酷我音乐
+gddt = switch,true,tag=高德地图
+wyymusic = switch,true,tag=网易云音乐
+manmanbuy = switch,true,tag=慢慢买·京东比价
+caiyun = switch,true,tag=彩云天气（网络请求）
+
+[Script]
+http-request ^https:\/\/ccsp-egmas.sf-express.com\/cx-app-member\/member\/app\/user\/universalSign script-path=https://raw.githubusercontent.com/ways0210/scripts/master/sfexpress/sfexpress.cookie.js, requires-body=true, tag=顺丰速运, enable={sfexpress}
+http-request ^https?:\/\/www\.tailgdd\.com\/v1\/api\/ script-path=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/tailing/tlck.js, requires-body=true, timeout=10, tag=台铃智能CK, enable={tailing}
+http-request ^https?:\/\/restapi\.amap\.com\/v3\/geocode\/regeo script-path=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/tailing/tlck.js, requires-body=false, timeout=10, tag=台铃高德Key, enable={tailing}
+http-request ^https://u6\.y\.qq\.com/cgi-bin/musics\.fcg\?.*(EveryDaySignLvzScore|GetSignInSummary) script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/qqmusic/qqmusic.js, tag=QQ音乐, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/qqmusic.png, requires-body=true, enable={qqmusic}
+http-request ^https?:\/\/(?:[\w-]+\.)*(?:weibo\.cn|weibo\.com)\/2\/statuses\/container_timeline_topicsub script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/weibo/weibotalk.cookie.js, requires-body=true, timeout=10, tag=微博超话, enable={weibo}
+http-request ^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/[LD]N\/(uam(onekey|randcode)login|realPersonAuthentication)\/autoLogin script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/10086.js, tag=中国移动, timeout=60, requires-body=true, enable={cmcc}
+http-request ^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu$ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/jdbj/jd_tcck.js, requires-body=true, timeout=60, tag=慢慢买_京东比价, enable={manmanbuy}
+http-request ^https:\/\/e\.dlife\.cn\/user\/loginMiddle tag=中国电信登录地址, script-path=https://raw.githubusercontent.com/ways0210/Script/master/10000/index.js, enable={ctdx}
+http-response ^https:\/\/e\.dlife\.cn\/user\/loginMiddle tag=中国电信捕获SSON, script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/telecom/telecom_ck.js, enable={ctdx}
+http-request ^https:\/\/shop-api\.retail\.mi\.com\/mtop\/mf\/act\/infinite\/(do|done) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/xmsc/mishop.cookie.js, tag=小米商城, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/mishop.png, enable={mishop}
+http-request ^https:\/\/m\.xiaomiyoupin\.com\/mtop\/act\/redPacketSign\/getActInfo script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/youpin/youpin.js, tag=小米有品, enable={youpin}
+http-request ^https:\/\/pbaccess\.video\.qq\.com\/ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/txsp/tenvideo.js, tag=腾讯视频, enable={txsp}
+http-request ^https:\/\/(auth|aliyundrive)\.alipan\.com\/v2\/account\/token script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/aliyunpan/aliyun.js, requires-body=true, timeout=10, tag=阿里云盘, enable={aliyunpan}
+http-request ^https:\/\/.*\/(newh5app\/singers\/0\?|openapi\/v1\/www\/search\/searchKey\?) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/kuwo_Cookies.js, requires-body=true, timeout=60, tag=酷我音乐, enable={kwmusic}
+http-request ^https:\/\/interface3\.music\.163\.com\/x?eapi\/new\/yunbei\/task\/list\/all script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/wyy/netease.js, tag=网易云音乐, enable={wyymusic}
+http-response ^https:\/\/m5(-zb)?\.amap\.com\/ws\/yuece\/openapi\/activity\/current\/query script-path=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/gaode/amap.js, requires-body=true, tag=高德地图, enable={gddt}
+http-request ^https:\/\/m5(-zb)?\.amap\.com\/ws\/(vip\/marketing-center\/member-card|user\/mileage\/signin\/calendar|member\/growth-value\/auto\/receive) script-path=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/gaode/amap.js, requires-body=true, tag=高德地图, enable={gddt}
+http-request https:\/\/((weather-data\.apple)|(api.weather))\.com script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/caiyun/caiyun.js, require-body=false, tag=彩云天气（网络请求）, enable={caiyun}
+
+[MITM]
+hostname = weather-data.apple.com,api.weather.com,m5.amap.com,m5-zb.amap.com,interface3.music.163.com,*.kuwo.cn,auth.alipan.com,auth.aliyundrive.com,pbaccess.video.qq.com, vip.video.qq.com,restapi.amap.com,www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com

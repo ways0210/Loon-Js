@@ -1,0 +1,11 @@
+#!name=台铃智能CK获取
+#!desc=打开台铃智能 App 自动抓取最新 CK / AU 并写入 BoxJS，同时自动抓取高德 key，供签到脚本读取。签到脚本：https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/tailing/tlzn.js
+#!author=ways0210
+#!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/tailing.PNG
+
+[MITM]
+hostname = %APPEND% www.tailgdd.com, restapi.amap.com
+
+[Script]
+http-request ^https?:\/\/www\.tailgdd\.com\/v1\/api\/ script-path=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/tailing/tlck.js, requires-body=true, timeout=10, tag=台铃智能CK抓取
+http-request ^https?:\/\/restapi\.amap\.com\/v3\/geocode\/regeo script-path=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/tailing/tlck.js, requires-body=false, timeout=10, tag=台铃高德Key抓取

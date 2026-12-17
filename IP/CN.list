@@ -1,0 +1,4 @@
+# IP 兜底，解析出来是国内 IP 也直连
+GEOIP,cn,DIRECT
+
+IP-ASN,4134,DIRECT

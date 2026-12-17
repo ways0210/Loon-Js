@@ -1,0 +1,7 @@
+#!name=iReloc 防回弹
+#!desc=阻止 Apple Wi-Fi/Cell 位置验证域 (gs-loc)，在不破坏 Apple 地图的情况下稳定远程虚拟 GPS。
+
+[Rule]
+DOMAIN-SUFFIX,gs-loc.apple.com,REJECT
+DOMAIN-SUFFIX,gs-loc-cn.apple.com,REJECT
+DOMAIN-KEYWORD,gs-loc,REJECT

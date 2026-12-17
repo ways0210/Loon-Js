@@ -1,0 +1,24 @@
+#!name=节点检测工具合集
+#!desc=适用于Loon的节点检测工具，可进行地理位置、节点解锁、入口落地等查询。请在所有节点页面选择一个节点长按，出现菜单后进行测试。（非原创只是把各位大佬的资源整合了一下）
+#App链接=
+#!author=ways0210[https://github.com/ways0210]
+#!tag=节点检测
+#!system=
+#!system_version=
+#!loon_version=3.5.1(998)
+#!homepage=https://raw.githubusercontent.com/ways0210/Loon-Js/master/IP-jc/iptesto.lpx
+#!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/IP-jc/SSID.png
+#!date=2026-11-23 19:57:49
+
+[Rule]
+DOMAIN,api.globalping.io,PROXY
+
+[Script]
+generic script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/IP-jc/Speed.js, tag=Speed测速, timeout=20,img-url=globe.asia.australia.system
+generic then script("https://raw.githubusercontent.com/ways0210/Loon-Js/master/IP-jc/NetworkEntryAndExitQueries.js") with tag="入口落地查询", img_url="globe.asia.australia.system", timeout=10
+generic then script("https://raw.githubusercontent.com/ways0210/Loon-Js/master/IP-jc/LocationDetection.js") with tag="地理位置查询", img_url="location.circle.system", timeout=10
+generic then script("https://raw.githubusercontent.com/ways0210/Loon-Js/master/IP-jc/NodeUnlockDetection.js") with tag="节点解锁查询", img_url="play.circle.system", timeout=20
+generic script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/IP-jc/iptest.js, timeout=15, tag=节点质量查询,img-url=globe.asia.australia.system
+generic script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/IP-jc/nodetcpcheck.js, tag=连通性能测试, timeout=20,img-url=globe.asia.australia.system
+generic script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/IP-jc/NodeLinkCheck.js, tag=代理链路检测, timeout=20,img-url=globe.asia.australia.system
+

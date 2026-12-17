@@ -1,0 +1,1438 @@
+{
+  "id": "caiyun.app.sub",
+  "name": "ways0210",
+  "author": "@ways0210",
+  "icon": "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/touxiang.PNG",
+  "repo": "https://github.com/ways0210/Loon-Js/tree/master",
+  "apps": [
+    {
+      "id": "Caiyun",
+      "name": "彩云天气",
+      "keys": [
+        "@caiyun.token.caiyun",
+        "@caiyun.token.tencent",
+        "@caiyun.display_location",
+        "@caiyun.location.latitude",
+        "@caiyun.location.longitude",
+        "@caiyun.address"
+      ],
+      "settings": [
+        {
+          "id": "@caiyun.token.caiyun",
+          "name": "彩云天气API Token",
+          "val": null,
+          "type": "text",
+          "autoGrow": false,
+          "rows": 2,
+          "desc": "彩云天气的Token，可以自行申请或者前往频道获取"
+        },
+        {
+          "id": "@caiyun.token.tencent",
+          "name": "腾讯地图API Token",
+          "val": "AHEBZ-ASTWX-CIW4P-7TV7T-AWKLS-7CFWP",
+          "type": "text",
+          "rows": 1,
+          "desc": ""
+        },
+        {
+          "id": "@caiyun.display_location",
+          "name": "是否在日志中显示经纬度",
+          "val": false,
+          "type": "boolean",
+          "desc": ""
+        },
+        {
+          "id": "@caiyun.location.latitude",
+          "name": "纬度",
+          "val": null,
+          "type": "text",
+          "desc": "纬度，可以关闭MITM获取位置，手动设置"
+        },
+        {
+          "id": "@caiyun.location.longitude",
+          "name": "经度",
+          "val": null,
+          "type": "text",
+          "desc": "经度，可以关闭MITM获取位置，手动设置"
+        }
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/caiyun",
+      "icons": [
+        "https://raw.githubusercontent.com/Orz-3/mini/master/caiyun.png",
+        "https://raw.githubusercontent.com/Orz-3/task/master/caiyun.png"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/caiyun/caiyun.js"
+    },
+    {
+      "id": "earthquake_monitor",
+      "name": "地震预警",
+      "keys": [
+        "earthquake_monitor_region"
+      ],
+      "settings": [
+        {
+          "id": "earthquake_monitor_region",
+          "name": "地震展示范围",
+          "val": "all",
+          "type": "selects",
+          "desc": "只影响日志展示和通知，不影响国内外数据获取及后台去重。",
+          "items": [
+            {
+              "key": "domestic",
+              "label": "仅国内"
+            },
+            {
+              "key": "foreign",
+              "label": "仅国外"
+            },
+            {
+              "key": "all",
+              "label": "国内＋国外"
+            }
+          ]
+        }
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/dizhen",
+      "icons": [
+        "https://raw.githubusercontent.com/ways0210/Loon-Js/master/icon/dizhen.PNG",
+        "https://raw.githubusercontent.com/ways0210/Loon-Js/master/icon/dizhen.PNG"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/dizhen/dzyj.js"
+    },
+    {
+      "id": "KuwoMusic",
+      "name": "酷我音乐",
+      "keys": [
+        "Clear",
+        "Kuwo_cookies"
+      ],
+      "desc": "支持多账号，请用 & 或 , 分隔多个 UID 和 SID 组",
+      "settings": [
+        {
+          "id": "Clear",
+          "name": "清除Cookies",
+          "val": "0",
+          "type": "number",
+          "placeholder": "0为关闭,1为开启",
+          "desc": "清除酷我音乐Cookies（时长+积分）"
+        },
+        {
+          "id": "Kuwo_cookies",
+          "name": "登录 UID (时长) / UID@SID (积分)",
+          "val": "",
+          "type": "text",
+          "placeholder": "loginUid 或 loginUid@loginSid（多个用 & 或 , 分隔）",
+          "desc": "时长模式: 仅填 loginUid\n积分模式: 填 loginUid@loginSid\n多个账户请用 & 分隔"
+        }
+      ],
+      "scripts": [
+        {
+          "name": "酷我音乐（时长）",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/Kuwomusic.js"
+        },
+        {
+          "name": "酷我音乐（积分）",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/kuwo.js"
+        }
+      ],
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/kuwo",
+      "icons": [
+        "https://raw.githubusercontent.com/General74110/Scripts/master/images/kuwo.png",
+        "https://raw.githubusercontent.com/General74110/Scripts/master/images/kuwo.png"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/kuwo/kuwo.js"
+    },
+    {
+      "id": "paperclip.qqmusic",
+      "name": "QQ音乐",
+      "keys": [
+        "qqmusic_data",
+        "qqmusic_run_state",
+        "qqmusic_clear",
+        "qqmusic_task_favorite",
+        "qqmusic_task_activity",
+        "qqmusic_debug"
+      ],
+      "settings": [
+        {
+          "id": "qqmusic_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "qqmusic_task_favorite",
+          "name": "收藏任务",
+          "val": "true",
+          "type": "selects",
+          "items": [
+            {
+              "key": "true",
+              "label": "开启"
+            },
+            {
+              "key": "false",
+              "label": "关闭"
+            }
+          ],
+          "desc": "临时收藏歌曲、歌单、有声书并关注歌手，领取任务金币后自动恢复原状态"
+        },
+        {
+          "id": "qqmusic_task_activity",
+          "name": "附属活动任务",
+          "val": "true",
+          "type": "selects",
+          "items": [
+            {
+              "key": "true",
+              "label": "开启"
+            },
+            {
+              "key": "false",
+              "label": "关闭"
+            }
+          ],
+          "desc": "执行金币抽奖签到、使用剩余抽奖次数、红包雨、浮动宝箱和可直接上报的活动任务（含种摇钱树领免费绿钻任务卡）"
+        },
+        {
+          "id": "qqmusic_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印续期、签到与每日任务诊断日志，不输出 Cookie"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/qqMusic",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/qqMusic/qqmusic_ck.lpx"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/qqmusic.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/qqmusic.png"
+      ]
+    },
+    {
+      "id": "paperclip.tenvideo",
+      "name": "腾讯视频",
+      "keys": [
+        "tenvideo_cookie",
+        "tenvideo_clear",
+        "tenvideo_debug"
+      ],
+      "settings": [
+        {
+          "id": "tenvideo_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "tenvideo_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印 Account/Refresh 与签到响应"
+        }
+      ],
+      "author": "@WowYiJiu, 精简 + 适配新接口 @MaYIHEI",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/txsp",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/txsp/tenvideo.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/tenvideo.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/tenvideo.png"
+      ]
+    },
+    {
+      "id": "paperclip.mishop",
+      "name": "小米商城",
+      "keys": [
+        "mishop_data",
+        "mishop_clear",
+        "mishop_debug"
+      ],
+      "settings": [
+        {
+          "id": "mishop_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "mishop_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/xmsc",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/xmsc/mishop.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/xmsc/mishop.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/xmsc/xmsc_ck.lpx"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/mishop.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/mishop.png"
+      ]
+    },
+    {
+      "id": "paperclip.youpin",
+      "name": "小米有品",
+      "keys": [
+        "youpin_data",
+        "youpin_clear",
+        "youpin_debug"
+      ],
+      "settings": [
+        {
+          "id": "youpin_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "youpin_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/youpin",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/youpin/youpin.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/youpin.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/youpin.png"
+      ]
+    },
+    {
+      "id": "paperclip.weibotalk",
+      "name": "微博超话",
+      "keys": [
+        "evil_tokenurl",
+        "evil_tokenheaders",
+        "evil_tokenbody",
+        "evil_tokencheckinurl",
+        "evil_tokencheckinheaders",
+        "wb_delete_cookie",
+        "wb_msg_max_num",
+        "wb_request_time"
+      ],
+      "settings": [
+        {
+          "id": "wb_delete_cookie",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次会清空所有已抓的 Cookie，完成后会自动复位为关闭"
+        },
+        {
+          "id": "wb_msg_max_num",
+          "name": "单条通知最大数量",
+          "val": "30",
+          "type": "text",
+          "placeholder": "30",
+          "desc": "单条通知显示的超话数量"
+        },
+        {
+          "id": "wb_request_time",
+          "name": "请求间隔(ms)",
+          "val": "700",
+          "type": "text",
+          "placeholder": "700",
+          "desc": "关注超话多时建议调到 1000+"
+        }
+      ],
+      "author": "@Evilbutcher / @toulanboy, 适配 @MaYIHEI",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/weibo",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/weibo/weibotalk.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/weibo/weibotalk.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/weibo/wbck.lpx"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/weibo.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/weibo.png"
+      ]
+    },
+    {
+      "id": "paperclip.sgcc",
+      "name": "网上国网签到",
+      "keys": [
+        "sgcc_phone",
+        "sgcc_password",
+        "sgcc_sms",
+        "sgcc_session",
+        "sgcc_device",
+        "sgcc_sms_pending",
+        "sgcc_clear",
+        "sgcc_debug"
+      ],
+      "settings": [
+        {
+          "id": "sgcc_phone",
+          "name": "手机号",
+          "val": "",
+          "type": "text",
+          "placeholder": "网上国网登录手机号",
+          "desc": "脚本用手机号 + 密码按 App 方式登录，凭证到期自动重新登录；Loon 插件设置里填了的话以插件为准"
+        },
+        {
+          "id": "sgcc_password",
+          "name": "密码",
+          "val": "",
+          "type": "text",
+          "placeholder": "网上国网登录密码",
+          "desc": "没设过密码的先在 App 里设置；不要分享含账号密码的 BoxJS 备份"
+        },
+        {
+          "id": "sgcc_sms",
+          "name": "短信验证码",
+          "val": "",
+          "type": "text",
+          "placeholder": "6 位验证码",
+          "desc": "首次登录提示新设备验证时，把收到的验证码填这里再手动运行一次签到脚本；登录成功后自动清空"
+        },
+        {
+          "id": "sgcc_clear",
+          "name": "清除登录凭证",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空登录凭证与模拟设备（账号密码保留），完成后自动复位为关闭；下次运行重新登录"
+        },
+        {
+          "id": "sgcc_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印每次签到的请求/响应日志"
+        }
+      ],
+      "author": "@脑瓜, @stevenjoezhang, 移植 @MaYIHEI",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/wsgw",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/wsgw/sgcc.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/sgcc.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/sgcc.png"
+      ]
+    },
+    {
+      "id": "TLZN",
+      "name": "台铃智能",
+      "keys": [
+        "tailing.ck",
+        "tailing.authorization",
+        "tailing.amap.key"
+      ],
+      "settings": [
+        {
+          "id": "tailing.ck",
+          "name": "台铃 Cookie",
+          "val": "",
+          "type": "text",
+          "autoGrow": true,
+          "rows": 3,
+          "desc": "正确填写格式示例：HWWAFSESID=1ad6……;HWWAFSESTIME=1795…… \n两个ck中间用 ; 分割填写"
+        },
+        {
+          "id": "tailing.authorization",
+          "name": "台铃 Authorization",
+          "val": "",
+          "type": "text",
+          "autoGrow": true,
+          "rows": 5,
+          "desc": "抓包获取 Authorization"
+        },
+        {
+          "id": "tailing.amap.key",
+          "name": "高德 Key",
+          "val": "",
+          "type": "text",
+          "autoGrow": true,
+          "rows": 2,
+          "desc": "打开台铃 App 走一次定位后自动写入：空=没抓到，有值=已抓取。也可手动粘贴自己的高德 Web 服务 Key，脚本优先读这里"
+        }
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/tailing",
+      "icons": [
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/tailing.PNG",
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/tailing.PNG"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/tailing/tlzn.js"
+    },
+    {
+      "id": "ChinaMobile.10086",
+      "name": "中国移动",
+      "descs_html": [
+        "1. 填写手机号码",
+        "2. 添加对应插件/重写/模块",
+        "3. 打开App(保证已登录且不是风险用户), 提示捕获参数成功即可使用该脚本",
+        "4. 手动执行 查看结果"
+      ],
+      "keys": [
+        "china_mobile_debug",
+        "china_mobile_phonenumber",
+        "china_mobile_params",
+        "china_mobile_cookie",
+        "china_mobile_bark_key",
+        "china_mobile_silent",
+        "china_mobile_service"
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/10086",
+      "scripts": [
+        {
+          "name": "手动执行查询（⚠️ 执行前请确认配置正确）",
+          "script": "https://github.com/ChinaTelecomOperators/ChinaMobile/releases/download/Prerelease-Alpha/10086.js"
+        }
+      ],
+      "settings": [
+        {
+          "id": "china_mobile_debug",
+          "name": "是否开启调试模式",
+          "val": false,
+          "type": "boolean",
+          "desc": ""
+        },
+        {
+          "id": "china_mobile_phonenumber",
+          "name": "手机号码",
+          "val": null,
+          "type": "text",
+          "desc": ""
+        },
+        {
+          "id": "china_mobile_params",
+          "name": "加密参数",
+          "val": null,
+          "type": "textarea",
+          "rows": 5,
+          "desc": ""
+        },
+        {
+          "id": "china_mobile_cookie",
+          "name": "Cookie",
+          "val": null,
+          "type": "textarea",
+          "rows": 5,
+          "desc": ""
+        },
+        {
+          "id": "china_mobile_bark_key",
+          "name": "Bark_Key",
+          "val": null,
+          "type": "text",
+          "desc": "填写后优先使用Bark推送"
+        },
+        {
+          "id": "china_mobile_silent",
+          "name": "是否开启静默模式",
+          "val": false,
+          "type": "boolean",
+          "desc": ""
+        },
+        {
+          "id": "china_mobile_service",
+          "name": "是否开启服务模式",
+          "val": false,
+          "type": "boolean",
+          "desc": "配合小组件使用, 不知者无视"
+        }
+      ],
+      "icons": [
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10086.PNG",
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10086.PNG"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/10086.js"
+    },
+    {
+      "id": "rs.top",
+      "name": "热搜聚合",
+      "descs_html": [
+        "<p>1.自行选择</p>",
+        "<p>2.系统自动选择</p>",
+        "<a target='_blank' href='https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/rs/rs.js'>跳转脚本</a>"
+      ],
+      "keys": [
+        "top_debug",
+        "top_user_select",
+        "top_limit"
+      ],
+      "settings": [
+        {
+          "id": "top_debug",
+          "name": "是否开启调试模式",
+          "val": false,
+          "type": "boolean",
+          "desc": ""
+        },
+        {
+          "id": "top_user_select",
+          "name": "自行选择通知类型",
+          "val": null,
+          "type": "radios",
+          "desc": "",
+          "items": [
+            {
+              "key": null,
+              "label": "系统帮选"
+            },
+            {
+              "key": "微博",
+              "label": "微博"
+            },
+            {
+              "key": "知乎",
+              "label": "知乎"
+            },
+            {
+              "key": "今日头条",
+              "label": "今日头条"
+            },
+            {
+              "key": "抖音",
+              "label": "抖音"
+            },
+            {
+              "key": "百度",
+              "label": "百度"
+            },
+            {
+              "key": "哔哩哔哩",
+              "label": "哔哩哔哩"
+            }
+          ]
+        },
+        {
+          "id": "top_limit",
+          "name": "通知条数",
+          "val": 10,
+          "type": "number",
+          "desc": "不建议超过20条[通知会截断]"
+        }
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/rs",
+      "icons": [
+        "https://is3-ssl.mzstatic.com/image/thumb/Purple126/v4/9a/d8/77/9ad877c6-e3d7-61a1-3911-5036239a41a6/AppIcon-1x_U007emarketing-0-7-0-0-sRGB-85-220.png/144x144bb.png",
+        "https://is3-ssl.mzstatic.com/image/thumb/Purple126/v4/9a/d8/77/9ad877c6-e3d7-61a1-3911-5036239a41a6/AppIcon-1x_U007emarketing-0-7-0-0-sRGB-85-220.png/144x144bb.png"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/rs/rs.js"
+    },
+    {
+      "id": "Github Monitor",
+      "name": "GitHub 监控",
+      "keys": [
+        "repo",
+        "token"
+      ],
+      "settings": [
+        {
+          "id": "repo",
+          "name": "仓库地址",
+          "val": "[\n\t\t{\n\t\t\t\t\"name\": \"NZW9314 脚本\",\n\t\t\t\t\"url\": \"https://github.com/nzw9314/QuantumultX/tree/master\"\n\t\t},\n\t\t{\n\t\t\t\t\"name\": \"Chavy 脚本\",\n\t\t\t\t\"url\": \"https://github.com/chavyleung/scripts\"\n\t\t},\n\t\t{\n\t\t\t\t\"name\": \"NobyDa\",\n\t\t\t\t\"file_names\": [\"JD-DailyBonus/JD_DailyBonus.js\", \"52pojie-DailyBonus\"],\n\t\t\t\t\"url\": \"https://github.com/NobyDa/Script/tree/master\"\n\t\t}\n]",
+          "type": "textarea",
+          "autoGrow": true,
+          "rows": 5,
+          "desc": "仓库地址 (JSON 格式)"
+        },
+        {
+          "id": "token",
+          "name": "Github Token (可选)",
+          "val": "",
+          "type": "text",
+          "desc": "Github Token 只支持经典令牌"
+        }
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/github",
+      "icons": [
+        "https://raw.githubusercontent.com/Orz-3/mini/master/github.png",
+        "https://raw.githubusercontent.com/Orz-3/task/master/github.png"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/github/github.js"
+    },
+    {
+      "id": "10000Ck",
+      "name": "中国电信V1",
+      "keys": [
+        "TEL",
+        "PASSWORD",
+        "DEVICE_ID"
+      ],
+      "settings": [
+        {
+          "id": "TEL",
+          "name": "手机号码",
+          "val": "",
+          "type": "text",
+          "desc": "填写中国电信手机号码"
+        },
+        {
+          "id": "PASSWORD",
+          "name": "登录密码",
+          "val": "",
+          "type": "text",
+          "desc": "填写中国电信服务密码"
+        },
+        {
+          "id": "DEVICE_ID",
+          "name": "DeviceID",
+          "val": "",
+          "type": "text",
+          "desc": "填写从小组件中获取的32位设备ID。"
+        }
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/10000",
+      "icons": [
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10000.PNG",
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10000.PNG"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10000/10000_V1.js"
+    },
+    {
+      "id": "10000CkV2",
+      "name": "中国电信V2",
+      "keys": [
+        "TEL_V2",
+        "PASSWORD_V2",
+        "DEVICE_ID_V2"
+      ],
+      "settings": [
+        {
+          "id": "TEL_V2",
+          "name": "手机号码（V2）",
+          "val": "",
+          "type": "text",
+          "desc": "填写中国电信V2测试版手机号码"
+        },
+        {
+          "id": "PASSWORD_V2",
+          "name": "登录密码（V2）",
+          "val": "",
+          "type": "text",
+          "desc": "填写中国电信V2测试版服务密码"
+        },
+        {
+          "id": "DEVICE_ID_V2",
+          "name": "DeviceID（V2）",
+          "val": "",
+          "type": "text",
+          "desc": "填写网页验证绑定成功后，获取的16位设备ID，仅供V2测试版使用"
+        }
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/10000",
+      "icons": [
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10000.PNG",
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10000.PNG"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10000/10000_V2.js"
+    },
+    {
+      "id": "10000CkV3",
+      "name": "中国电信V3",
+      "desc": "双号码独立配置；自动识别16位/32位DeviceID并选择登录协议。每次执行自动登录、查询套餐并发送通知。单号码随便填一组，另一组可留空，切记手机号与id为绑定关系，不能拿A号码申请的id给B号码用，哪个号码申请的id就对应哪个号码。",
+      "keys": [
+        "telecom_v3_phone_a",
+        "telecom_v3_password_a",
+        "telecom_v3_deviceid_a",
+        "telecom_v3_phone_b",
+        "telecom_v3_password_b",
+        "telecom_v3_deviceid_b"
+      ],
+      "settings": [
+        {
+          "id": "telecom_v3_phone_a",
+          "name": "号码A - 手机号码",
+          "val": "",
+          "type": "text",
+          "desc": "填写第一个中国电信号码"
+        },
+        {
+          "id": "telecom_v3_password_a",
+          "name": "号码A - 服务密码",
+          "val": "",
+          "type": "text",
+          "desc": "填写号码A的电信服务密码"
+        },
+        {
+          "id": "telecom_v3_deviceid_a",
+          "name": "号码A - DeviceID",
+          "val": "",
+          "type": "text",
+          "desc": "填写号码A对应的16位或32位十六进制ID，自动识别登录协议"
+        },
+        {
+          "id": "telecom_v3_phone_b",
+          "name": "号码B - 手机号码",
+          "val": "",
+          "type": "text",
+          "desc": "第二个号码；单账号用户留空"
+        },
+        {
+          "id": "telecom_v3_password_b",
+          "name": "号码B - 服务密码",
+          "val": "",
+          "type": "text",
+          "desc": "填写号码B的电信服务密码；单账号用户留空"
+        },
+        {
+          "id": "telecom_v3_deviceid_b",
+          "name": "号码B - DeviceID",
+          "val": "",
+          "type": "text",
+          "desc": "填写号码B对应的16位或32位十六进制ID；单账号用户留空"
+        }
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/10000",
+      "icons": [
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10000.PNG",
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10000.PNG"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10000/10000_V3.js"
+    },
+    {
+      "id": "sfexpress",
+      "name": "顺丰速运",
+      "keys": [
+        "chavy_login_sfexpress"
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/sfexpress",
+      "icons": [
+        "https://raw.githubusercontent.com/Orz-3/mini/master/Alpha/sfexpress.png",
+        "https://raw.githubusercontent.com/Orz-3/mini/master/Color/sfexpress.png"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/sfexpress/sfexpress.js"
+    },
+    {
+      "id": "gasolinePrice",
+      "name": "最新油价",
+      "keys": [
+        "@gasolinePrice.location",
+        "@gasolinePrice.type",
+        "@gasolinePrice.isNotify",
+        "@gasolinePrice.isShowAll"
+      ],
+      "settings": [
+        {
+          "id": "@gasolinePrice.location",
+          "name": "省份",
+          "val": null,
+          "type": "text",
+          "autoGrow": false,
+          "rows": 1,
+          "desc": "如 江苏，北京"
+        },
+        {
+          "id": "@gasolinePrice.type",
+          "name": "油号",
+          "val": null,
+          "type": "text",
+          "autoGrow": false,
+          "rows": 1,
+          "desc": "只能填 92，95，98，0 四种"
+        },
+        {
+          "id": "@gasolinePrice.isNotify",
+          "name": "开启通知",
+          "val": true,
+          "type": "boolean",
+          "desc": "默认开启，目前修改无效"
+        }
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/youjia",
+      "icons": [
+        "https://cdn.jsdelivr.net/gh/zqzess/pichouse@master/pic/202309221616599.jpeg",
+        "https://cdn.jsdelivr.net/gh/zqzess/pichouse@master/pic/202309221616599.jpeg"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/youjia/zxyj.js"
+    },
+    {
+      "id": "ssq",
+      "name": "彩票综合",
+      "descs_html": [
+        "点此直达【<a href=\"https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/cpzh/cpzh.js\">脚本地址</a>】"
+      ],
+      "keys": [
+        "@ssq.ssq",
+        "@ssq.dlt",
+        "@ssq.3d",
+        "@ssq.qlc",
+        "@ssq.new"
+      ],
+      "settings": [
+        {
+          "id": "@ssq.ssq",
+          "name": "双色球",
+          "val": true,
+          "type": "boolean",
+          "desc": "打开即可查询双色球开奖结果"
+        },
+        {
+          "id": "@ssq.dlt",
+          "name": "大乐透",
+          "val": true,
+          "type": "boolean",
+          "desc": "打开即可查询大乐透开奖结果"
+        },
+        {
+          "id": "@ssq.3d",
+          "name": "福彩3D",
+          "val": true,
+          "type": "boolean",
+          "desc": "打开即可查询福彩3D开奖结果"
+        },
+        {
+          "id": "@ssq.qlc",
+          "name": "七乐彩",
+          "val": true,
+          "type": "boolean",
+          "desc": "打开则会只查询今日开奖的彩票"
+        },
+        {
+          "id": "@ssq.new",
+          "name": "仅查询当日开奖",
+          "val": true,
+          "type": "boolean",
+          "desc": "打开则会只查询今日开奖的彩票"
+        }
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/cpzh",
+      "icons": [
+        "https://raw.githubusercontent.com/evilbutcher/QuantumultX/master/picture/ssq_tran.png",
+        "https://raw.githubusercontent.com/58xinian/icon/master/Two_color_ball.png"
+      ],
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/cpzh/cpzh.js"
+    },
+    {
+      "id": "appStore",
+      "name": "App更新监控",
+      "desc": "分别填写APP名称、ID、地区、本地版本，空项自动跳过",
+      "keys": [
+        "app1_name",
+        "app1_id",
+        "app1_country",
+        "app1_localVer",
+        "app2_name",
+        "app2_id",
+        "app2_country",
+        "app2_localVer",
+        "app3_name",
+        "app3_id",
+        "app3_country",
+        "app3_localVer"
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/appmon",
+      "icons": [
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/appst.PNG",
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/appst.PNG"
+      ],
+      "script": "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/appmon/appmon.js",
+      "settings": [
+        {
+          "id": "app1_name",
+          "name": "APP1‑名称",
+          "type": "text",
+          "val": "Loon"
+        },
+        {
+          "id": "app1_id",
+          "name": "APP1‑AppID",
+          "type": "text",
+          "val": "1373567447"
+        },
+        {
+          "id": "app1_country",
+          "name": "APP1‑地区代码(例如CN/US/JP/HK)",
+          "type": "text",
+          "val": "US"
+        },
+        {
+          "id": "app1_localVer",
+          "name": "APP1‑本地版本",
+          "type": "text",
+          "val": "3.5.3"
+        },
+        {
+          "id": "app2_name",
+          "name": "APP2‑名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "id": "app2_id",
+          "name": "APP2‑AppID",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "id": "app2_country",
+          "name": "APP2‑地区代码(例如CN/US/JP/HK)",
+          "type": "text",
+          "val": "US"
+        },
+        {
+          "id": "app2_localVer",
+          "name": "APP2‑本地版本",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "id": "app3_name",
+          "name": "APP3‑名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "id": "app3_id",
+          "name": "APP3‑AppID",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "id": "app3_country",
+          "name": "APP3‑地区代码(例如CN/US/JP/HK)",
+          "type": "text",
+          "val": "US"
+        },
+        {
+          "id": "app3_localVer",
+          "name": "APP3‑本地版本",
+          "type": "text",
+          "val": ""
+        }
+      ]
+    },
+    {
+      "id": "dailyhotsongs",
+      "name": "多平台热歌榜",
+      "author": "ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/Music_All",
+      "icons": [
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/Music_All.PNG"
+      ],
+      "keys": [
+        "hotmusic_platforms",
+        "hotmusic_limit",
+        "hotmusic_douyin_type",
+        "hotmusic_deduplicate",
+        "hotmusic_open_url"
+      ],
+      "settings": [
+        {
+          "id": "hotmusic_platforms",
+          "name": "推送平台（可多选）",
+          "type": "checkboxes",
+          "val": [
+            "apple",
+            "qq",
+            "netease",
+            "douyin",
+            "qishui",
+            "spotify"
+          ],
+          "items": [
+            {
+              "key": "apple",
+              "label": "Apple Music"
+            },
+            {
+              "key": "qq",
+              "label": "QQ音乐"
+            },
+            {
+              "key": "netease",
+              "label": "网易云音乐"
+            },
+            {
+              "key": "douyin",
+              "label": "抖音音乐"
+            },
+            {
+              "key": "qishui",
+              "label": "汽水音乐"
+            },
+            {
+              "key": "spotify",
+              "label": "Spotify"
+            }
+          ]
+        },
+        {
+          "id": "hotmusic_limit",
+          "name": "每个榜单歌曲数量",
+          "type": "selects",
+          "val": "10",
+          "items": [
+            {
+              "key": "3",
+              "label": "3首"
+            },
+            {
+              "key": "5",
+              "label": "5首"
+            },
+            {
+              "key": "10",
+              "label": "10首"
+            }
+          ]
+        },
+        {
+          "id": "hotmusic_douyin_type",
+          "name": "抖音榜单类型",
+          "type": "selects",
+          "val": "hot",
+          "items": [
+            {
+              "key": "hot",
+              "label": "热歌榜"
+            },
+            {
+              "key": "soaring",
+              "label": "飙升榜"
+            }
+          ]
+        },
+        {
+          "id": "hotmusic_deduplicate",
+          "name": "跨平台重复歌曲筛选",
+          "type": "boolean",
+          "val": false
+        },
+        {
+          "id": "hotmusic_open_url",
+          "name": "点击通知跳转榜单",
+          "type": "boolean",
+          "val": false
+        }
+      ],
+      "scripts": [
+        {
+          "name": "运行每日热歌推送",
+          "script": "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/Music_All/Music_All.js"
+        }
+      ]
+    },
+    {
+      "id": "express_notice",
+      "name": "综合快递查询",
+      "keys": [
+        "express_tracks",
+        "express_api_key",
+        "express_notify_every_time",
+        "express_stop_signed",
+        "express_full_log"
+      ],
+      "settings": [
+        {
+          "id": "express_tracks",
+          "name": "快递单号管理",
+          "val": "",
+          "type": "textarea",
+          "placeholder": "JT2224505348926\nJD3335678900136#衣服\nSF12345678900|5678\nSF12345678900|1234#衣服",
+          "autoGrow": true,
+          "rows": 6,
+          "desc": "每行一个单号，需要手机号后四位时使用 单号|1234 格式。\n需要备注时使用的格式 #，例如：12345678900#衣服 \n需要备注且同时需要手机后四位时使用的格式 12345678900|1234#衣服"
+        },
+        {
+          "id": "express_api_key",
+          "name": "Tmini API 调用密钥",
+          "val": "",
+          "type": "text",
+          "desc": "填写 Tmini 后台申请的 API 令牌，请勿泄露"
+        },
+        {
+          "id": "express_notify_every_time",
+          "name": "每次查询都通知",
+          "val": false,
+          "type": "boolean",
+          "desc": "关闭时仅物流更新才通知。但一样消耗API令牌。"
+        },
+        {
+          "id": "express_stop_signed",
+          "name": "签收后自动停止",
+          "val": true,
+          "type": "boolean",
+          "desc": "签收后通知一次并停止追踪"
+        },
+        {
+          "id": "express_full_log",
+          "name": "显示完整物流轨迹",
+          "val": true,
+          "type": "boolean",
+          "desc": "开启后，运行日志中可显示完整的物流记录"
+        }
+      ],
+      "author": "ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/kdcx",
+      "script": "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/kdcx/kdcx.js",
+      "icons": [
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/kdcx.PNG"
+      ]
+    },
+    {
+      "id": "wsgw",
+      "name": "网上国网",
+      "keys": [
+        "sgcc_phone",
+        "sgcc_password",
+        "sgcc_sms_code",
+        "sgcc_account_index",
+        "sgcc_account_name",
+        "sgcc_month_range",
+        "sgcc_show_7days",
+        "sgcc_tier_thresholds"
+      ],
+      "descs_html": [
+        "第一次使用时先填写网上国网手机号和密码。保存后，运行一次或返回脚本运行一次，等待验证码下发，然后填入验证码区域在保存一次即可，如果登录不上请阅读脚本说明。",
+        "户号索引从 0 开始：0 为第一个户号，1 为第二个户号。",
+        "户号名称未备注时，默认显示脱敏户号。",
+        "月账单查询范围支持最近3个月6个月和当年全部，默认关闭；近 7 日用电默认开启。",
+        "阶梯档位阈值支持的格式 2041 或 2041,3121。"
+      ],
+      "settings": [
+        {
+          "id": "sgcc_phone",
+          "name": "手机号",
+          "val": "",
+          "type": "text",
+          "desc": "填写网上国网登录的手机号。"
+        },
+        {
+          "id": "sgcc_password",
+          "name": "登录密码",
+          "val": "",
+          "type": "text",
+          "desc": "填写网上国网的登录密码。"
+        },
+        {
+          "id": "sgcc_sms_code",
+          "name": "短信验证码",
+          "val": "",
+          "type": "text",
+          "desc": "收到短信后填写验证码并保存；没有待验证短信时留空。"
+        },
+        {
+          "id": "sgcc_account_index",
+          "name": "户号索引",
+          "val": "",
+          "type": "text",
+          "desc": "从 0 开始：0=第一个户号，1=第二个户号。默认 0。"
+        },
+        {
+          "id": "sgcc_account_name",
+          "name": "户号备注",
+          "val": "",
+          "type": "text",
+          "desc": "可填写家庭、父母家等备注；留空则显示脱敏户号。"
+        },
+        {
+          "id": "sgcc_month_range",
+          "name": "近期月账单显示范围，默认：关闭。",
+          "val": "0",
+          "type": "selects",
+          "items": [
+            {
+              "key": "0",
+              "label": "关闭"
+            },
+            {
+              "key": "3",
+              "label": "最近3个月"
+            },
+            {
+              "key": "6",
+              "label": "最近6个月"
+            },
+            {
+              "key": "all",
+              "label": "全部"
+            }
+          ],
+          "desc": "仅控制日志中月账单明细的显示范围。"
+        },
+        {
+          "id": "sgcc_show_7days",
+          "name": "近7日用电显示",
+          "val": true,
+          "type": "boolean",
+          "desc": "开启后显示接口已返回的近7日用电数据。"
+        },
+        {
+          "id": "sgcc_tier_thresholds",
+          "name": "阶梯档位阈值",
+          "val": "",
+          "type": "text",
+          "placeholder": "2041,3121",
+          "desc": "支持填写一个阈值（如 2041）或两个阈值（如 2041,3121）；当前版本不用于估算接口未返回的数据。"
+        }
+      ],
+      "author": "@ways0210",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/wsgw",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/wsgw/wsgw.js",
+      "icons": [
+        "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/wsgw.PNG"
+      ]
+    },
+    {
+      "id": "douban.weekly.best",
+      "name": "豆瓣榜单",
+      "author": "@ways0210",
+      "icon": "https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/douban.PNG",
+      "repo": "https://github.com/ways0210/Loon-Js/tree/master/js/douban",
+      "script": "https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/douban/douban_weekly.js",
+      "keys": [
+        "douban_charts",
+        "douban_notify_every_time"
+      ],
+      "settings": [
+        {
+          "id": "douban_charts",
+          "name": "榜单选择（可多选）",
+          "val": [
+            "weekly_movie",
+            "weekly_tv_chinese",
+            "weekly_tv_global",
+            "weekly_show_chinese",
+            "weekly_show_global",
+            "hot_tv_chinese",
+            "hot_tv_american",
+            "hot_show"
+          ],
+          "type": "checkboxes",
+          "items": [
+            {
+              "key": "weekly_tv_chinese",
+              "label": "口碑榜-华语剧集"
+            },
+            {
+              "key": "weekly_tv_global",
+              "label": "口碑榜-海外剧集"
+            },
+            {
+              "key": "weekly_show_chinese",
+              "label": "口碑榜-内地综艺"
+            },
+            {
+              "key": "weekly_show_global",
+              "label": "口碑榜-海外综艺"
+            },
+            {
+              "key": "weekly_movie",
+              "label": "口碑榜-电影"
+            },
+            {
+              "key": "hot_tv_american",
+              "label": "热播榜-美剧"
+            },
+            {
+              "key": "hot_show",
+              "label": "热播榜-综艺"
+            },
+            {
+              "key": "hot_tv_chinese",
+              "label": "热播榜-华语剧集"
+            }
+          ],
+          "desc": "按豆瓣实际榜单前10名获取数据。每个榜单独立判断更新并独立通知，不建议超过两组。"
+        },
+        {
+          "id": "douban_notify_every_time",
+          "name": "每次运行都发送通知",
+          "val": false,
+          "type": "boolean",
+          "desc": "开启：每次运行都推送每个所选榜单的第1名。关闭：仅榜单更新后通知；首次运行只建立更新时间基准。无论是否更新，日志都会显示本次获取的榜单前10名。"
+        }
+      ]
+    }
+  ]
+}

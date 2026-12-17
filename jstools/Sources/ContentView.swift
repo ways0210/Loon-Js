@@ -412,7 +412,6 @@ struct EditorScreen: View {
     @StateObject private var holder = EditorHolder()
     @State private var showOutput = false
     @State private var copied = false
-    @State private var keyboardHeight: CGFloat = 0
     @AppStorage("themeMode") private var themeMode = "auto"
 
     private let symbols: [(String, String)] = [
@@ -426,73 +425,77 @@ struct EditorScreen: View {
     ]
 
     var body: some View {
-        VStack(spacing: 0) {
-            WebViewBox(controller: holder.controller)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            if showOutput {
-                outputPanel
-            }
-
-            symbolBar
-        }
-        .padding(.bottom, keyboardHeight)
-        .ignoresSafeArea(.keyboard, edges: .bottom)
-        .navigationTitle(file.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button {
-                    withAnimation(.easeInOut(duration: 0.2)) { showOutput.toggle() }
-                } label: {
-                    Image(systemName: showOutput ? "terminal.fill" : "terminal")
-                }
-            }
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Menu {
-                    Picker("配色", selection: $themeMode) {
-                        Text("跟随系统").tag("auto")
-                        Text("浅色").tag("light")
-                        Text("深色").tag("dark")
+        WebViewBox(controller: holder.controller)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) {
+                    if showOutput {
+                        outputPanel
                     }
-                } label: {
-                    Image(systemName: themeMode == "dark" ? "moon.fill" : (themeMode == "light" ? "sun.max.fill" : "circle.lefthalf.filled"))
+                    symbolBar
                 }
             }
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button(action: runScript) {
-                    Image(systemName: "play.fill")
+            .navigationTitle(file.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button {
+                        if showOutput {
+                            withAnimation(.easeInOut(duration: 0.2)) { showOutput = false }
+                        } else {
+                            holder.controller.dismissKeyboard()
+                            withAnimation(.easeInOut(duration: 0.2)) { showOutput = true }
+                        }
+                    } label: {
+                        Image(systemName: showOutput ? "terminal.fill" : "terminal")
+                    }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Menu {
+                        Picker("配色", selection: $themeMode) {
+                            Text("跟随系统").tag("auto")
+                            Text("浅色").tag("light")
+                            Text("深色").tag("dark")
+                        }
+                    } label: {
+                        Image(systemName: themeMode == "dark" ? "moon.fill" : (themeMode == "light" ? "sun.max.fill" : "circle.lefthalf.filled"))
+                    }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: runScript) {
+                        Image(systemName: "play.fill")
+                    }
                 }
             }
-        }
-        .onAppear {
-            holder.controller.load(code: store.read(file.url))
-            holder.controller.setThemeMode(themeMode)
-        }
-        .onDisappear {
-            saveOnly()
-        }
-        .onChange(of: themeMode) { newValue in
-            holder.controller.setThemeMode(newValue)
-        }
-        .onChange(of: keyboardHeight) { _ in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                holder.controller.refreshLayout()
+            .onAppear {
+                holder.controller.load(code: store.read(file.url))
+                holder.controller.setThemeMode(themeMode)
             }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
-            updateKeyboard(note)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-            withAnimation(.easeOut(duration: 0.22)) { keyboardHeight = 0 }
-        }
+            .onDisappear {
+                saveOnly()
+            }
+            .onChange(of: themeMode) { newValue in
+                holder.controller.setThemeMode(newValue)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
+                let height = keyboardHeight(from: note)
+                if height > 60 && showOutput {
+                    withAnimation(.easeOut(duration: 0.18)) { showOutput = false }
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+                    holder.controller.refreshLayout()
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+                    holder.controller.refreshLayout()
+                }
+            }
     }
 
-    private func updateKeyboard(_ note: Notification) {
-        guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
-        let screenHeight = UIScreen.main.bounds.height
-        let height = max(0, screenHeight - frame.origin.y)
-        withAnimation(.easeOut(duration: 0.22)) { keyboardHeight = height }
+    private func keyboardHeight(from note: Notification) -> CGFloat {
+        guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return 0 }
+        return max(0, UIScreen.main.bounds.height - frame.origin.y)
     }
 
     private var symbolBar: some View {
@@ -561,6 +564,7 @@ struct EditorScreen: View {
     }
 
     private func runScript() {
+        holder.controller.dismissKeyboard()
         holder.controller.getCode { code in
             store.write(code, to: file.url)
             withAnimation(.easeInOut(duration: 0.2)) { showOutput = true }

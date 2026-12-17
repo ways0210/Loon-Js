@@ -58,6 +58,11 @@ final class EditorController: NSObject, WKNavigationDelegate {
         webView.evaluateJavaScript("refreshLayout();", completionHandler: nil)
     }
 
+    func dismissKeyboard() {
+        webView.endEditing(true)
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+
     func gotoLine(_ line: Int) {
         webView.evaluateJavaScript("gotoLine(\(line));", completionHandler: nil)
     }

@@ -35,27 +35,32 @@ final class ScriptStore: ObservableObject {
     }
 
     @discardableResult
-    func create(name: String, content: String = "// 新脚本\n") -> URL {
-        let base = (name as NSString).deletingPathExtension.isEmpty ? "未命名" : (name as NSString).deletingPathExtension
-        var candidate = dir.appendingPathComponent(base + ".js")
+    func create(name: String) -> ScriptFile? {
+        var clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if clean.isEmpty { clean = "未命名" }
+        if (clean as NSString).pathExtension.isEmpty { clean += ".js" }
+        let stem = (clean as NSString).deletingPathExtension
+        let ext = (clean as NSString).pathExtension
+        var candidate = dir.appendingPathComponent(clean)
         var i = 1
         while FileManager.default.fileExists(atPath: candidate.path) {
-            candidate = dir.appendingPathComponent("\(base)_\(i).js")
+            candidate = dir.appendingPathComponent("\(stem)_\(i).\(ext)")
             i += 1
         }
-        try? content.write(to: candidate, atomically: true, encoding: .utf8)
+        let starter = "// " + stem + "\n\nconsole.log(\"你好\");\n\n"
+        try? starter.write(to: candidate, atomically: true, encoding: .utf8)
         reload()
-        return candidate
+        return files.first(where: { $0.url.lastPathComponent == candidate.lastPathComponent })
     }
 
     @discardableResult
-    func importFile(name: String, content: String) -> URL {
+    func importFile(name: String, content: String) -> ScriptFile? {
         var clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if clean.isEmpty { clean = "导入脚本" }
         if (clean as NSString).pathExtension.isEmpty { clean += ".js" }
-        var candidate = dir.appendingPathComponent(clean)
         let stem = (clean as NSString).deletingPathExtension
         let ext = (clean as NSString).pathExtension
+        var candidate = dir.appendingPathComponent(clean)
         var i = 1
         while FileManager.default.fileExists(atPath: candidate.path) {
             candidate = dir.appendingPathComponent("\(stem)_\(i).\(ext)")
@@ -63,7 +68,7 @@ final class ScriptStore: ObservableObject {
         }
         try? content.write(to: candidate, atomically: true, encoding: .utf8)
         reload()
-        return candidate
+        return files.first(where: { $0.url.lastPathComponent == candidate.lastPathComponent })
     }
 
     func delete(_ file: ScriptFile) {

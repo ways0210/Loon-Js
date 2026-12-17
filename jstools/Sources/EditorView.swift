@@ -14,7 +14,9 @@ final class EditorController: NSObject, WKNavigationDelegate {
         super.init()
         webView.navigationDelegate = self
         webView.isOpaque = false
-        webView.backgroundColor = UIColor(red: 0.13, green: 0.13, blue: 0.13, alpha: 1)
+        webView.backgroundColor = .clear
+        webView.scrollView.backgroundColor = .clear
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.scrollView.keyboardDismissMode = .interactive
         if let url = Bundle.main.url(forResource: "editor", withExtension: "html") {
             webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
@@ -46,6 +48,10 @@ final class EditorController: NSObject, WKNavigationDelegate {
 
     func insert(_ text: String) {
         webView.evaluateJavaScript("insertText(\(Self.jsQuote(text)));", completionHandler: nil)
+    }
+
+    func setThemeMode(_ mode: String) {
+        webView.evaluateJavaScript("setThemeMode(\(Self.jsQuote(mode)));", completionHandler: nil)
     }
 
     func gotoLine(_ line: Int) {

@@ -6,12 +6,15 @@
 <link rel="stylesheet" href="codemirror.min.css">
 <link rel="stylesheet" href="material-darker.min.css">
 <style>
-  html, body { margin:0; padding:0; height:100%; background:#212121; }
-  .CodeMirror { height:100%; font-size:15px; line-height:1.5; }
-  .CodeMirror-gutters { background:#1b1b1b; border-right:1px solid #2c2c2c; }
-  .CodeMirror-linenumber { color:#6b6b6b; }
-  .CodeMirror-cursor { border-left:2px solid #4ec9b0; }
-  .CodeMirror-selected { background:#37474f !important; }
+  html, body { margin:0; padding:0; height:100%; background:#ffffff; -webkit-text-size-adjust:100%; }
+  body.dark { background:#212121; }
+  .CodeMirror { height:100%; font-size:15px; line-height:1.55; }
+  .CodeMirror-gutters { border-right:1px solid #eeeeee; }
+  body.dark .CodeMirror-gutters { background:#1b1b1b; border-right:1px solid #2c2c2c; }
+  body.dark .CodeMirror-linenumber { color:#6b6b6b; }
+  body.dark .CodeMirror-cursor { border-left:2px solid #4ec9b0; }
+  body.dark .CodeMirror-selected { background:#37474f !important; }
+  .CodeMirror-lines { padding-top:6px; padding-bottom:60px; }
 </style>
 </head>
 <body>
@@ -20,10 +23,13 @@
 <script src="closebrackets.min.js"></script>
 <script src="matchbrackets.min.js"></script>
 <script>
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  var themeMode = 'auto';
+
   var editor = CodeMirror(document.body, {
     value: "",
     mode: { name: "javascript", json: true },
-    theme: "material-darker",
+    theme: "default",
     lineNumbers: true,
     lineWrapping: true,
     indentUnit: 2,
@@ -34,9 +40,33 @@
     viewportMargin: 20
   });
 
+  function isDark() {
+    if (themeMode === 'dark') return true;
+    if (themeMode === 'light') return false;
+    return mq.matches;
+  }
+
+  function applyTheme() {
+    var dark = isDark();
+    document.body.classList.toggle('dark', dark);
+    document.documentElement.style.background = dark ? '#212121' : '#ffffff';
+    document.body.style.background = dark ? '#212121' : '#ffffff';
+    editor.setOption('theme', dark ? 'material-darker' : 'default');
+    editor.refresh();
+  }
+
+  function setThemeMode(m) {
+    themeMode = m || 'auto';
+    applyTheme();
+  }
+
+  if (mq.addEventListener) { mq.addEventListener('change', applyTheme); }
+  else if (mq.addListener) { mq.addListener(applyTheme); }
+
   function setCode(s) {
     editor.setValue(s || "");
     editor.setCursor(editor.lineCount(), 0);
+    applyTheme();
   }
   function getCode() { return editor.getValue(); }
   function insertText(s) {
@@ -49,6 +79,8 @@
     editor.scrollIntoView({ line: n - 1, ch: 0 }, 120);
     editor.focus();
   }
+
+  applyTheme();
   editor.focus();
 </script>
 </body>

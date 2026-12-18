@@ -181,44 +181,17 @@ private func handleImport(_ result: Result<[URL], Error>) {
             return
         }
 
-        let accessed = url.startAccessingSecurityScopedResource()
+        let hasAccess = url.startAccessingSecurityScopedResource()
         defer {
-            if accessed {
+            if hasAccess {
                 url.stopAccessingSecurityScopedResource()
             }
         }
 
         do {
-            var coordinatedData: Data?
-            var readError: Error?
-            var coordinationError: NSError?
-
-            let coordinator = NSFileCoordinator()
-            coordinator.coordinate(
-                readingItemAt: url,
-                options: [],
-                error: &coordinationError
-            ) { coordinatedURL in
-                do {
-                    coordinatedData = try Data(contentsOf: coordinatedURL)
-                } catch {
-                    readError = error
-                }
-            }
-
-            if let error = coordinationError ?? readError {
-                throw error
-            }
-
-            guard let data = coordinatedData else {
-                throw NSError(
-                    domain: "JSTools.FileImport",
-                    code: 1,
-                    userInfo: [
-                        NSLocalizedDescriptionKey: "文件读取后没有返回数据"
-                    ]
-                )
-            }
+            // fileImporter 返回的 URL 可能来自「文件」App 或云盘提供者。
+            // 在安全作用域有效期间直接读取，避免额外协调流程导致回调卡住。
+            let data = try Data(contentsOf: url)
 
             guard let text = String(data: data, encoding: .utf8) else {
                 throw NSError(
@@ -235,21 +208,18 @@ private func handleImport(_ result: Result<[URL], Error>) {
                 content: text
             )
 
-            pendingFile = imported
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                openPending()
-            }
+            // 文件已保存后直接打开，避免 pendingFile 延迟状态导致页面没有跳转。
+            openFile = imported
 
         } catch {
             alertMessage = AlertMessage(
-                text: "文件导入失败：\(error.localizedDescription)"
+                text: "文件导入失败：\\(error.localizedDescription)"
             )
         }
 
     case .failure(let error):
         alertMessage = AlertMessage(
-            text: "文件选择失败：\(error.localizedDescription)"
+            text: "文件选择失败：\\(error.localizedDescription)"
         )
     }
 }

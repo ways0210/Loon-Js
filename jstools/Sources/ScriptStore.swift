@@ -53,53 +53,41 @@ final class ScriptStore: ObservableObject {
         return files.first(where: { $0.url.lastPathComponent == candidate.lastPathComponent })
     }
 
-    @discardableResult
-    func importFile(name: String, content: String) -> ScriptFile? {
-        var clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if clean.isEmpty { clean = "导入脚本" }
-        if (clean as NSString).pathExtension.isEmpty { clean += ".js" }
-        let stem = (clean as NSString).deletingPathExtension
-        let ext = (clean as NSString).pathExtension
-        var candidate = dir.appendingPathComponent(clean)
-        var i = 1
-        while FileManager.default.fileExists(atPath: candidate.path) {
-            candidate = dir.appendingPathComponent("\(stem)_\(i).\(ext)")
-            i += 1
-        }
-        try? content.write(to: candidate, atomically: true, encoding: .utf8)
-        reload()
-        return files.first(where: { $0.url.lastPathComponent == candidate.lastPathComponent })
+ @discardableResult
+func importFile(name: String, content: String) -> ScriptFile? {
+    try? importFileChecked(name: name, content: content)
+}
+
+@discardableResult
+func importFileChecked(name: String, content: String) throws -> ScriptFile {
+    var clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    if clean.isEmpty { clean = "导入脚本" }
+    if (clean as NSString).pathExtension.isEmpty { clean += ".js" }
+
+    let stem = (clean as NSString).deletingPathExtension
+    let ext = (clean as NSString).pathExtension
+    var candidate = dir.appendingPathComponent(clean)
+    var i = 1
+
+    while FileManager.default.fileExists(atPath: candidate.path) {
+        candidate = dir.appendingPathComponent("\(stem)_\(i).\(ext)")
+        i += 1
     }
 
-    func deleteAll() {
-        for file in files {
-            try? FileManager.default.removeItem(at: file.url)
-        }
-        reload()
+    try content.write(to: candidate, atomically: true, encoding: .utf8)
+    reload()
+
+    guard let imported = files.first(where: {
+        $0.url.lastPathComponent == candidate.lastPathComponent
+    }) else {
+        throw NSError(
+            domain: "JSTools.FileImport",
+            code: 3,
+            userInfo: [
+                NSLocalizedDescriptionKey: "文件已写入，但未能加入脚本列表"
+            ]
+        )
     }
 
-    func delete(_ file: ScriptFile) {
-        try? FileManager.default.removeItem(at: file.url)
-        reload()
-    }
-
-    @discardableResult
-    func rename(_ file: ScriptFile, to newName: String) -> ScriptFile? {
-        var clean = newName.trimmingCharacters(in: .whitespacesAndNewlines)
-        if clean.isEmpty { return file }
-        if (clean as NSString).pathExtension.isEmpty { clean += ".js" }
-        let stem = (clean as NSString).deletingPathExtension
-        let ext = (clean as NSString).pathExtension
-        var dest = dir.appendingPathComponent(clean)
-        var i = 1
-        while FileManager.default.fileExists(atPath: dest.path) && dest.lastPathComponent != file.url.lastPathComponent {
-            dest = dir.appendingPathComponent("\(stem)_\(i).\(ext)")
-            i += 1
-        }
-        if dest.lastPathComponent != file.url.lastPathComponent {
-            try? FileManager.default.moveItem(at: file.url, to: dest)
-        }
-        reload()
-        return files.first(where: { $0.url.lastPathComponent == dest.lastPathComponent })
-    }
+    return imported
 }

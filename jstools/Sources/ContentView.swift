@@ -213,13 +213,13 @@ private func handleImport(_ result: Result<[URL], Error>) {
 
         } catch {
             alertMessage = AlertMessage(
-                text: "文件导入失败：\\(error.localizedDescription)"
+                text: "文件导入失败：\(error.localizedDescription)"
             )
         }
 
     case .failure(let error):
         alertMessage = AlertMessage(
-            text: "文件选择失败：\\(error.localizedDescription)"
+            text: "文件选择失败：\(error.localizedDescription)"
         )
     }
 }

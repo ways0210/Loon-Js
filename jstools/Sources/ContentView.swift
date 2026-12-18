@@ -16,125 +16,138 @@ struct ContentView: View {
 
     var body: some View {
         NavigationView {
-            List {
-                if store.files.isEmpty {
-                    Text("还没有脚本\n点右上角「+」新建，或从链接、文件中导入")
-                        .foregroundColor(.secondary)
-                        .font(.footnote)
-                        .padding(.vertical, 8)
-                }
-                ForEach(store.files) { file in
-                    Button {
-                        openFile = file
-                    } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: "doc.text")
-                                .foregroundColor(.accentColor)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(file.name)
-                                    .font(.body)
-                                    .foregroundColor(.primary)
-                                Text(footprint(file))
-                                    .font(.caption2)
-                                    .foregroundColor(.secondary)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        Button {
-                            sheet = .share(file.url)
-                        } label: {
-                            Label("分享 / 导出", systemImage: "square.and.arrow.up")
-                        }
-                        Button {
-                            sheet = .rename(file)
-                        } label: {
-                            Label("重命名", systemImage: "pencil")
-                        }
-                        Button(role: .destructive) {
-                            store.delete(file)
-                        } label: {
-                            Label("删除", systemImage: "trash")
-                        }
+            scriptList
+                .listStyle(.insetGrouped)
+                .navigationTitle("脚本")
+                .background(hiddenLink)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        addMenu
                     }
                 }
-                .onDelete { indexSet in
-                    let victims = indexSet.map { store.files[$0] }
-                    victims.forEach { store.delete($0) }
+                .sheet(item: $sheet, onDismiss: openPending) { kind in
+                    sheetContent(for: kind)
                 }
-            }
-            .listStyle(.insetGrouped)
-            .navigationTitle("脚本")
-            .background(hiddenLink)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Menu {
-                        Button {
-                            sheet = .newScript
-                        } label: {
-                            Label("新建脚本", systemImage: "square.and.pencil")
-                        }
-                        Button {
-                            sheet = .urlImport
-                        } label: {
-                            Label("从链接导入", systemImage: "link")
-                        }
-                        Button {
-                            showImporter = true
-                        } label: {
-                            Label("从文件导入", systemImage: "folder")
-                        }
-                        Divider()
-                        Button(role: .destructive) {
-                            showDeleteAll = true
-                        } label: {
-                            Label("删除全部脚本", systemImage: "trash")
-                        }
-                    } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title3)
-                    }
+                .fileImporter(
+                    isPresented: $showImporter,
+                    allowedContentTypes: allowedTypes,
+                    allowsMultipleSelection: false
+                ) { result in
+                    handleImport(result)
                 }
-            }
-            .sheet(item: $sheet, onDismiss: openPending) { kind in
-                switch kind {
-                case .newScript:
-                    NewScriptSheet { name in
-                        pendingFile = store.create(name: name)
-                    }
-                case .urlImport:
-                    ImportURLSheet { name, content in
-                        pendingFile = store.importFile(name: name, content: content)
-                    }
-                case .share(let url):
-                    ShareSheet(items: [url])
-                case .rename(let file):
-                    RenameSheet(original: file.name) { newName in
-                        store.rename(file, to: newName)
-                    }
+                .alert(item: $alertMessage) { msg in
+                    Alert(title: Text("提示"), message: Text(msg.text), dismissButton: .default(Text("好")))
                 }
-            }
-            .fileImporter(
-                isPresented: $showImporter,
-                allowedContentTypes: allowedTypes,
-                allowsMultipleSelection: false
-            ) { result in
-                handleImport(result)
-            }
-            .alert(item: $alertMessage) { msg in
-                Alert(title: Text("提示"), message: Text(msg.text), dismissButton: .default(Text("好")))
-            }
-            .confirmationDialog("确定删除全部脚本吗？删掉就找不回来了", isPresented: $showDeleteAll, titleVisibility: .visible) {
-                Button("全部删除", role: .destructive) { store.deleteAll() }
-                Button("取消", role: .cancel) { }
-            }
+                .confirmationDialog("确定删除全部脚本吗？删掉就找不回来了", isPresented: $showDeleteAll, titleVisibility: .visible) {
+                    Button("全部删除", role: .destructive) { store.deleteAll() }
+                    Button("取消", role: .cancel) { }
+                }
         }
         .navigationViewStyle(.stack)
+    }
+
+    private var scriptList: some View {
+        List {
+            if store.files.isEmpty {
+                Text("还没有脚本\\n点右上角「+」新建，或从链接、文件中导入")
+                    .foregroundColor(.secondary)
+                    .font(.footnote)
+                    .padding(.vertical, 8)
+            }
+            ForEach(store.files) { file in
+                Button {
+                    openFile = file
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "doc.text")
+                            .foregroundColor(.accentColor)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(file.name)
+                                .font(.body)
+                                .foregroundColor(.primary)
+                            Text(footprint(file))
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .buttonStyle(.plain)
+                .contextMenu {
+                    Button {
+                        sheet = .share(file.url)
+                    } label: {
+                        Label("分享 / 导出", systemImage: "square.and.arrow.up")
+                    }
+                    Button {
+                        sheet = .rename(file)
+                    } label: {
+                        Label("重命名", systemImage: "pencil")
+                    }
+                    Button(role: .destructive) {
+                        store.delete(file)
+                    } label: {
+                        Label("删除", systemImage: "trash")
+                    }
+                }
+            }
+            .onDelete { indexSet in
+                let victims = indexSet.map { store.files[$0] }
+                victims.forEach { store.delete($0) }
+            }
+        }
+    }
+
+    private var addMenu: some View {
+        Menu {
+            Button {
+                sheet = .newScript
+            } label: {
+                Label("新建脚本", systemImage: "square.and.pencil")
+            }
+            Button {
+                sheet = .urlImport
+            } label: {
+                Label("从链接导入", systemImage: "link")
+            }
+            Button {
+                showImporter = true
+            } label: {
+                Label("从文件导入", systemImage: "folder")
+            }
+            Divider()
+            Button(role: .destructive) {
+                showDeleteAll = true
+            } label: {
+                Label("删除全部脚本", systemImage: "trash")
+            }
+        } label: {
+            Image(systemName: "plus.circle.fill")
+                .font(.title3)
+        }
+    }
+
+    @ViewBuilder
+    private func sheetContent(for kind: SheetKind) -> some View {
+        switch kind {
+        case .newScript:
+            NewScriptSheet { name in
+                pendingFile = store.create(name: name)
+            }
+        case .urlImport:
+            ImportURLSheet { name, content in
+                pendingFile = store.importFile(name: name, content: content)
+            }
+        case .share(let url):
+            ShareSheet(items: [url])
+        case .rename(let file):
+            RenameSheet(original: file.name) { newName in
+                store.rename(file, to: newName)
+            }
+        }
     }
 
     private var hiddenLink: some View {

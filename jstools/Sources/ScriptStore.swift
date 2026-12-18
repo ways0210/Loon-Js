@@ -91,4 +91,33 @@ func importFileChecked(name: String, content: String) throws -> ScriptFile {
 
     return imported
  }
+    func delete(_ file: ScriptFile) {
+        try? FileManager.default.removeItem(at: file.url)
+        reload()
+    }
+
+    func deleteAll() {
+        for file in files {
+            try? FileManager.default.removeItem(at: file.url)
+        }
+        reload()
+    }
+
+    func rename(_ file: ScriptFile, to newName: String) {
+        var clean = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { return }
+        if (clean as NSString).pathExtension.isEmpty {
+            clean += "." + file.url.pathExtension
+        }
+        let destination = dir.appendingPathComponent(clean)
+        guard destination != file.url,
+              !FileManager.default.fileExists(atPath: destination.path) else { return }
+        do {
+            try FileManager.default.moveItem(at: file.url, to: destination)
+            reload()
+        } catch {
+            print("重命名失败：\\(error.localizedDescription)")
+        }
+    }
+
 }

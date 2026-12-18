@@ -173,21 +173,84 @@ struct ContentView: View {
         return "\(lines) 行 · \(text.count) 字符"
     }
 
-    private func handleImport(_ result: Result<[URL], Error>) {
-        switch result {
-        case .success(let urls):
-            guard let url = urls.first else { return }
-            let accessed = url.startAccessingSecurityScopedResource()
-            defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-            if let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8) {
-                pendingFile = store.importFile(name: url.lastPathComponent, content: text)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { openPending() }
-            } else {
-                alertMessage = AlertMessage(text: "文件读不出来，可能不是纯文本的 .js 文件")
-            }
-        case .failure(let error):
-            alertMessage = AlertMessage(text: "导入失败：\(error.localizedDescription)")
+private func handleImport(_ result: Result<[URL], Error>) {
+    switch result {
+    case .success(let urls):
+        guard let url = urls.first else {
+            alertMessage = AlertMessage(text: "没有选择文件")
+            return
         }
+
+        let accessed = url.startAccessingSecurityScopedResource()
+        defer {
+            if accessed {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        do {
+            var coordinatedData: Data?
+            var readError: Error?
+            var coordinationError: NSError?
+
+            let coordinator = NSFileCoordinator()
+            coordinator.coordinate(
+                readingItemAt: url,
+                options: [],
+                error: &coordinationError
+            ) { coordinatedURL in
+                do {
+                    coordinatedData = try Data(contentsOf: coordinatedURL)
+                } catch {
+                    readError = error
+                }
+            }
+
+            if let error = coordinationError ?? readError {
+                throw error
+            }
+
+            guard let data = coordinatedData else {
+                throw NSError(
+                    domain: "JSTools.FileImport",
+                    code: 1,
+                    userInfo: [
+                        NSLocalizedDescriptionKey: "文件读取后没有返回数据"
+                    ]
+                )
+            }
+
+            guard let text = String(data: data, encoding: .utf8) else {
+                throw NSError(
+                    domain: "JSTools.FileImport",
+                    code: 2,
+                    userInfo: [
+                        NSLocalizedDescriptionKey: "文件不是有效的 UTF-8 文本，无法作为 JS 脚本导入"
+                    ]
+                )
+            }
+
+            let imported = try store.importFileChecked(
+                name: url.lastPathComponent,
+                content: text
+            )
+
+            pendingFile = imported
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                openPending()
+            }
+
+        } catch {
+            alertMessage = AlertMessage(
+                text: "文件导入失败：\(error.localizedDescription)"
+            )
+        }
+
+    case .failure(let error):
+        alertMessage = AlertMessage(
+            text: "文件选择失败：\(error.localizedDescription)"
+        )
     }
 }
 

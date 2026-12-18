@@ -694,4 +694,5 @@ struct EditorScreen: View {
             store.write(code, to: file.url)
         }
     }
+  }
 }

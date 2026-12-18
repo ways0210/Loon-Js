@@ -90,4 +90,5 @@ func importFileChecked(name: String, content: String) throws -> ScriptFile {
     }
 
     return imported
+ }
 }

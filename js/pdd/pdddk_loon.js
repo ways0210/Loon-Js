@@ -5,7 +5,7 @@
 [版本]：Loon 适配版 1.0.0
 
 [Loon Script]
-http-request ^https?:\/\/(m\\.pinduoduo\\.net|api\\.pinduoduo\\.com|mobile\\.yangkeduo\\.com)\/ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/pdd/pdddk_loon.js,tag=拼多多CK获取,timeout=10,enable=true
+http-request ^https?:\/\/(m\.pinduoduo\.net|api\.pinduoduo\.com|mobile\.yangkeduo\.com)\/ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/pdd/pdddk_loon.js,tag=拼多多CK获取,timeout=10,enable=true
 cron "0 8 * * *" script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/pdd/pdddk_loon.js,tag=拼多多每日打卡,timeout=300,enable=true
 
 [MITM]

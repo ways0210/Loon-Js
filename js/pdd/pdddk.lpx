@@ -2,6 +2,7 @@
 #!desc = 自动获取拼多多打卡 CK，并每天查询状态、完成打卡
 #!author = ways0210
 #!homepage = https://github.com/ways0210/Loon-Js
+#!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/pdd.PNG
 #!tag = 拼多多,签到
 
 [Script]

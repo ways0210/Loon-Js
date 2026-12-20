@@ -1,5 +1,5 @@
 /*!
- * @name 聚合音源
+ * @name 聚合音源 V2.0
  * @description 第二批独立合集：HYWmusic、HelloWorld、聆澜赞助版、星海、回避聚合、墨澜、屿溪、裤佬SVIP、长青SVIP
  * @version 2.0 2026.12.20
  * @author ways0210

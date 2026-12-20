@@ -1,7 +1,7 @@
 /*!
  * @name 聚合音源
  * @description 星海、HelloWorld、宇宙、安妮、星尘、栖弦、墨澜、HYWmusic、全豆要、融合
- * @version V1.0 2026.12.20
+ * @version 1.0 2026.12.20
  * @author ways0210
  *
  * 将仓库 js/yinyuan 内 10 套 LX Music 音源整合为单文件。

@@ -1,5 +1,5 @@
 /*!
- * @name 聚合音源
+ * @name 聚合音源 V1.0
  * @description 星海、HelloWorld、宇宙、安妮、星尘、栖弦、墨澜、HYWmusic、全豆要、融合
  * @version 1.0 2026.12.20
  * @author ways0210

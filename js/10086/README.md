@@ -19,3 +19,12 @@ https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/10086.js
 ```
 
 ————————————————————————--
+# 签到有礼  
+插件订阅  
+```properties
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.lpx
+```
+# 签到脚本  
+```properties
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js
+```

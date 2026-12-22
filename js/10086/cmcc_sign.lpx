@@ -1,24 +1,18 @@
 #!name=中国移动签到
 #!desc=中国移动签到有礼，自动获取会话、每日签到及领取可领取奖励。
-#!author=TG@ZenMoFiShi
+#!author=@ZenMoFiShi @ways0210
 #!version=1.0.0
 #!icon=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/icon/10086.PNG
 #!homepage=https://github.com/ways0210/Loon-Js
 
 [Script]
 http-request ^https:\/\/wx\.10086\.cn\/qwhdhub\/api\/mark\/ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js, requires-body=false, timeout=60, tag=移动签到-活动请求
-
 http-response ^https:\/\/wx\.10086\.cn\/qwhdmark\/ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js, requires-body=true, timeout=60, tag=移动签到-活动会话
-
 http-request ^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js, requires-body=true, timeout=60, tag=移动签到-登录请求
-
 http-response ^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js, requires-body=true, timeout=60, tag=移动签到-登录响应
-
 http-request ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js, requires-body=true, timeout=60, tag=移动签到-自动登录模板
-
 http-response ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js, requires-body=true, timeout=60, tag=移动签到-自动登录响应
 
-cron "5 8 * * *" script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js, timeout=180, tag=中国移动签到, enable=true
 
 [MITM]
 hostname = wx.10086.cn, client.app.coc.10086.cn

@@ -18,6 +18,62 @@
 hostname = wx.10086.cn, client.app.coc.10086.cn
 */
 
+// ===== Loon 兼容层 =====
+var $prefs = {
+    valueForKey: function (key) {
+        return $persistentStore.read(key);
+    },
+    setValueForKey: function (value, key) {
+        return $persistentStore.write(value, key);
+    }
+};
+
+function $notify(title, subtitle, body) {
+    $notification.post(
+        title || "",
+        subtitle || "",
+        body || ""
+    );
+}
+
+var $task = {
+    fetch: function (options) {
+        return new Promise(function (resolve, reject) {
+            var method = String(options.method || "GET").toUpperCase();
+            var request = {
+                url: options.url,
+                headers: options.headers || {},
+                timeout: 30
+            };
+
+            if (options.body != null) {
+                request.body = options.body;
+            }
+
+            var clientMethod = method === "POST" ? "post" : "get";
+
+            $httpClient[clientMethod](request, function (error, response, body) {
+                if (error) {
+                    reject(new Error(String(error)));
+                    return;
+                }
+
+                if (!response) {
+                    reject(new Error("请求无响应"));
+                    return;
+                }
+
+                resolve({
+                    statusCode: Number(response.status || response.statusCode || 0),
+                    headers: response.headers || {},
+                    body: body || ""
+                });
+            });
+        });
+    }
+};
+// ===== Loon 兼容层结束 =====
+
 function cmHex(s) {
   var o = new Uint8Array(s.length / 2);
   for (var i = 0; i < o.length; i++) o[i] = parseInt(s.substr(i * 2, 2), 16);

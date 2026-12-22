@@ -43,7 +43,7 @@ var $task = {
             var request = {
                 url: options.url,
                 headers: options.headers || {},
-                timeout: 30
+                timeout: 30000
             };
 
             if (options.body != null) {

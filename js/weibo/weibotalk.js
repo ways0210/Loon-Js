@@ -8,7 +8,7 @@
  * @Author: @Evilbutcher (https://github.com/evilbutcher) / @toulanboy (https://github.com/toulanboy/scripts)
  * @Modifier: MaYIHEI <https://github.com/MaYIHEI/paperclip>
  * @Channel: Telegram 频道 https://t.me/mayihei
- * @Updated: 2026-11-09
+ * @Updated: 2026-11-01
  *
  * ===== Loon =====
  * [MITM]
@@ -282,7 +282,7 @@ function checkin(fid, name) {
                 const btnName = (r.button && r.button.name) || '';
                 const errno = r.errno || r.errcode;
                 const errmsg = r.errmsg || r.error_msg || r.msg || '';
-
+                $.log(`[签到响应 ${name}] ${JSON.stringify(r).substring(0, 1500)}`);
                 // 已签信号: errno=382004 是重复签到的明确错误码
                 // 注意: ext_button.type='sign_in' 不是已签信号,首次签到成功响应里也会带
                 const alreadyChecked =

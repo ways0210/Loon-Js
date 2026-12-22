@@ -13,6 +13,7 @@ qqmusic = switch,true,tag=QQ音乐
 txsp = switch,true,tag=腾讯视频
 weibo = switch,true,tag=微博超话
 cmcc = switch,true,tag=中国移动
+cmccqd = switch,true,tag=签到有礼
 ctdx = switch,true,tag=中国电信
 mishop = switch,true,tag=小米商城
 youpin = switch,true,tag=小米有品
@@ -44,6 +45,12 @@ http-response ^https:\/\/m5(-zb)?\.amap\.com\/ws\/yuece\/openapi\/activity\/curr
 http-request ^https:\/\/m5(-zb)?\.amap\.com\/ws\/(vip\/marketing-center\/member-card|user\/mileage\/signin\/calendar|member\/growth-value\/auto\/receive) script-path=https://cdn.jsdelivr.net/gh/ways0210/Loon-Js@master/js/gaode/amap.js, requires-body=true, tag=高德地图, enable={gddt}
 http-request https:\/\/((weather-data\.apple)|(api.weather))\.com script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/caiyun/caiyun.js, require-body=false, tag=彩云天气（网络请求）, enable={caiyun}
 http-request ^https?:\/\/(m\.pinduoduo\.net|api\.pinduoduo\.com|mobile\.yangkeduo\.com)\/ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/pdd/pdddk_loon.js,tag=拼多多CK,timeout=10,enable=true, enable={pdd}
+http-request ^https:\/\/wx\.10086\.cn\/qwhdhub\/api\/mark\/ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js, requires-body=false, timeout=60, tag=移动签到-活动请求, enable={cmccqd}
+http-response ^https:\/\/wx\.10086\.cn\/qwhdmark\/ script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js, requires-body=true, timeout=60, tag=移动签到-活动会话, enable={cmccqd}
+http-request ^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js, requires-body=true, timeout=60, tag=移动签到-登录请求, enable={cmccqd}
+http-response ^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js, requires-body=true, timeout=60, tag=移动签到-登录响应, enable={cmccqd}
+http-request ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js, requires-body=true, timeout=60, tag=移动签到-自动登录模板, enable={cmccqd}
+http-response ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc_sign.js, requires-body=true, timeout=60, tag=移动签到-自动登录响应, enable={cmccqd}
 
 [MITM]
-hostname = m.pinduoduo.net,api.pinduoduo.com,mobile.yangkeduo.com,weather-data.apple.com,api.weather.com,m5.amap.com,m5-zb.amap.com,interface3.music.163.com,*.kuwo.cn,auth.alipan.com,auth.aliyundrive.com,pbaccess.video.qq.com, vip.video.qq.com,restapi.amap.com,www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com
+hostname = wx.10086.cn,client.app.coc.10086.cn,m.pinduoduo.net,api.pinduoduo.com,mobile.yangkeduo.com,weather-data.apple.com,api.weather.com,m5.amap.com,m5-zb.amap.com,interface3.music.163.com,*.kuwo.cn,auth.alipan.com,auth.aliyundrive.com,pbaccess.video.qq.com, vip.video.qq.com,restapi.amap.com,www.tailgdd.com, ccsp-egmas.sf-express.com, u6.y.qq.com, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com, client.app.coc.10086.cn, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com, shop-api.retail.mi.com, e.dlife.cn, m.xiaomiyoupin.com

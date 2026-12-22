@@ -8,7 +8,7 @@
  * @Author: @Evilbutcher (https://github.com/evilbutcher) / @toulanboy (https://github.com/toulanboy/scripts)
  * @Modifier: MaYIHEI <https://github.com/MaYIHEI/paperclip>
  * @Channel: Telegram 频道 https://t.me/mayihei
- * @Updated: 2026-11-02
+ * @Updated: 2026-11-09
  *
  * ===== Loon =====
  * [MITM]
@@ -58,7 +58,7 @@ const $ = new Env("微博超话");
 $.merge = typeof $argument === "object" && !!$argument && $argument.merge === true;
 if ($.merge) $.msg = (...a) => console.log(a.filter((x) => typeof x === "string" && x).join("\n"));
 
-const SCRIPT_VERSION = "2026-12-23.r2"; // errno=-100 待核实测试版
+const SCRIPT_VERSION = "2026-11-09.r1"; // 改一次 +1,确认拉到最新版
 $.log(`[INFO] 脚本版本 ${SCRIPT_VERSION}`);
 
 $.delete_cookie = false;
@@ -175,7 +175,6 @@ function initState() {
     $.successNum = 0;
     $.failNum = 0;
     $.alreadyNum = 0;
-    $.pendingNum = 0; // SSO_API_ERROR(-100): 请求结果待人工核实
     $.message = [];
 }
 
@@ -283,7 +282,7 @@ function checkin(fid, name) {
                 const btnName = (r.button && r.button.name) || '';
                 const errno = r.errno || r.errcode;
                 const errmsg = r.errmsg || r.error_msg || r.msg || '';
-                $.log(`[签到响应 ${name}] ${JSON.stringify(r).substring(0, 1500)}`);
+
                 // 已签信号: errno=382004 是重复签到的明确错误码
                 // 注意: ext_button.type='sign_in' 不是已签信号,首次签到成功响应里也会带
                 const alreadyChecked =
@@ -293,11 +292,6 @@ function checkin(fid, name) {
                 if (alreadyChecked) {
                     $.alreadyNum++;
                     $.message.push(`【${name}】✨ 今日已签`);
-                } else if (String(errno) === '-100' || r.errtype === 'SSO_API_ERROR') {
-                    // 微博返回 SSO_API_ERROR 时，不直接断言签到失败，也不冒充成功；留给用户核实实际签到状态
-                    $.pendingNum++;
-                    $.message.push(`【${name}】⚠️ 返回登录安全校验错误，签到状态待核实`);
-                    $.log(`[签到 ${name}] SSO_API_ERROR：仅标记待核实，不计为成功或失败`);
                 } else if (r.result == 1) {
                     $.successNum++;
                     $.message.push(`【${name}】✅ ${btnName || '签到成功'}`);
@@ -360,15 +354,15 @@ function saveStatus(s, msg) {
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
 function sendSummary() {
-    const total = $.successNum + $.alreadyNum + $.pendingNum + $.failNum;
-    const title = `${$.name}: 新签 ${$.successNum},已签 ${$.alreadyNum},待核实 ${$.pendingNum},失败 ${$.failNum} (共${total})`;
+    const total = $.successNum + $.alreadyNum + $.failNum;
+    const title = `${$.name}: 新签 ${$.successNum},已签 ${$.alreadyNum},失败 ${$.failNum} (共${total})`;
     if ($.message.length === 0) {
         // 关注列表被微博拒绝 = 风控签名过期,需要重抓;其他情况(没关注超话/网络)算失败
         saveStatus($.listError ? 'cookie' : 'fail', $.listError ? `拉取关注列表失败:${$.listError}` : '没有签到任何超话');
         $.msg(title, '', '⚠️ 没有签到任何超话,请检查 cookie 或关注列表');
         return;
     }
-    saveStatus($.successNum + $.alreadyNum > 0 ? 'ok' : 'fail', `新签 ${$.successNum},已签 ${$.alreadyNum},待核实 ${$.pendingNum},失败 ${$.failNum}`);
+    saveStatus($.successNum + $.alreadyNum > 0 ? 'ok' : 'fail', `新签 ${$.successNum},已签 ${$.alreadyNum},失败 ${$.failNum}`);
     for (let i = 0; i < $.message.length; i += $.msg_max_num) {
         const chunk = $.message.slice(i, i + $.msg_max_num).join('\n');
         const subtitle = `第 ${Math.floor(i / $.msg_max_num) + 1} 页 / 共 ${Math.ceil($.message.length / $.msg_max_num)} 页`;

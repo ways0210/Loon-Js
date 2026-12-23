@@ -13,7 +13,8 @@ import {
   loadBackups,
   formatDate,
   formatSize,
-  getBoxJSStats
+  getBoxJSStats,
+  getNextAutoBackupTime
 } from './backup'
 
 async function main() {
@@ -45,8 +46,8 @@ async function main() {
       detail = '数据没有变化'
       icon = '🟢'
     } else if (result.status === 'skipped') {
-      status = '等待检查'
-      detail = '尚未到自动检查时间'
+      status = '已完成检查'
+      detail = '等待下个检查周期'
       icon = '⏳'
     }
   } catch (e) {
@@ -309,7 +310,7 @@ async function main() {
   Widget.present(<BackupWidget />, {
     reloadPolicy: {
       policy: 'after',
-      date: new Date(Date.now() + 6 * 60 * 60 * 1000)
+      date: new Date(getNextAutoBackupTime())
     }
   })
 

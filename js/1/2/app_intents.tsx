@@ -1,6 +1,7 @@
 import {
   AppIntentManager,
   AppIntentProtocol,
+  Notification,
   Widget
 } from 'scripting'
 
@@ -36,6 +37,18 @@ export const RestoreLatestBackupIntent = AppIntentManager.register({
     console.log(
       `小组件恢复成功：${backups[0].name}；恢复前备份：${result.safetyBackup.name}`
     )
+
+    // 恢复完成后发送系统通知；通知失败不影响已经完成的恢复操作
+    try {
+      await Notification.schedule({
+        title: 'BoxJS 恢复成功',
+        body: `已恢复：${backups[0].name}\n恢复前安全备份：${result.safetyBackup.name}`,
+        trigger: null
+      })
+    } catch (e) {
+      console.log('恢复成功通知发送失败：', String(e))
+    }
+
     Widget.reloadAll()
   }
 })

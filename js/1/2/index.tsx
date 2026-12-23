@@ -8,7 +8,8 @@ import {
   ScrollView,
   useState,
   useEffect,
-  DocumentInteraction
+  DocumentInteraction,
+  FileManager
 } from 'scripting'
 
 import {
@@ -108,15 +109,34 @@ function BackupPage() {
     try {
       setStatus(`正在导出：${item.name}`)
 
-      // 直接对已有备份文件调用系统文件操作菜单，用户可选择“存储到文件”
-      const result = await DocumentInteraction.optionsMenu(item.path)
+      // 优先使用系统完整导出菜单；部分 Scripting 版本未提供该方法，需安全降级。
+      const optionsMenu = (DocumentInteraction as any)?.optionsMenu
 
-      if (result == null) {
-        setStatus('已关闭导出菜单')
+      if (typeof optionsMenu === 'function') {
+        const result = await optionsMenu(item.path)
+
+        if (result == null) {
+          setStatus('导出菜单已关闭或操作已完成')
+          return
+        }
+
+        setStatus(`已打开导出方式：${item.name}`)
         return
       }
 
-      setStatus(`已打开导出方式：${item.name}`)
+      // 兼容没有导出菜单的版本：复制到 Files 可见的 Scripting/Documents 目录。
+      const exportFolder = FileManager.documentsDirectory + '/BoxJS备份导出'
+      const exportPath = exportFolder + '/' + item.name
+
+      await FileManager.createDirectory(exportFolder, true)
+
+      if (await FileManager.exists(exportPath)) {
+        await FileManager.remove(exportPath)
+      }
+
+      await FileManager.copyFile(item.path, exportPath)
+
+      setStatus(`系统导出菜单不可用，已复制到“文件”App：Scripting/BoxJS备份导出/${item.name}`)
     } catch (e) {
       setStatus(`导出失败：${String(e)}`)
     }

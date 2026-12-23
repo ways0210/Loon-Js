@@ -1,0 +1,42 @@
+{
+  "author" : null,
+  "icon" : "square.2.layers.3d.fill",
+  "intentInputTypes" : [
+
+  ],
+  "remoteResource" : null,
+  "localizedNames" : {
+    "pt" : "",
+    "ja" : "",
+    "de" : "",
+    "es" : "",
+    "en" : "",
+    "fr" : "",
+    "it" : "",
+    "zh" : "",
+    "ru" : ""
+  },
+  "entry" : "index.tsx",
+  "name" : "1",
+  "runInApp" : false,
+  "permissions" : null,
+  "localizedDescriptions" : {
+    "pt" : "",
+    "ja" : "",
+    "de" : "",
+    "es" : "",
+    "en" : "",
+    "fr" : "",
+    "it" : "",
+    "zh" : "",
+    "ru" : ""
+  },
+  "iconImage" : null,
+  "contributors" : [
+
+  ],
+  "version" : "1.0.0",
+  "color" : "rgba(252, 124, 93,1)",
+  "description" : null,
+  "remoteDefinitionId" : null
+}

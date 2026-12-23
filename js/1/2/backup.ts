@@ -297,3 +297,83 @@ export async function runAutoBackup() {
 export async function deleteBackup(path: string) {
   await FileManager.remove(path)
 }
+
+
+// 向 BoxJS 写入全局备份 API
+async function postBoxJSAPI(api: string, body: any): Promise<any> {
+  const response = await fetch(`https://boxjs.com/api/${api}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  })
+
+  if (!response.ok) {
+    throw new Error(`BoxJS API 请求失败：HTTP ${response.status}`)
+  }
+
+  const result = await response.json()
+  if (!result || typeof result !== 'object') {
+    throw new Error('BoxJS API 返回数据异常')
+  }
+
+  return result
+}
+
+// 从本地历史备份恢复 BoxJS；恢复前同时保存本地和 BoxJS 安全备份
+export async function restoreBackup(path: string) {
+  const json = await FileManager.readAsString(path)
+  const boxData = JSON.parse(json)
+
+  if (
+    !boxData ||
+    typeof boxData !== 'object' ||
+    !boxData.datas ||
+    typeof boxData.datas !== 'object' ||
+    Array.isArray(boxData.datas)
+  ) {
+    throw new Error('备份文件结构异常，无法恢复')
+  }
+
+  // 第一步：先把当前状态保存到本地，确保始终有回退文件
+  const safetyBackup = await createManualBackup()
+
+  // 第二步：再在 BoxJS 自身备份列表中保存一份当前状态
+  const now = Date.now()
+  const safetyId = `BoxJS_BeforeRestore_${now}`
+  await postBoxJSAPI('saveGlobalBak', {
+    id: safetyId,
+    name: `恢复前自动备份 ${formatDate(now)}`,
+    date: now
+  })
+
+  // 将 BoxJS 查询数据转换成 BoxJS 全局备份内部格式
+  const backupData: Record<string, any> = {
+    chavy_boxjs_userCfgs: boxData.usercfgs || {},
+    chavy_boxjs_sessions: boxData.sessions || [],
+    chavy_boxjs_cur_sessions: boxData.curSessions || {},
+    chavy_boxjs_app_subCaches: boxData.appSubCaches || {}
+  }
+  Object.assign(backupData, boxData.datas)
+
+  // 第三步：导入所选历史备份，再由 BoxJS 官方恢复接口执行还原
+  const restoreId = `BoxJS_Restore_${now}`
+  await postBoxJSAPI('impGlobalBak', {
+    id: restoreId,
+    name: `从本地恢复 ${formatDate(now)}`,
+    date: now,
+    bak: backupData
+  })
+
+  const restored = await postBoxJSAPI('revertGlobalBak', {
+    id: restoreId
+  })
+
+  if (!restored.datas || typeof restored.datas !== 'object') {
+    throw new Error('BoxJS 未返回有效恢复结果；恢复前备份已保留')
+  }
+
+  return {
+    safetyBackup,
+    restoredVariables: Object.keys(restored.datas).length
+  }
+}

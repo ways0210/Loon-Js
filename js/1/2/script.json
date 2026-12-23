@@ -13,11 +13,11 @@
     "en" : "",
     "fr" : "",
     "it" : "",
-    "zh" : "",
+    "zh" : "Boxjs 备份与恢复",
     "ru" : ""
   },
   "entry" : "index.tsx",
-  "name" : "1",
+  "name" : "Boxjs 备份与恢复",
   "runInApp" : false,
   "permissions" : null,
   "localizedDescriptions" : {

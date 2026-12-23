@@ -13,6 +13,7 @@ import {
 
 import {
   createManualBackup,
+  restoreBackup,
   loadBackups,
   formatDate,
   formatSize,
@@ -102,6 +103,32 @@ function BackupPage() {
     }
 
     setBusy(false)
+  }
+
+  async function restoreItem(item: BackupItem) {
+    if (busy) return
+
+    setBusy(true)
+    setStatus(`正在恢复：${item.name}，先自动备份当前数据……`)
+
+    try {
+      const result = await restoreBackup(item.path)
+      setStatus(`恢复成功：${item.name}；恢复前备份：${result.safetyBackup.name}`)
+      await refresh()
+      await refreshStats()
+    } catch (e) {
+      setStatus(`恢复失败：${String(e)}`)
+    }
+
+    setBusy(false)
+  }
+
+  async function restoreLatest() {
+    if (backups.length === 0) {
+      setStatus('暂无历史备份可恢复')
+      return
+    }
+    await restoreItem(backups[0])
   }
 
   async function exportBackup(item: BackupItem) {
@@ -273,11 +300,18 @@ function BackupPage() {
           <VStack spacing={10}>
             <Text font="headline">备份操作</Text>
 
-            <Button
-              title={busy ? '正在备份…' : '☁️ 立即备份'}
-              action={manualBackup}
-              disabled={busy}
-            />
+            <HStack spacing={10}>
+              <Button
+                title={busy ? '处理中…' : '☁️ 备份'}
+                action={manualBackup}
+                disabled={busy}
+              />
+              <Button
+                title="恢复最近备份"
+                action={restoreLatest}
+                disabled={busy || backups.length === 0}
+              />
+            </HStack>
 
             <Button
               title="刷新历史记录"
@@ -319,6 +353,11 @@ function BackupPage() {
                   <Text font="caption">{formatDate(item.date)}</Text>
 
                   <HStack spacing={10}>
+                    <Button
+                      title="恢复此备份"
+                      action={() => restoreItem(item)}
+                      disabled={busy}
+                    />
                     <Button
                       title="导出"
                       action={() => exportBackup(item)}

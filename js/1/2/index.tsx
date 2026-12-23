@@ -8,8 +8,7 @@ import {
   ScrollView,
   useState,
   useEffect,
-  DocumentInteraction,
-  FileManager
+  DocumentInteraction
 } from 'scripting'
 
 import {

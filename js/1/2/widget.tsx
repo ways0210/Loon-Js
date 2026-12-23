@@ -114,7 +114,7 @@ async function main() {
           cornerRadius={15}
         >
           <Text>☁️</Text>
-          <Text font="caption">Boxjs 备份与恢复</Text>
+          <Text font="caption">Boxjs 备份</Text>
           <Spacer />
           <Text>{icon}</Text>
         </HStack>
@@ -271,8 +271,8 @@ async function main() {
 
             <VStack
               flex={1}
-              spacing={5}
-              padding={9}
+              spacing={3}
+              padding={7}
               backgroundColor="#EAF1FF"
               cornerRadius={14}
             >
@@ -282,8 +282,8 @@ async function main() {
 
             <VStack
               flex={1}
-              spacing={5}
-              padding={9}
+              spacing={3}
+              padding={7}
               backgroundColor="#EAF1FF"
               cornerRadius={14}
             >
@@ -300,8 +300,8 @@ async function main() {
           <HStack spacing={7}>
             <VStack
               flex={1}
-              spacing={5}
-              padding={9}
+              spacing={3}
+              padding={7}
               backgroundColor="#EAF5F0"
               cornerRadius={14}
             >
@@ -311,8 +311,8 @@ async function main() {
 
             <VStack
               flex={1}
-              spacing={5}
-              padding={9}
+              spacing={3}
+              padding={7}
               backgroundColor="#EAF5F0"
               cornerRadius={14}
             >
@@ -322,8 +322,8 @@ async function main() {
 
             <VStack
               flex={1}
-              spacing={5}
-              padding={9}
+              spacing={3}
+              padding={7}
               backgroundColor="#EAF5F0"
               cornerRadius={14}
             >

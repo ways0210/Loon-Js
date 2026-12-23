@@ -94,12 +94,17 @@ async function main() {
   function SmallWidget() {
     return (
       <VStack
-        spacing={5}
-        padding={10}
-        backgroundColor="#FFFFFF"
-        cornerRadius={20}
+        spacing={7}
+        padding={11}
+        backgroundColor="#F3F6FC"
+        cornerRadius={22}
       >
-        <HStack spacing={4}>
+        <HStack
+          spacing={5}
+          padding={9}
+          backgroundColor="#E5EDFF"
+          cornerRadius={15}
+        >
           <Text>☁️</Text>
           <Text font="headline">BoxJS 备份</Text>
           <Spacer />
@@ -107,10 +112,10 @@ async function main() {
         </HStack>
 
         <VStack
-          spacing={4}
-          padding={8}
-          backgroundColor="#F0F5FF"
-          cornerRadius={12}
+          spacing={5}
+          padding={10}
+          backgroundColor="#FFFFFF"
+          cornerRadius={15}
         >
           <Text font="caption">最近备份</Text>
           <Text font="headline">{shortTime}</Text>
@@ -136,12 +141,17 @@ async function main() {
   function MediumWidget() {
     return (
       <VStack
-        spacing={7}
-        padding={12}
-        backgroundColor="#FFFFFF"
-        cornerRadius={20}
+        spacing={8}
+        padding={13}
+        backgroundColor="#F3F6FC"
+        cornerRadius={22}
       >
-        <HStack spacing={5}>
+        <HStack
+          spacing={6}
+          padding={10}
+          backgroundColor="#E5EDFF"
+          cornerRadius={15}
+        >
           <Text>☁️</Text>
           <Text font="headline">BoxJS 备份</Text>
           <Spacer />
@@ -150,19 +160,29 @@ async function main() {
 
         <HStack spacing={8}>
           <VStack flex={1} spacing={7}>
-            <VStack spacing={3}>
+            <VStack
+              spacing={5}
+              padding={10}
+              backgroundColor="#FFFFFF"
+              cornerRadius={14}
+            >
               <Text font="caption">最近备份时间</Text>
-              <Text>{time}</Text>
+              <Text font="headline">{time}</Text>
               <Text font="caption">{detail}</Text>
             </VStack>
 
-            <HStack>
-              <VStack spacing={3}>
+            <HStack
+              spacing={8}
+              padding={10}
+              backgroundColor="#EAF1FF"
+              cornerRadius={14}
+            >
+              <VStack spacing={4}>
                 <Text font="caption">历史备份</Text>
                 <Text font="title">{count} 份</Text>
               </VStack>
               <Spacer />
-              <VStack spacing={3}>
+              <VStack spacing={4}>
                 <Text font="caption">变量数量</Text>
                 <Text font="title">{variables}</Text>
               </VStack>
@@ -193,12 +213,17 @@ async function main() {
   function LargeWidget() {
     return (
       <VStack
-        spacing={9}
-        padding={14}
-        backgroundColor="#FFFFFF"
-        cornerRadius={20}
+        spacing={10}
+        padding={15}
+        backgroundColor="#F3F6FC"
+        cornerRadius={22}
       >
-        <HStack spacing={6}>
+        <HStack
+          spacing={7}
+          padding={11}
+          backgroundColor="#E5EDFF"
+          cornerRadius={16}
+        >
           <Text>☁️</Text>
           <Text font="headline">BoxJS 备份管理</Text>
           <Spacer />
@@ -209,8 +234,8 @@ async function main() {
           <VStack flex={1} spacing={9}>
             <HStack
               padding={11}
-              backgroundColor="#F0F5FF"
-              cornerRadius={14}
+              backgroundColor="#FFFFFF"
+              cornerRadius={16}
             >
               <VStack spacing={5}>
                 <Text font="caption">最近一次备份</Text>
@@ -234,8 +259,8 @@ async function main() {
                 flex={1}
                 spacing={5}
                 padding={9}
-                backgroundColor="#F4F1FF"
-                cornerRadius={12}
+                backgroundColor="#EAF1FF"
+                cornerRadius={14}
               >
                 <Text font="caption">变量数量</Text>
                 <Text font="title">{variables}</Text>
@@ -245,8 +270,8 @@ async function main() {
                 flex={1}
                 spacing={5}
                 padding={9}
-                backgroundColor="#F4F1FF"
-                cornerRadius={12}
+                backgroundColor="#EAF1FF"
+                cornerRadius={14}
               >
                 <Text font="caption">收藏应用</Text>
                 <Text font="title">{favoriteApps}</Text>
@@ -256,8 +281,8 @@ async function main() {
                 flex={1}
                 spacing={5}
                 padding={9}
-                backgroundColor="#F4F1FF"
-                cornerRadius={12}
+                backgroundColor="#EAF1FF"
+                cornerRadius={14}
               >
                 <Text font="caption">应用订阅</Text>
                 <Text font="title">{appSubscriptions}</Text>
@@ -269,8 +294,8 @@ async function main() {
                 flex={1}
                 spacing={5}
                 padding={9}
-                backgroundColor="#F0F8F2"
-                cornerRadius={12}
+                backgroundColor="#EAF5F0"
+                cornerRadius={14}
               >
                 <Text font="caption">会话数量</Text>
                 <Text font="title">{sessions}</Text>
@@ -280,8 +305,8 @@ async function main() {
                 flex={1}
                 spacing={5}
                 padding={9}
-                backgroundColor="#F0F8F2"
-                cornerRadius={12}
+                backgroundColor="#EAF5F0"
+                cornerRadius={14}
               >
                 <Text font="caption">系统应用</Text>
                 <Text font="title">{systemApps}</Text>
@@ -291,8 +316,8 @@ async function main() {
                 flex={1}
                 spacing={5}
                 padding={9}
-                backgroundColor="#F0F8F2"
-                cornerRadius={12}
+                backgroundColor="#EAF5F0"
+                cornerRadius={14}
               >
                 <Text font="caption">订阅缓存</Text>
                 <Text font="title">{subscriptionCaches}</Text>

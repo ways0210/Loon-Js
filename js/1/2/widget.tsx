@@ -1,4 +1,3 @@
-
 import {
   VStack,
   HStack,
@@ -86,57 +85,54 @@ async function main() {
     console.log('统计读取失败：', String(e))
   }
 
-  // 小号专用短时间，避免日期被截断
   const shortTime = time.replace(
     /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2}).*$/,
     '$1/$2 $3'
   )
 
-  // 小号：只显示最重要的信息
+  // 小号：标题、最近备份时间必须保留，底部按钮独占一排。
   function SmallWidget() {
     return (
       <VStack
-        spacing={7}
-        padding={11}
+        spacing={5}
+        padding={10}
         backgroundColor="#FFFFFF"
         cornerRadius={20}
       >
         <HStack spacing={4}>
           <Text>☁️</Text>
-          <Text font="headline">BoxJS</Text>
+          <Text font="headline">BoxJS 备份</Text>
           <Spacer />
           <Text>{icon}</Text>
         </HStack>
 
         <VStack
           spacing={4}
-          padding={9}
+          padding={8}
           backgroundColor="#F0F5FF"
           cornerRadius={12}
         >
-          <Text font="caption">备份状态</Text>
-          <Text font="headline">{status}</Text>
-          <Text font="caption">{detail}</Text>
+          <Text font="caption">最近备份</Text>
+          <Text font="headline">{shortTime}</Text>
         </VStack>
 
-        <VStack spacing={3}>
-          <Text font="caption">最近备份</Text>
-          <Text>{shortTime}</Text>
-          <HStack>
-            <Text>📁 {count} 份</Text>
-            <Spacer />
-            <Text>💾 {size}</Text>
-          </HStack>
-        </VStack>
-        <HStack spacing={8}>
-          <Button title="☁️ 备份" intent={ManualBackupIntent(undefined)} />
-          <Button title="↩️ 恢复" intent={RestoreLatestBackupIntent(undefined)} />
+        <Spacer />
+
+        <HStack spacing={6}>
+          <Button
+            title="☁️ 备份"
+            intent={ManualBackupIntent(undefined)}
+          />
+          <Button
+            title="↩️ 恢复"
+            intent={RestoreLatestBackupIntent(undefined)}
+          />
         </HStack>
       </VStack>
     )
   }
 
-  // 中号：恢复之前验证正常的紧凑布局
+  // 中号：左侧展示必要信息，右下角竖排操作按钮。
   function MediumWidget() {
     return (
       <VStack
@@ -145,169 +141,179 @@ async function main() {
         backgroundColor="#FFFFFF"
         cornerRadius={20}
       >
-        <HStack spacing={6}>
-          <Text>☁️</Text>
-          <Text>BoxJS 备份</Text>
-          <Spacer />
-          <Text>{icon} {status}</Text>
-        </HStack>
-
-        <HStack spacing={8}>
-          <VStack spacing={4}>
-            <Text>最近一次备份</Text>
-            <Text>{time}</Text>
-            <Text>{detail}</Text>
-          </VStack>
-
-          <Spacer />
-
-          <VStack
-            spacing={4}
-            padding={7}
-            backgroundColor="#F4F1FF"
-            cornerRadius={12}
-          >
-            <Text>变量：{variables}</Text>
-            <Text>收藏：{favoriteApps}</Text>
-            <Text>订阅：{appSubscriptions}</Text>
-          </VStack>
-        </HStack>
-
-        <HStack>
-          <VStack spacing={3}>
-            <Text>📁 历史备份</Text>
-            <Text>{count} 份</Text>
-          </VStack>
-
-          <Spacer />
-
-          <VStack spacing={3}>
-            <Text>💾 最近文件</Text>
-            <Text>{size}</Text>
-          </VStack>
-        </HStack>
-        <HStack spacing={8}>
-          <Button title="☁️ 备份" intent={ManualBackupIntent(undefined)} />
-          <Button title="↩️ 恢复" intent={RestoreLatestBackupIntent(undefined)} />
-        </HStack>
-      </VStack>
-    )
-  }
-
-  // 大号：保留完整统计布局，缩短顶部标题
-  function LargeWidget() {
-    return (
-      <VStack
-        spacing={10}
-        padding={14}
-        backgroundColor="#FFFFFF"
-        cornerRadius={20}
-      >
-        <HStack spacing={6}>
+        <HStack spacing={5}>
           <Text>☁️</Text>
           <Text font="headline">BoxJS 备份</Text>
           <Spacer />
           <Text>{icon} {status}</Text>
         </HStack>
 
-        <HStack
-          padding={12}
-          backgroundColor="#F0F5FF"
-          cornerRadius={14}
-        >
-          <VStack spacing={5}>
-            <Text font="caption">最近一次备份</Text>
-            <Text font="headline">{time}</Text>
-            <Text font="caption">{detail}</Text>
-          </VStack>
-
-          <Spacer />
-
-          <VStack spacing={5}>
-            <Text font="caption">历史备份</Text>
-            <Text font="title">{count} 份</Text>
-            <Text font="caption">最近文件：{size}</Text>
-          </VStack>
-        </HStack>
-
-        <Text font="headline">📊 BoxJS 数据统计</Text>
-
-        <HStack>
-          <VStack
-            flex={1}
-            spacing={5}
-            padding={10}
-            backgroundColor="#F4F1FF"
-            cornerRadius={12}
-          >
-            <Text font="caption">变量数量</Text>
-            <Text font="title">{variables}</Text>
-          </VStack>
-
-          <VStack
-            flex={1}
-            spacing={5}
-            padding={10}
-            backgroundColor="#F4F1FF"
-            cornerRadius={12}
-          >
-            <Text font="caption">收藏应用</Text>
-            <Text font="title">{favoriteApps}</Text>
-          </VStack>
-
-          <VStack
-            flex={1}
-            spacing={5}
-            padding={10}
-            backgroundColor="#F4F1FF"
-            cornerRadius={12}
-          >
-            <Text font="caption">应用订阅</Text>
-            <Text font="title">{appSubscriptions}</Text>
-          </VStack>
-        </HStack>
-
-        <HStack>
-          <VStack
-            flex={1}
-            spacing={5}
-            padding={10}
-            backgroundColor="#F0F8F2"
-            cornerRadius={12}
-          >
-            <Text font="caption">会话数量</Text>
-            <Text font="title">{sessions}</Text>
-          </VStack>
-
-          <VStack
-            flex={1}
-            spacing={5}
-            padding={10}
-            backgroundColor="#F0F8F2"
-            cornerRadius={12}
-          >
-            <Text font="caption">系统应用</Text>
-            <Text font="title">{systemApps}</Text>
-          </VStack>
-
-          <VStack
-            flex={1}
-            spacing={5}
-            padding={10}
-            backgroundColor="#F0F8F2"
-            cornerRadius={12}
-          >
-            <Text font="caption">订阅缓存</Text>
-            <Text font="title">{subscriptionCaches}</Text>
-          </VStack>
-        </HStack>
-
-        <Text font="caption">
-          自动检查 · 每6小时一次 · 数据变化时自动备份
-        </Text>
         <HStack spacing={8}>
-          <Button title="☁️ 备份" intent={ManualBackupIntent(undefined)} />
-          <Button title="↩️ 恢复" intent={RestoreLatestBackupIntent(undefined)} />
+          <VStack flex={1} spacing={7}>
+            <VStack spacing={3}>
+              <Text font="caption">最近备份时间</Text>
+              <Text>{time}</Text>
+              <Text font="caption">{detail}</Text>
+            </VStack>
+
+            <HStack>
+              <VStack spacing={3}>
+                <Text font="caption">历史备份</Text>
+                <Text font="title">{count} 份</Text>
+              </VStack>
+              <Spacer />
+              <VStack spacing={3}>
+                <Text font="caption">变量数量</Text>
+                <Text font="title">{variables}</Text>
+              </VStack>
+            </HStack>
+
+            <HStack spacing={8}>
+              <Text font="caption">收藏 {favoriteApps}</Text>
+              <Text font="caption">订阅 {appSubscriptions}</Text>
+            </HStack>
+          </VStack>
+
+          <VStack spacing={8} justify="end">
+            <Button
+              title="☁️ 备份"
+              intent={ManualBackupIntent(undefined)}
+            />
+            <Button
+              title="↩️ 恢复"
+              intent={RestoreLatestBackupIntent(undefined)}
+            />
+          </VStack>
+        </HStack>
+      </VStack>
+    )
+  }
+
+  // 大号：完整统计信息保留，操作按钮在右侧纵向排列。
+  function LargeWidget() {
+    return (
+      <VStack
+        spacing={9}
+        padding={14}
+        backgroundColor="#FFFFFF"
+        cornerRadius={20}
+      >
+        <HStack spacing={6}>
+          <Text>☁️</Text>
+          <Text font="headline">BoxJS 备份管理</Text>
+          <Spacer />
+          <Text>{icon} {status}</Text>
+        </HStack>
+
+        <HStack spacing={10}>
+          <VStack flex={1} spacing={9}>
+            <HStack
+              padding={11}
+              backgroundColor="#F0F5FF"
+              cornerRadius={14}
+            >
+              <VStack spacing={5}>
+                <Text font="caption">最近一次备份</Text>
+                <Text font="headline">{time}</Text>
+                <Text font="caption">{detail}</Text>
+              </VStack>
+
+              <Spacer />
+
+              <VStack spacing={5}>
+                <Text font="caption">历史备份</Text>
+                <Text font="title">{count} 份</Text>
+                <Text font="caption">最近文件：{size}</Text>
+              </VStack>
+            </HStack>
+
+            <Text font="headline">📊 BoxJS 数据统计</Text>
+
+            <HStack spacing={7}>
+              <VStack
+                flex={1}
+                spacing={5}
+                padding={9}
+                backgroundColor="#F4F1FF"
+                cornerRadius={12}
+              >
+                <Text font="caption">变量数量</Text>
+                <Text font="title">{variables}</Text>
+              </VStack>
+
+              <VStack
+                flex={1}
+                spacing={5}
+                padding={9}
+                backgroundColor="#F4F1FF"
+                cornerRadius={12}
+              >
+                <Text font="caption">收藏应用</Text>
+                <Text font="title">{favoriteApps}</Text>
+              </VStack>
+
+              <VStack
+                flex={1}
+                spacing={5}
+                padding={9}
+                backgroundColor="#F4F1FF"
+                cornerRadius={12}
+              >
+                <Text font="caption">应用订阅</Text>
+                <Text font="title">{appSubscriptions}</Text>
+              </VStack>
+            </HStack>
+
+            <HStack spacing={7}>
+              <VStack
+                flex={1}
+                spacing={5}
+                padding={9}
+                backgroundColor="#F0F8F2"
+                cornerRadius={12}
+              >
+                <Text font="caption">会话数量</Text>
+                <Text font="title">{sessions}</Text>
+              </VStack>
+
+              <VStack
+                flex={1}
+                spacing={5}
+                padding={9}
+                backgroundColor="#F0F8F2"
+                cornerRadius={12}
+              >
+                <Text font="caption">系统应用</Text>
+                <Text font="title">{systemApps}</Text>
+              </VStack>
+
+              <VStack
+                flex={1}
+                spacing={5}
+                padding={9}
+                backgroundColor="#F0F8F2"
+                cornerRadius={12}
+              >
+                <Text font="caption">订阅缓存</Text>
+                <Text font="title">{subscriptionCaches}</Text>
+              </VStack>
+            </HStack>
+
+            <Text font="caption">
+              自动检查 · 每6小时一次 · 数据变化时自动备份
+            </Text>
+          </VStack>
+
+          <VStack spacing={9} justify="end">
+            <Button
+              title="☁️ 备份"
+              intent={ManualBackupIntent(undefined)}
+            />
+            <Button
+              title="↩️ 恢复"
+              intent={RestoreLatestBackupIntent(undefined)}
+            />
+          </VStack>
         </HStack>
       </VStack>
     )

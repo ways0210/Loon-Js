@@ -110,11 +110,19 @@ function BackupPage() {
       setStatus(`正在导出：${item.name}`)
 
       const content = await FileManager.readAsString(item.path)
-      const data = Data.fromString(content)
+      const data = Data.fromRawString(content)
+      if (!data) {
+        throw new Error('备份内容转换失败，无法导出文件')
+      }
 
-      await DocumentPicker.exportFiles({
+      const exported = await DocumentPicker.exportFiles({
         files: [{ data, name: item.name }]
       })
+
+      if (!exported || exported.length === 0) {
+        setStatus('已取消导出')
+        return
+      }
 
       setStatus(`导出完成：${item.name}`)
     } catch (e) {

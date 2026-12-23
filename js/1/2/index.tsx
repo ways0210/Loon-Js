@@ -8,8 +8,7 @@ import {
   ScrollView,
   useState,
   useEffect,
-  DocumentPicker,
-  Data
+  DocumentPicker
 } from 'scripting'
 
 import {
@@ -109,11 +108,8 @@ function BackupPage() {
     try {
       setStatus(`正在导出：${item.name}`)
 
-      const content = await FileManager.readAsString(item.path)
-      const data = Data.fromRawString(content)
-      if (!data) {
-        throw new Error('备份内容转换失败，无法导出文件')
-      }
+      // 直接由 FileManager 读取原生 Data，避免调用不存在的 Data 转换方法
+      const data = await FileManager.readAsData(item.path)
 
       const exported = await DocumentPicker.exportFiles({
         files: [{ data, name: item.name }]

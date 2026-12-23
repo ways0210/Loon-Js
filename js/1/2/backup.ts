@@ -3,6 +3,7 @@ const BACKUP_PREFIX = 'BoxJS_Backup_'
 const BACKUP_FOLDER = '/BoxJS备份'
 const AUTO_BACKUP_INTERVAL = 6 * 60 * 60 * 1000
 const AUTO_STATE_FILE = 'BoxJS_AutoBackup_State.json'
+const LAST_OPERATION_FILE = 'BoxJS_LastOperation.json'
 
 export type BackupItem = {
   name: string
@@ -147,8 +148,37 @@ export async function getBoxJSStats(): Promise<BoxJSStats> {
   }
 }
 
-// 写入备份并校验
-export async function saveBackup(json: string) {
+// 记录最近一次成功操作，供小组件和管理面板显示
+export type LastOperation = {
+  type: 'backup' | 'restore'
+  date: number
+}
+
+async function saveLastOperation(type: LastOperation['type'], date = Date.now()) {
+  const folder = await getBackupFolder()
+  await FileManager.writeAsString(
+    folder + '/' + LAST_OPERATION_FILE,
+    JSON.stringify({ type, date })
+  )
+}
+
+export async function getLastOperation(): Promise<LastOperation | null> {
+  try {
+    const folder = await getBackupFolder()
+    const value = JSON.parse(
+      await FileManager.readAsString(folder + '/' + LAST_OPERATION_FILE)
+    )
+    if (
+      (value.type === 'backup' || value.type === 'restore') &&
+      typeof value.date === 'number'
+    ) return value as LastOperation
+  } catch (e) {
+    // 首次使用或尚无操作记录
+  }
+  return null
+}
+
+// 写入备份并校验(json: string) {
   const folder = await getBackupFolder()
   const name = makeFileName()
   const path = folder + '/' + name
@@ -174,7 +204,9 @@ export async function saveBackup(json: string) {
 // 手动备份：不受自动备份间隔限制
 export async function createManualBackup() {
   const json = await getBoxJSData()
-  return await saveBackup(json)
+  const result = await saveBackup(json)
+  await saveLastOperation('backup', result.date)
+  return result
 }
 
 // 读取历史备份
@@ -284,6 +316,7 @@ export async function runAutoBackup() {
 
   // 备份成功后才更新检查状态
   await saveAutoState(statePath, slot.key, now)
+  await saveLastOperation('backup', result.date)
 
   return {
     status: 'success',
@@ -400,6 +433,8 @@ export async function restoreBackup(path: string) {
       console.log(`清理 BoxJS 全局备份失败：${id}`, e)
     }
   }
+
+  await saveLastOperation('restore', Date.now())
 
   return {
     safetyBackup,

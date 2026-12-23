@@ -2,6 +2,7 @@
 import {
   VStack,
   HStack,
+  Button,
   Text,
   Spacer,
   Widget,
@@ -16,6 +17,11 @@ import {
   getBoxJSStats,
   getNextAutoBackupTime
 } from './backup'
+
+import {
+  ManualBackupIntent,
+  RestoreLatestBackupIntent
+} from './app_intents'
 
 async function main() {
   let status = '检查中'
@@ -123,6 +129,10 @@ async function main() {
           </HStack>
         </VStack>
       </VStack>
+        <HStack spacing={8}>
+          <Button title="☁️ 备份" intent={ManualBackupIntent(undefined)} />
+          <Button title="↩️ 恢复" intent={RestoreLatestBackupIntent(undefined)} />
+        </HStack>
     )
   }
 
@@ -177,6 +187,10 @@ async function main() {
           </VStack>
         </HStack>
       </VStack>
+        <HStack spacing={8}>
+          <Button title="☁️ 备份" intent={ManualBackupIntent(undefined)} />
+          <Button title="↩️ 恢复" intent={RestoreLatestBackupIntent(undefined)} />
+        </HStack>
     )
   }
 
@@ -292,6 +306,10 @@ async function main() {
           自动检查 · 每6小时一次 · 数据变化时自动备份
         </Text>
       </VStack>
+        <HStack spacing={8}>
+          <Button title="☁️ 备份" intent={ManualBackupIntent(undefined)} />
+          <Button title="↩️ 恢复" intent={RestoreLatestBackupIntent(undefined)} />
+        </HStack>
     )
   }
 

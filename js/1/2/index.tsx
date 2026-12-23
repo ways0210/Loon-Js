@@ -113,9 +113,9 @@ function BackupPage() {
 
     try {
       const result = await restoreBackup(item.path)
-      setStatus(`恢复成功：${item.name}；恢复前备份：${result.safetyBackup.name}`)
       await refresh()
       await refreshStats()
+      setStatus(`恢复成功：${item.name}；恢复前备份：${result.safetyBackup.name}`)
     } catch (e) {
       setStatus(`恢复失败：${String(e)}`)
     }
@@ -209,7 +209,7 @@ function BackupPage() {
             <HStack>
               <Text font="headline">备份概览</Text>
               <Spacer />
-              <Text>{busy ? '⏳ 备份中' : '● 就绪'}</Text>
+              <Text>{busy ? '⏳ 处理中' : '● 就绪'}</Text>
             </HStack>
 
             <Text>{status}</Text>

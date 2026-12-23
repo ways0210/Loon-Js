@@ -7,7 +7,8 @@ import {
   Spacer,
   ScrollView,
   useState,
-  useEffect
+  useEffect,
+  DocumentInteraction
 } from 'scripting'
 
 import {

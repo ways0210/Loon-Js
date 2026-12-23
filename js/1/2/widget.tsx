@@ -14,7 +14,8 @@ import {
   formatDate,
   formatSize,
   getBoxJSStats,
-  getNextAutoBackupTime
+  getNextAutoBackupTime,
+  getLastOperation
 } from './backup'
 
 import {
@@ -27,6 +28,7 @@ async function main() {
   let detail = '正在读取 BoxJS'
   let count = 0
   let time = '--'
+  let timeLabel = '最近备份'
   let size = '--'
   let icon = '☁️'
 
@@ -62,11 +64,17 @@ async function main() {
   }
 
   try {
+    const lastOperation = await getLastOperation()
+    if (lastOperation) {
+      timeLabel = lastOperation.type === 'restore' ? '最近恢复' : '最近备份'
+      time = formatDate(lastOperation.date)
+    }
+
     const backups = await loadBackups()
     count = backups.length
 
     if (count > 0) {
-      time = formatDate(backups[0].date)
+      if (time === '--') time = formatDate(backups[0].date)
       size = formatSize(backups[0].size)
     }
   } catch (e) {
@@ -106,7 +114,7 @@ async function main() {
           cornerRadius={15}
         >
           <Text>☁️</Text>
-          <Text font="headline">BoxJS 备份</Text>
+          <Text font="caption">Boxjs 备份与恢复</Text>
           <Spacer />
           <Text>{icon}</Text>
         </HStack>
@@ -117,7 +125,7 @@ async function main() {
           backgroundColor="#FFFFFF"
           cornerRadius={15}
         >
-          <Text font="caption">最近备份</Text>
+          <Text font="caption">{timeLabel}</Text>
           <Text font="headline">{shortTime}</Text>
         </VStack>
 
@@ -153,7 +161,7 @@ async function main() {
           cornerRadius={15}
         >
           <Text>☁️</Text>
-          <Text font="headline">BoxJS 备份</Text>
+          <Text font="caption">Boxjs 备份与恢复</Text>
           <Spacer />
           <Text>{icon} {status}</Text>
         </HStack>
@@ -166,7 +174,7 @@ async function main() {
               backgroundColor="#FFFFFF"
               cornerRadius={14}
             >
-              <Text font="caption">最近备份时间</Text>
+              <Text font="caption">{timeLabel}时间</Text>
               <Text font="headline">{time}</Text>
               <Text font="caption">{detail}</Text>
             </VStack>
@@ -213,31 +221,31 @@ async function main() {
   function LargeWidget() {
     return (
       <VStack
-        spacing={10}
-        padding={15}
+        spacing={6}
+        padding={12}
         backgroundColor="#F3F6FC"
         cornerRadius={22}
       >
         <HStack
           spacing={7}
-          padding={11}
+          padding={8}
           backgroundColor="#E5EDFF"
           cornerRadius={16}
         >
           <Text>☁️</Text>
-          <Text font="headline">BoxJS 备份管理</Text>
+          <Text font="headline">Boxjs 备份与恢复</Text>
           <Spacer />
           <Text>{icon} {status}</Text>
         </HStack>
 
-        <VStack spacing={10}>
+        <VStack spacing={6}>
           <VStack
-            spacing={7}
-            padding={12}
+            spacing={5}
+            padding={9}
             backgroundColor="#FFFFFF"
             cornerRadius={16}
           >
-            <Text font="caption">最近一次备份</Text>
+            <Text font="caption">{timeLabel}</Text>
             <Text font="headline">{time}</Text>
             <Text font="caption">{detail}</Text>
             <HStack spacing={12}>
@@ -252,8 +260,8 @@ async function main() {
           <HStack spacing={7}>
             <VStack
               flex={1}
-              spacing={5}
-              padding={9}
+              spacing={3}
+              padding={7}
               backgroundColor="#EAF1FF"
               cornerRadius={14}
             >
@@ -330,7 +338,7 @@ async function main() {
           </HStack>
 
           <Text font="caption">
-            自动检查 · 每6小时一次 · 数据变化时自动备份
+            自动检查 · 每6小时 · 变化时备份
           </Text>
         </VStack>
       </VStack>

@@ -188,7 +188,7 @@ function BackupPage() {
       <VStack padding={18} spacing={0}>
         <HStack>
           <VStack spacing={3}>
-            <Text font="title">☁️ BoxJS 备份管理</Text>
+            <Text font="title">☁️ Boxjs 备份与恢复</Text>
             <Text font="caption">数据保护 · 自动备份 · 历史管理</Text>
           </VStack>
           <Spacer />

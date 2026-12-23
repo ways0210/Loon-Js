@@ -178,7 +178,8 @@ export async function getLastOperation(): Promise<LastOperation | null> {
   return null
 }
 
-// 写入备份并校验(json: string) {
+// 写入备份并校验
+export async function saveBackup(json: string) {
   const folder = await getBackupFolder()
   const name = makeFileName()
   const path = folder + '/' + name

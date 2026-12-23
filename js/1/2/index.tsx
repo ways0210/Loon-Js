@@ -20,7 +20,9 @@ import {
   deleteBackup,
   getBackupFolder,
   getBoxJSStats,
-  type BackupItem
+  type BackupItem,
+  type LastOperation,
+  getLastOperation
 } from './backup'
 
 function BackupPage() {
@@ -30,6 +32,7 @@ function BackupPage() {
   const [status, setStatus] = useState('正在读取备份记录')
   const [busy, setBusy] = useState(false)
   const [folderStatus, setFolderStatus] = useState('检查中')
+  const [lastOperation, setLastOperation] = useState<LastOperation | null>(null)
 
   const [stats, setStats] = useState({
     variables: '--',
@@ -46,6 +49,7 @@ function BackupPage() {
     try {
       const list = await loadBackups()
       setBackups(list)
+      setLastOperation(await getLastOperation())
       setStatus(`共有 ${list.length} 份历史备份`)
     } catch (e) {
       setStatus(`读取失败：${String(e)}`)
@@ -229,8 +233,8 @@ function BackupPage() {
             </HStack>
 
             <VStack spacing={5}>
-              <Text font="caption">最近备份</Text>
-              <Text>{latest ? formatDate(latest.date) : '--'}</Text>
+              <Text font="caption">{lastOperation?.type === 'restore' ? '最近恢复' : '最近备份'}</Text>
+              <Text>{lastOperation ? formatDate(lastOperation.date) : latest ? formatDate(latest.date) : '--'}</Text>
             </VStack>
 
             <HStack>

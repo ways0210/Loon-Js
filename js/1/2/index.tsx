@@ -7,8 +7,7 @@ import {
   Spacer,
   ScrollView,
   useState,
-  useEffect,
-  DocumentPicker
+  useEffect
 } from 'scripting'
 
 import {
@@ -108,19 +107,15 @@ function BackupPage() {
     try {
       setStatus(`正在导出：${item.name}`)
 
-      // 直接由 FileManager 读取原生 Data，避免调用不存在的 Data 转换方法
-      const data = await FileManager.readAsData(item.path)
+      // 直接对已有备份文件调用系统文件操作菜单，用户可选择“存储到文件”
+      const result = await DocumentInteraction.optionsMenu(item.path)
 
-      const exported = await DocumentPicker.exportFiles({
-        files: [{ data, name: item.name }]
-      })
-
-      if (!exported || exported.length === 0) {
-        setStatus('已取消导出')
+      if (result == null) {
+        setStatus('已关闭导出菜单')
         return
       }
 
-      setStatus(`导出完成：${item.name}`)
+      setStatus(`已打开导出方式：${item.name}`)
     } catch (e) {
       setStatus(`导出失败：${String(e)}`)
     }

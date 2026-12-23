@@ -128,11 +128,11 @@ async function main() {
             <Text>💾 {size}</Text>
           </HStack>
         </VStack>
-      </VStack>
         <HStack spacing={8}>
           <Button title="☁️ 备份" intent={ManualBackupIntent(undefined)} />
           <Button title="↩️ 恢复" intent={RestoreLatestBackupIntent(undefined)} />
         </HStack>
+      </VStack>
     )
   }
 
@@ -186,11 +186,11 @@ async function main() {
             <Text>{size}</Text>
           </VStack>
         </HStack>
-      </VStack>
         <HStack spacing={8}>
           <Button title="☁️ 备份" intent={ManualBackupIntent(undefined)} />
           <Button title="↩️ 恢复" intent={RestoreLatestBackupIntent(undefined)} />
         </HStack>
+      </VStack>
     )
   }
 
@@ -305,11 +305,11 @@ async function main() {
         <Text font="caption">
           自动检查 · 每6小时一次 · 数据变化时自动备份
         </Text>
-      </VStack>
         <HStack spacing={8}>
           <Button title="☁️ 备份" intent={ManualBackupIntent(undefined)} />
           <Button title="↩️ 恢复" intent={RestoreLatestBackupIntent(undefined)} />
         </HStack>
+      </VStack>
     )
   }
 

@@ -312,8 +312,12 @@ async function postBoxJSAPI(api: string, body: any): Promise<any> {
   }
 
   const result = await response.json()
-  if (!result || typeof result !== 'object') {
+  if (!result || typeof result !== 'object' || Array.isArray(result)) {
     throw new Error('BoxJS API 返回数据异常')
+  }
+
+  if (result.code === -1) {
+    throw new Error(result.message || 'BoxJS API 执行失败')
   }
 
   return result
@@ -333,6 +337,12 @@ export async function restoreBackup(path: string) {
   ) {
     throw new Error('备份文件结构异常，无法恢复')
   }
+
+  // 先读取 BoxJS 当前全局备份索引，记录旧备份 ID，稍后只清理这些旧记录
+  const currentBoxData = await fetchBoxJSData()
+  const previousGlobalBackups = Array.isArray(currentBoxData.globalbaks)
+    ? currentBoxData.globalbaks
+    : []
 
   // 第一步：先把当前状态保存到本地，确保始终有回退文件
   const safetyBackup = await createManualBackup()
@@ -370,6 +380,25 @@ export async function restoreBackup(path: string) {
 
   if (!restored.datas || typeof restored.datas !== 'object') {
     throw new Error('BoxJS 未返回有效恢复结果；恢复前备份已保留')
+  }
+
+  // 恢复确认成功后再清理 BoxJS 全局备份列表：
+  // 保留本次恢复前的安全备份，删除旧记录和本次临时导入记录。
+  // 清理失败只记日志，不影响已经完成的恢复；本地 JSON 历史备份不受影响。
+  const idsToDelete = [
+    ...previousGlobalBackups
+      .map((item: any) => item && item.id)
+      .filter((id: any) => typeof id === 'string' && id && id !== safetyId),
+    restoreId
+  ]
+
+  for (const id of Array.from(new Set(idsToDelete))) {
+    try {
+      await postBoxJSAPI('delGlobalBak', { id })
+      console.log(`已清理 BoxJS 旧全局备份：${id}`)
+    } catch (e) {
+      console.log(`清理 BoxJS 全局备份失败：${id}`, e)
+    }
   }
 
   return {

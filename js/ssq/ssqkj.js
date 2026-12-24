@@ -98,12 +98,12 @@ function newFSQInfo(timeout = 0) {
                         console.log("开奖日期：" + date);
                         console.log("开奖期数：" + issue);
                         console.log("开奖信息：红球：" + red + " 蓝球：" + blue);
-                        msg += "\\n【双色球】===> " + label + "\\n【开奖期数】：" + issue
-                            + " 日期：" + date + "\\n【开奖信息】：红：" + red + " 蓝：" + blue + "\\n";
+                        msg += "\n【双色球】===> " + label + "\n【开奖期数】：" + issue
+                            + " 日期：" + date + "\n【开奖信息】：红：" + red + " 蓝：" + blue + "\n";
 
                         if (i === 0) {
                             newDateInfo = "【开奖期数】：" + issue + " 日期：" + date;
-                            newTipInfo = "【开奖信息】：红：" + red + " 蓝：" + blue + "\\n";
+                            newTipInfo = "【开奖信息】：红：" + red + " 蓝：" + blue + "\n";
                         }
                     });
 
@@ -112,7 +112,7 @@ function newFSQInfo(timeout = 0) {
                     $.logErr(e, resp);
                     newDateInfo = "开奖数据暂不可用";
                     newTipInfo = "请稍后重试，或检查中国福彩网接口";
-                    msg += "\\n【开奖信息】：获取失败，请稍后重试。\\n";
+                    msg += "\n【开奖信息】：获取失败，请稍后重试。\n";
                 } finally {
                     resolve();
                 }
@@ -135,21 +135,21 @@ function ringInfo(timeout = 0) {
                 const issueNo = String(result.issueNo || "");
                 const currentYear = new Date().getFullYear();
                 console.log("【擂台热码】");
-                if (!/^\\d{7}$/.test(issueNo) || Number(issueNo.slice(0, 4)) < currentYear) {
+                if (!/^\d{7}$/.test(issueNo) || Number(issueNo.slice(0, 4)) < currentYear) {
                     console.log("擂台热码接口数据疑似过期，已跳过旧数据：" + (issueNo || "无期号"));
-                    msg += "\\n【擂台热码】：接口数据疑似过期，暂不展示。\\n";
+                    msg += "\n【擂台热码】：接口数据疑似过期，暂不展示。\n";
                     newTipInfo += "【擂台热码】：接口数据疑似过期，暂不展示。";
                 } else {
                     console.log("下期期数：" + issueNo);
                     console.log("擂台热码：" + (result.codeContent || "--"));
                     const hotText = result.codeContent || "--";
                     const suffix = result.isNew == "Y" ? "" : "[未更新]";
-                    msg += "\\n【下期热码】：" + hotText + suffix;
+                    msg += "\n【下期热码】：" + hotText + suffix;
                     newTipInfo += "【下期热码】：" + hotText + suffix;
                 }
             } catch (e) {
                 $.logErr(e, resp);
-                msg += "\\n【擂台热码】：获取失败。";
+                msg += "\n【擂台热码】：获取失败。";
                 newTipInfo += "【擂台热码】：获取失败。";
             } finally {
                 resolve();

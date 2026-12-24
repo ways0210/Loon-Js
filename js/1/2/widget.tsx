@@ -393,7 +393,7 @@ async function main() {
   Widget.present(<BackupWidget />, {
     reloadPolicy: {
       policy: 'after',
-      date: new Date(getNextAutoBackupTime())
+      date: new Date(await getNextAutoBackupTime())
     }
   })
 

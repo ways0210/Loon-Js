@@ -323,7 +323,7 @@ function BackupPage() {
             cornerRadius={16}
           >
             <Text font="headline">⏱ 自动备份间隔</Text>
-            <Text font="caption">每天从 00:00 开始计算，当前设置：每 ${autoBackupHours} 小时</Text>
+            <Text font="caption">每天从 00:00 开始计算，当前设置：每 {autoBackupHours} 小时</Text>
             <HStack spacing={6}>
               {[3, 6, 8, 12, 24].map(hours => (
                 <Button

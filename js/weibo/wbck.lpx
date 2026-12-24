@@ -6,7 +6,7 @@
 #!icon = https://raw.githubusercontent.com/MaYIHEI/paperclip/main/icon/weibo.png
 
 [MITM]
-hostname = %APPEND% weibo.cn, *.weibo.cn, weibo.com, *.weibo.com
+hostname = %APPEND% api.weibo.cn, weibo.cn, *.weibo.cn, weibo.com, *.weibo.com
 
 [Script]
 # ① 关注超话列表：需要读取请求体，若 App 没带体会由脚本内置兜底参数

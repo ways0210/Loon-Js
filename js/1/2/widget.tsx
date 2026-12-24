@@ -270,8 +270,8 @@ async function main() {
           </VStack>
 
           <VStack spacing={8} justify="end">
-            <ActionControl title="备份" file="备份.png" action={manualBackupAction} width={94} />
-            <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} width={94} />
+            <ActionControl title="备份" file="备份.png" action={manualBackupAction} />
+            <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} />
           </VStack>
         </HStack>
       </VStack>
@@ -353,7 +353,7 @@ async function main() {
               <Text font="title">{appSubscriptions}</Text>
             </VStack>
 
-            <ActionControl title="备份" file="备份.png" action={manualBackupAction} />
+            <ActionControl title="备份" file="备份.png" action={manualBackupAction} width={94} />
           </HStack>
 
           <HStack spacing={9}>
@@ -390,7 +390,7 @@ async function main() {
               <Text font="title">{subscriptionCaches}</Text>
             </VStack>
 
-            <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} />
+            <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} width={94} />
           </HStack>
 
           <Text font="caption">

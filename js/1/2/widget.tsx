@@ -127,17 +127,23 @@ async function main() {
   function ActionControl({
     title,
     file,
-    action
+    action,
+    iconOnly = false,
+    width
   }: {
     title: string
     file: string
     action: () => Promise<void>
+    iconOnly?: boolean
+    width?: number
   }) {
     return (
       <HStack
-        spacing={5}
-        padding={{ horizontal: 7, vertical: 6 }}
-        frame={{ minHeight: 48 }}
+        spacing={iconOnly ? 0 : 5}
+        padding={iconOnly ? 4 : { horizontal: 7, vertical: 6 }}
+        frame={width ? { width, minHeight: 48 } : iconOnly ? { width: 54, height: 54 } : { minHeight: 48 }}
+        alignment="center"
+        justify="center"
         backgroundColor="#E5EDFF"
         cornerRadius={14}
         onLongPressGesture={{
@@ -148,16 +154,16 @@ async function main() {
           }
         }}
       >
-        <ZStack frame={{ width: 36, height: 36 }}>
+        <ZStack frame={{ width: iconOnly ? 44 : 36, height: iconOnly ? 44 : 36 }}>
           <Circle fill="#FFFFFF" />
           <Image
             filePath={Script.directory + '/' + file}
             resizable
             scaleToFit
-            frame={{ width: 32, height: 32 }}
+            frame={{ width: iconOnly ? 40 : 32, height: iconOnly ? 40 : 32 }}
           />
         </ZStack>
-        <Text font="caption" lineLimit={1}>{title}</Text>
+        {iconOnly ? null : <Text font="caption" lineLimit={1}>{title}</Text>}
       </HStack>
     )
   }
@@ -197,8 +203,8 @@ async function main() {
         <Spacer />
 
         <HStack spacing={14}>
-          <ActionControl title="备份" file="备份.png" action={manualBackupAction} />
-          <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} />
+          <ActionControl title="备份" file="备份.png" action={manualBackupAction} iconOnly />
+          <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} iconOnly />
         </HStack>
       </VStack>
     )
@@ -219,8 +225,9 @@ async function main() {
           padding={{ horizontal: 10, vertical: 5 }}
           backgroundColor="#E5EDFF"
           cornerRadius={15}
+          frame={{ minHeight: 50 }}
         >
-          <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 32, height: 32 }} />
+          <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 38, height: 38 }} />
           <Text font="caption">Boxjs 备份与恢复</Text>
           <Spacer />
           <Text>{icon} {status}</Text>
@@ -263,8 +270,8 @@ async function main() {
           </VStack>
 
           <VStack spacing={8} justify="end">
-            <ActionControl title="备份" file="备份.png" action={manualBackupAction} />
-            <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} />
+            <ActionControl title="备份" file="备份.png" action={manualBackupAction} width={94} />
+            <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} width={94} />
           </VStack>
         </HStack>
       </VStack>

@@ -102,8 +102,9 @@ function getAutoSlot(now: number, intervalHours: number) {
 }
 
 // 获取下一次自动检查时间，供小组件使用
-export function getNextAutoBackupTime(now = Date.now()) {
-  return getAutoSlot(now).nextTime
+export async function getNextAutoBackupTime(now = Date.now()) {
+  const intervalHours = await getAutoBackupInterval()
+  return getAutoSlot(now, intervalHours).nextTime
 }
 
 export async function getBackupFolder() {
@@ -309,8 +310,9 @@ export async function runAutoBackup() {
   const folder = await getBackupFolder()
   const statePath = folder + '/' + AUTO_STATE_FILE
   const now = Date.now()
+  const intervalHours = await getAutoBackupInterval()
 
-  const slot = getAutoSlot(now)
+  const slot = getAutoSlot(now, intervalHours)
 
   // 检查当前周期是否已经执行
   try {

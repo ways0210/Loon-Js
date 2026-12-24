@@ -132,11 +132,12 @@ async function main() {
     action: () => Promise<void>
   }) {
     return (
-      <VStack
-        spacing={3}
-        padding={6}
+      <HStack
+        spacing={5}
+        padding={{ horizontal: 7, vertical: 6 }}
+        frame={{ minHeight: 48 }}
         backgroundColor="#E5EDFF"
-        cornerRadius={12}
+        cornerRadius={14}
         onLongPressGesture={{
           minDuration: 1000,
           maxDuration: 60000,
@@ -147,10 +148,12 @@ async function main() {
       >
         <Image
           filePath={Script.directory + '/' + file}
+          resizable
+          scaleToFit
           frame={{ width: 32, height: 32 }}
         />
-        <Text font="caption">{title}</Text>
-      </VStack>
+        <Text font="caption" lineLimit={1}>{title}</Text>
+      </HStack>
     )
   }
 
@@ -164,12 +167,13 @@ async function main() {
         cornerRadius={22}
       >
         <HStack
+          alignment="center"
           spacing={5}
-          padding={9}
+          padding={{ horizontal: 9, vertical: 5 }}
           backgroundColor="#E5EDFF"
           cornerRadius={15}
         >
-          <Image filePath={Script.directory + '/硬盘.png'} frame={{ width: 32, height: 32 }} />
+          <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 32, height: 32 }} />
           <Text font="caption">Boxjs 备份</Text>
           <Spacer />
           <Text>{icon}</Text>
@@ -205,8 +209,9 @@ async function main() {
         cornerRadius={22}
       >
         <HStack
+          alignment="center"
           spacing={6}
-          padding={10}
+          padding={{ horizontal: 10, vertical: 5 }}
           backgroundColor="#E5EDFF"
           cornerRadius={15}
         >
@@ -252,7 +257,7 @@ async function main() {
             </HStack>
           </VStack>
 
-          <VStack spacing={12} justify="end">
+          <VStack spacing={8} justify="end">
             <ActionControl title="备份" file="备份.png" action={manualBackupAction} />
             <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} />
           </VStack>
@@ -271,8 +276,9 @@ async function main() {
         cornerRadius={22}
       >
         <HStack
+          alignment="center"
           spacing={7}
-          padding={8}
+          padding={{ horizontal: 10, vertical: 5 }}
           backgroundColor="#E5EDFF"
           cornerRadius={16}
         >

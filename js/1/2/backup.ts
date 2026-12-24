@@ -194,12 +194,30 @@ export async function saveBackup(json: string) {
 
   JSON.parse(check)
 
-  return {
+  const result = {
     name,
     path,
     size: check.length,
     date: Date.now(),
   }
+
+  // 最多保留最近三份；新文件校验成功后，再清理更早的备份。
+  // 清理失败只记录日志，不影响已经完成的新备份。
+  try {
+    const backups = await loadBackups()
+    for (const oldBackup of backups.slice(3)) {
+      try {
+        await FileManager.remove(oldBackup.path)
+        console.log(`已清理超出上限的旧备份：${oldBackup.name}`)
+      } catch (e) {
+        console.log(`清理旧备份失败：${oldBackup.name}`, e)
+      }
+    }
+  } catch (e) {
+    console.log('检查旧备份数量失败：', e)
+  }
+
+  return result
 }
 
 // 手动备份：不受自动备份间隔限制

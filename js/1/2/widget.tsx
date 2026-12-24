@@ -139,30 +139,30 @@ async function main() {
   function SmallWidget() {
     return (
       <VStack
-        spacing={5}
-        padding={9}
+        spacing={-5}
+        padding={6}
         backgroundColor="#F3F6FC"
         cornerRadius={30}
       >
         <HStack
           alignment="center"
-          spacing={5}
-          padding={{ horizontal: 9, vertical: 10 }}
+          spacing={-10}
+          padding={{ horizontal: 8, vertical: 8 }}
           backgroundColor="#E5EDFF"
           cornerRadius={15}
           frame={{ minHeight: 56 }}
         >
-          <ZStack frame={{ width: 40, height: 40 }} padding={{ top: 3 }}>
+          <ZStack frame={{ width: 40, height: 40 }} padding={{ top: 5 }}>
             <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 32, height: 32 }} />
           </ZStack>
-          <Text font="caption">Boxjs 备份</Text>
+          <Text font="caption">   Boxjs 备份</Text>
           <Spacer />
           <Text>{icon}</Text>
         </HStack>
 
         <VStack
-          spacing={5}
-          padding={10}
+          spacing={8}
+          padding={5}
           backgroundColor="#FFFFFF"
           cornerRadius={15}
         >

@@ -53,45 +53,72 @@ let bjTime = new Date(timestamp).toLocaleString('zh', {hour12: false, timeZoneNa
 
 function newFSQInfo(timeout = 0) {
     return new Promise((resolve) => {
-        let url = {
-            url: "http://m.zhcw.com/clienth5.do?lottery=FC_SSQ&pageSize=5&pageNo=1&transactionType=300301&src=0000100001%7C6000003060",
-            headers: header,
-            body: ``,
-        }
-        $.post(url, async (err, resp, data) => {
-            try {
-                const result = JSON.parse(data)
-                // console.log(result.dataList)
-                let dArr = result.dataList
-                for (let i = 0; i < dArr.length; i++) {
-                    // console.log(dArr[i])
-                    let elem = dArr[i]
+        // 中国福彩网新版开奖接口：先访问开奖页取得会话 Cookie，再请求 JSON 数据。
+        const pageUrl = "https://www.cwl.gov.cn/ygkj/wqkjgg/ssq/";
+        const apiUrl = "https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=5&pageNo=1&pageSize=5&systemType=PC";
+        const cwlHeader = {
+            "Accept": "application/json, text/javascript, */*; q=0.01",
+            "Referer": pageUrl,
+            "User-Agent": header["User-Agent"],
+            "X-Requested-With": "XMLHttpRequest"
+        };
 
-                    if (i > 0) {
-                        if (OLD == false) break;
-                        console.log("开奖日期：" + elem.kjdate)
-                        console.log("开奖期数：" + elem.kjIssue)
-                        console.log("开奖信息：平码：" + elem.kjznum + "特码：" + elem.kjtnum)
-                        msg += "\n【双色球】===> 往期开奖信息\n" + "【开奖期数】：" + elem.kjIssue
-                            + " 日期：" + elem.kjdate + "\n【开奖信息】：" + elem.kjznum + " 特：" + elem.kjtnum + "\n"
-                    } else {
-                        console.log("开奖日期：" + elem.kjdate)
-                        console.log("开奖期数：" + elem.kjIssue)
-                        console.log("开奖信息：平码：" + elem.kjznum + "特码：" + elem.kjtnum)
-                        msg += "\n【双色球】===> 最新开奖信息\n" + "【开奖期数】：" + elem.kjIssue
-                            + " 日期：" + elem.kjdate + "\n【开奖信息】：" + elem.kjznum + " 特：" + elem.kjtnum + "\n"
-                        newDateInfo = `【开奖期数】：${elem.kjIssue} 日期：${elem.kjdate}`
-                        newTipInfo = `【开奖信息】：${elem.kjznum} ${elem.kjtnum}\n`
+        const getCookie = (resp) => {
+            const hs = (resp && resp.headers) || {};
+            let setCookie = hs["Set-Cookie"] || hs["set-cookie"] || hs["SET-COOKIE"] || "";
+            if (Array.isArray(setCookie)) setCookie = setCookie.join("; ");
+            return String(setCookie).split(/,(?=[^;,]+=)/).map(v => v.split(";")[0].trim()).filter(Boolean).join("; ");
+        };
+
+        $.get({url: pageUrl, headers: cwlHeader}, (pageErr, pageResp) => {
+            const cookie = getCookie(pageResp);
+            const apiHeaders = Object.assign({}, cwlHeader);
+            if (cookie) apiHeaders.Cookie = cookie;
+
+            $.get({url: apiUrl, headers: apiHeaders}, (err, resp, data) => {
+                try {
+                    if (err) throw new Error("中国福彩网开奖接口请求失败：" + err);
+                    if (!data) throw new Error("中国福彩网开奖接口返回空内容");
+                    const result = JSON.parse(data);
+                    const dArr = Array.isArray(result.result) ? result.result : [];
+
+                    if (!dArr.length) {
+                        throw new Error("中国福彩网未返回开奖记录，接口可能暂时限制访问");
                     }
 
+                    dArr.forEach((elem, i) => {
+                        const issue = elem.code || elem.kjIssue || "";
+                        const date = elem.date || elem.kjdate || "";
+                        const red = elem.red || elem.kjznum || "";
+                        const blue = elem.blue || elem.kjtnum || "";
+                        if (!issue || !red || !blue) return;
+
+                        if (i > 0 && OLD == false) return;
+                        const label = i === 0 ? "最新开奖信息" : "往期开奖信息";
+                        console.log("开奖日期：" + date);
+                        console.log("开奖期数：" + issue);
+                        console.log("开奖信息：红球：" + red + " 蓝球：" + blue);
+                        msg += "\\n【双色球】===> " + label + "\\n【开奖期数】：" + issue
+                            + " 日期：" + date + "\\n【开奖信息】：红：" + red + " 蓝：" + blue + "\\n";
+
+                        if (i === 0) {
+                            newDateInfo = "【开奖期数】：" + issue + " 日期：" + date;
+                            newTipInfo = "【开奖信息】：红：" + red + " 蓝：" + blue + "\\n";
+                        }
+                    });
+
+                    if (!newDateInfo) throw new Error("开奖数据字段不完整，未生成最新开奖信息");
+                } catch (e) {
+                    $.logErr(e, resp);
+                    newDateInfo = "开奖数据暂不可用";
+                    newTipInfo = "请稍后重试，或检查中国福彩网接口";
+                    msg += "\\n【开奖信息】：获取失败，请稍后重试。\\n";
+                } finally {
+                    resolve();
                 }
-            } catch (e) {
-                $.logErr(e, resp);
-            } finally {
-                resolve()
-            }
-        }, timeout)
-    })
+            }, timeout);
+        }, timeout);
+    });
 }
 
 function ringInfo(timeout = 0) {
@@ -103,28 +130,32 @@ function ringInfo(timeout = 0) {
         }
         $.post(url, async (err, resp, data) => {
             try {
-                const result = JSON.parse(data)
-                // console.log(result)
-                console.log("【擂台热码】")
-                console.log("下期期数：" + result.issueNo)
-                console.log("擂台热码：" + result.codeContent)
-                if (result.isNew == "Y") {
-                    msg += "\n【下期热码】：" + result.codeContent
-                    newTipInfo += "【下期热码】：" + result.codeContent
+                if (err) throw new Error("擂台热码请求失败：" + err);
+                const result = JSON.parse(data);
+                const issueNo = String(result.issueNo || "");
+                const currentYear = new Date().getFullYear();
+                console.log("【擂台热码】");
+                if (!/^\\d{7}$/.test(issueNo) || Number(issueNo.slice(0, 4)) < currentYear) {
+                    console.log("擂台热码接口数据疑似过期，已跳过旧数据：" + (issueNo || "无期号"));
+                    msg += "\\n【擂台热码】：接口数据疑似过期，暂不展示。\\n";
+                    newTipInfo += "【擂台热码】：接口数据疑似过期，暂不展示。";
                 } else {
-                    //console.log("\n【擂台热码】===>> 未更新")
-                    msg += "\n【下期热码】：" + result.codeContent + "[未更新]"
-                    newTipInfo += "【下期热码】：" + result.codeContent + "[未更新]"
-                    // msg += "\n【擂台热码】====>> 未更新"
-                    // newTipInfo += "【擂台热码】====>> 未更新"
+                    console.log("下期期数：" + issueNo);
+                    console.log("擂台热码：" + (result.codeContent || "--"));
+                    const hotText = result.codeContent || "--";
+                    const suffix = result.isNew == "Y" ? "" : "[未更新]";
+                    msg += "\\n【下期热码】：" + hotText + suffix;
+                    newTipInfo += "【下期热码】：" + hotText + suffix;
                 }
             } catch (e) {
                 $.logErr(e, resp);
+                msg += "\\n【擂台热码】：获取失败。";
+                newTipInfo += "【擂台热码】：获取失败。";
             } finally {
-                resolve()
+                resolve();
             }
-        }, timeout)
-    })
+        }, timeout);
+    });
 }
 
 //通知模块

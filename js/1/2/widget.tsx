@@ -19,6 +19,7 @@ import {
   getBoxJSStats,
   getNextAutoBackupTime,
   getLastOperation,
+  getAutoBackupInterval,
 } from './backup'
 
 import { ManualBackupIntent, RestoreLatestBackupIntent } from './app_intents'
@@ -93,6 +94,8 @@ async function main() {
     console.log('统计读取失败：', String(e))
   }
 
+  const autoBackupHours = await getAutoBackupInterval()
+
   const shortTime = time.replace(
     /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2}).*$/,
     '$1/$2 $3'
@@ -165,6 +168,7 @@ async function main() {
         >
           <Text font="caption">{timeLabel}</Text>
           <Text font="headline">{shortTime}</Text>
+          <Text font="caption">订阅 · {appSubscriptions}</Text>
         </VStack>
 
         <Spacer />
@@ -371,7 +375,7 @@ async function main() {
           </HStack>
 
           <Text font="caption">
-            自动检查 · 每6小时 · 变化时备份
+            自动检查 · 每{autoBackupHours}小时 · 变化时备份
           </Text>
         </VStack>
       </VStack>

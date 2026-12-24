@@ -96,7 +96,7 @@ function getAutoSlot(now: number, intervalHours: number) {
     `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 
   return {
-    key: `${dateKey}_${slot}`,
+    key: `${dateKey}_${intervalHours}_${slot}`,
     nextTime: midnight + (slot + 1) * AUTO_BACKUP_INTERVAL
   }
 }

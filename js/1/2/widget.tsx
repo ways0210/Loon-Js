@@ -181,10 +181,12 @@ async function main() {
   function MediumWidget() {
     return (
       <VStack
+        alignment="leading"
         spacing={5}
         padding={11}
         backgroundColor="#F3F6FC"
         cornerRadius={22}
+        frame={{ maxWidth: 'infinity', maxHeight: 'infinity', alignment: 'topLeading' }}
       >
         <HStack
           alignment="center"
@@ -192,7 +194,7 @@ async function main() {
           padding={{ horizontal: 10, vertical: 11 }}
           backgroundColor="#E5EDFF"
           cornerRadius={15}
-          frame={{ minHeight: 76 }}
+          frame={{ maxWidth: 'infinity', minHeight: 76, alignment: 'leading' }}
         >
           <ZStack frame={{ width: 44, height: 44 }} padding={{ top: 4 }}>
             <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 36, height: 36 }} />

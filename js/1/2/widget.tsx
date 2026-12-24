@@ -141,7 +141,7 @@ async function main() {
       <HStack
         spacing={iconOnly ? 0 : 5}
         padding={iconOnly ? 4 : { horizontal: 7, vertical: 6 }}
-        frame={width ? { width, minHeight: 48 } : iconOnly ? { width: 54, height: 54 } : { minHeight: 48 }}
+        frame={width ? { width, minHeight: 48 } : iconOnly ? { width: 56, height: 56 } : { minHeight: 48 }}
         alignment="center"
         justify="center"
         backgroundColor="#E5EDFF"
@@ -154,13 +154,13 @@ async function main() {
           }
         }}
       >
-        <ZStack frame={{ width: iconOnly ? 44 : 36, height: iconOnly ? 44 : 36 }}>
+        <ZStack frame={{ width: iconOnly ? 48 : 36, height: iconOnly ? 48 : 36 }}>
           <Circle fill="#FFFFFF" />
           <Image
             filePath={Script.directory + '/' + file}
             resizable
             scaleToFit
-            frame={{ width: iconOnly ? 40 : 32, height: iconOnly ? 40 : 32 }}
+            frame={{ width: iconOnly ? 44 : 32, height: iconOnly ? 44 : 32 }}
           />
         </ZStack>
         {iconOnly ? null : <Text font="caption" lineLimit={1}>{title}</Text>}
@@ -202,7 +202,7 @@ async function main() {
 
         <Spacer />
 
-        <HStack spacing={14}>
+        <HStack spacing={8}>
           <ActionControl title="备份" file="备份.png" action={manualBackupAction} iconOnly />
           <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} iconOnly />
         </HStack>
@@ -225,9 +225,9 @@ async function main() {
           padding={{ horizontal: 10, vertical: 5 }}
           backgroundColor="#E5EDFF"
           cornerRadius={15}
-          frame={{ minHeight: 50 }}
+          frame={{ minHeight: 56 }}
         >
-          <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 38, height: 38 }} />
+          <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 32, height: 32 }} />
           <Text font="caption">Boxjs 备份与恢复</Text>
           <Spacer />
           <Text>{icon} {status}</Text>
@@ -319,78 +319,83 @@ async function main() {
 
           <Text font="headline">📊 BoxJS 数据统计</Text>
 
-          <HStack spacing={9}>
-            <VStack
-              flex={1}
-              spacing={3}
-              padding={7}
-              backgroundColor="#EAF1FF"
-              cornerRadius={14}
-            >
-              <Text font="caption">变量数量</Text>
-              <Text font="title">{variables}</Text>
+          <HStack spacing={9} alignment="center">
+            <VStack flex={1} spacing={9}>
+              <HStack spacing={9}>
+                <VStack
+                  flex={1}
+                  spacing={3}
+                  padding={7}
+                  backgroundColor="#EAF1FF"
+                  cornerRadius={14}
+                >
+                  <Text font="caption">变量数量</Text>
+                  <Text font="title">{variables}</Text>
+                </VStack>
+
+                <VStack
+                  flex={1}
+                  spacing={3}
+                  padding={7}
+                  backgroundColor="#EAF1FF"
+                  cornerRadius={14}
+                >
+                  <Text font="caption">收藏应用</Text>
+                  <Text font="title">{favoriteApps}</Text>
+                </VStack>
+
+                <VStack
+                  flex={1}
+                  spacing={3}
+                  padding={7}
+                  backgroundColor="#EAF1FF"
+                  cornerRadius={14}
+                >
+                  <Text font="caption">应用订阅</Text>
+                  <Text font="title">{appSubscriptions}</Text>
+                </VStack>
+              </HStack>
+
+              <HStack spacing={9}>
+                <VStack
+                  flex={1}
+                  spacing={3}
+                  padding={7}
+                  backgroundColor="#EAF5F0"
+                  cornerRadius={14}
+                >
+                  <Text font="caption">会话数量</Text>
+                  <Text font="title">{sessions}</Text>
+                </VStack>
+
+                <VStack
+                  flex={1}
+                  spacing={3}
+                  padding={7}
+                  backgroundColor="#EAF5F0"
+                  cornerRadius={14}
+                >
+                  <Text font="caption">系统应用</Text>
+                  <Text font="title">{systemApps}</Text>
+                </VStack>
+
+                <VStack
+                  flex={1}
+                  spacing={3}
+                  padding={7}
+                  backgroundColor="#EAF5F0"
+                  cornerRadius={14}
+                >
+                  <Text font="caption">订阅缓存</Text>
+                  <Text font="title">{subscriptionCaches}</Text>
+                </VStack>
+              </HStack>
             </VStack>
 
-            <VStack
-              flex={1}
-              spacing={3}
-              padding={7}
-              backgroundColor="#EAF1FF"
-              cornerRadius={14}
-            >
-              <Text font="caption">收藏应用</Text>
-              <Text font="title">{favoriteApps}</Text>
+            <VStack spacing={9} justify="center" frame={{ width: 94 }}>
+              <ActionControl title="备份" file="备份.png" action={manualBackupAction} width={94} />
+              <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} width={94} />
             </VStack>
-
-            <VStack
-              flex={1}
-              spacing={3}
-              padding={7}
-              backgroundColor="#EAF1FF"
-              cornerRadius={14}
-            >
-              <Text font="caption">应用订阅</Text>
-              <Text font="title">{appSubscriptions}</Text>
-            </VStack>
-
-            <ActionControl title="备份" file="备份.png" action={manualBackupAction} width={94} />
-          </HStack>
-
-          <HStack spacing={9}>
-            <VStack
-              flex={1}
-              spacing={3}
-              padding={7}
-              backgroundColor="#EAF5F0"
-              cornerRadius={14}
-            >
-              <Text font="caption">会话数量</Text>
-              <Text font="title">{sessions}</Text>
-            </VStack>
-
-            <VStack
-              flex={1}
-              spacing={3}
-              padding={7}
-              backgroundColor="#EAF5F0"
-              cornerRadius={14}
-            >
-              <Text font="caption">系统应用</Text>
-              <Text font="title">{systemApps}</Text>
-            </VStack>
-
-            <VStack
-              flex={1}
-              spacing={3}
-              padding={7}
-              backgroundColor="#EAF5F0"
-              cornerRadius={14}
-            >
-              <Text font="caption">订阅缓存</Text>
-              <Text font="title">{subscriptionCaches}</Text>
-            </VStack>
-
-            <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} width={94} />
           </HStack>
 
           <Text font="caption">

@@ -147,8 +147,8 @@ async function main() {
         backgroundColor="#E5EDFF"
         cornerRadius={14}
         onLongPressGesture={{
-          minDuration: 1000,
-          maxDuration: 60000,
+          minDuration: 1,
+          maxDuration: 60,
           perform: () => {
             void action()
           }
@@ -180,11 +180,14 @@ async function main() {
         <HStack
           alignment="center"
           spacing={5}
-          padding={{ horizontal: 9, vertical: 5 }}
+          padding={{ horizontal: 9, vertical: 8 }}
           backgroundColor="#E5EDFF"
           cornerRadius={15}
+          frame={{ minHeight: 52 }}
         >
-          <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 32, height: 32 }} />
+          <ZStack frame={{ width: 40, height: 40 }}>
+            <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 32, height: 32 }} />
+          </ZStack>
           <Text font="caption">Boxjs 备份</Text>
           <Spacer />
           <Text>{icon}</Text>
@@ -221,16 +224,19 @@ async function main() {
       >
         <HStack
           alignment="center"
-          spacing={6}
-          padding={{ horizontal: 10, vertical: 5 }}
+          spacing={8}
+          padding={{ horizontal: 10, vertical: 8 }}
           backgroundColor="#E5EDFF"
           cornerRadius={15}
-          frame={{ minHeight: 56 }}
+          frame={{ minHeight: 68 }}
         >
-          <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 32, height: 32 }} />
-          <Text font="caption">Boxjs 备份与恢复</Text>
-          <Spacer />
-          <Text>{icon} {status}</Text>
+          <ZStack frame={{ width: 44, height: 44 }}>
+            <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 36, height: 36 }} />
+          </ZStack>
+          <VStack spacing={2} alignment="leading">
+            <Text font="headline" lineLimit={1}>Boxjs 备份与恢复</Text>
+            <Text font="caption" lineLimit={1}>{icon} {status}</Text>
+          </VStack>
         </HStack>
 
         <HStack spacing={8}>

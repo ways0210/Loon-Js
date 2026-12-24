@@ -1,8 +1,8 @@
 import {
   VStack,
   HStack,
-  Button,
   Text,
+  Image,
   Spacer,
   Widget,
   Script
@@ -15,13 +15,10 @@ import {
   formatSize,
   getBoxJSStats,
   getNextAutoBackupTime,
-  getLastOperation
+  getLastOperation,
+  createManualBackup,
+  restoreBackup
 } from './backup'
-
-import {
-  ManualBackupIntent,
-  RestoreLatestBackupIntent
-} from './app_intents'
 
 async function main() {
   let status = '检查中'
@@ -98,6 +95,65 @@ async function main() {
     '$1/$2 $3'
   )
 
+  // 小组件操作统一改为长按 1 秒，避免轻触误操作。
+  async function manualBackupAction() {
+    try {
+      const result = await createManualBackup()
+      console.log(`小组件手动备份成功：${result.name}`)
+      Widget.reloadAll()
+    } catch (e) {
+      console.log('小组件手动备份失败：', String(e))
+    }
+  }
+
+  async function restoreLatestAction() {
+    try {
+      const backups = await loadBackups()
+      if (backups.length === 0) {
+        console.log('暂无历史备份可恢复')
+        return
+      }
+
+      const result = await restoreBackup(backups[0].path)
+      console.log(`小组件恢复成功：${backups[0].name}；恢复前安全备份：${result.safetyBackup.name}`)
+      Widget.reloadAll()
+    } catch (e) {
+      console.log('小组件恢复失败：', String(e))
+    }
+  }
+
+  function ActionControl({
+    title,
+    file,
+    action
+  }: {
+    title: string
+    file: string
+    action: () => Promise<void>
+  }) {
+    return (
+      <VStack
+        spacing={3}
+        padding={6}
+        backgroundColor="#E5EDFF"
+        cornerRadius={12}
+        onLongPressGesture={{
+          minDuration: 1000,
+          maxDuration: 60000,
+          perform: () => {
+            void action()
+          }
+        }}
+      >
+        <Image
+          filePath={Script.directory + '/' + file}
+          frame={{ width: 32, height: 32 }}
+        />
+        <Text font="caption">{title}</Text>
+      </VStack>
+    )
+  }
+
   // 小号：标题、最近备份时间必须保留，底部按钮独占一排。
   function SmallWidget() {
     return (
@@ -113,7 +169,7 @@ async function main() {
           backgroundColor="#E5EDFF"
           cornerRadius={15}
         >
-          <Text>☁️</Text>
+          <Image filePath={Script.directory + '/硬盘.png'} frame={{ width: 32, height: 32 }} />
           <Text font="caption">Boxjs 备份</Text>
           <Spacer />
           <Text>{icon}</Text>
@@ -132,16 +188,8 @@ async function main() {
         <Spacer />
 
         <HStack spacing={14}>
-          <Button
-            title="备份"
-            size="small"
-            intent={ManualBackupIntent(undefined)}
-          />
-          <Button
-            title="恢复"
-            size="small"
-            intent={RestoreLatestBackupIntent(undefined)}
-          />
+          <ActionControl title="备份" file="备份.png" action={manualBackupAction} />
+          <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} />
         </HStack>
       </VStack>
     )
@@ -162,7 +210,7 @@ async function main() {
           backgroundColor="#E5EDFF"
           cornerRadius={15}
         >
-          <Text>☁️</Text>
+          <Image filePath={Script.directory + '/硬盘.png'} frame={{ width: 32, height: 32 }} />
           <Text font="caption">Boxjs 备份与恢复</Text>
           <Spacer />
           <Text>{icon} {status}</Text>
@@ -204,15 +252,9 @@ async function main() {
             </HStack>
           </VStack>
 
-          <VStack spacing={18} justify="end">
-            <Button
-              title="☁️ 备份"
-              intent={ManualBackupIntent(undefined)}
-            />
-            <Button
-              title="↩️ 恢复"
-              intent={RestoreLatestBackupIntent(undefined)}
-            />
+          <VStack spacing={12} justify="end">
+            <ActionControl title="备份" file="备份.png" action={manualBackupAction} />
+            <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} />
           </VStack>
         </HStack>
       </VStack>
@@ -234,7 +276,7 @@ async function main() {
           backgroundColor="#E5EDFF"
           cornerRadius={16}
         >
-          <Text>☁️</Text>
+          <Image filePath={Script.directory + '/硬盘.png'} frame={{ width: 32, height: 32 }} />
           <Text font="headline">Boxjs 备份与恢复</Text>
           <Spacer />
           <Text>{icon} {status}</Text>
@@ -293,10 +335,7 @@ async function main() {
               <Text font="title">{appSubscriptions}</Text>
             </VStack>
 
-            <Button
-              title="☁️ 备份"
-              intent={ManualBackupIntent(undefined)}
-            />
+            <ActionControl title="备份" file="备份.png" action={manualBackupAction} />
           </HStack>
 
           <HStack spacing={9}>
@@ -333,10 +372,7 @@ async function main() {
               <Text font="title">{subscriptionCaches}</Text>
             </VStack>
 
-            <Button
-              title="↩️ 恢复"
-              intent={RestoreLatestBackupIntent(undefined)}
-            />
+            <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} />
           </HStack>
 
           <Text font="caption">

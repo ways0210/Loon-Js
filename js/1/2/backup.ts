@@ -1,7 +1,9 @@
 
 const BACKUP_PREFIX = 'BoxJS_Backup_'
 const BACKUP_FOLDER = '/BoxJS备份'
-const AUTO_BACKUP_INTERVAL = 6 * 60 * 60 * 1000
+const AUTO_BACKUP_INTERVAL_FILE = 'BoxJS_AutoBackup_Interval.json'
+const DEFAULT_AUTO_BACKUP_HOURS = 6
+const ALLOWED_AUTO_BACKUP_HOURS = [3, 6, 8, 12, 24]
 const AUTO_STATE_FILE = 'BoxJS_AutoBackup_State.json'
 const LAST_OPERATION_FILE = 'BoxJS_LastOperation.json'
 
@@ -45,8 +47,35 @@ function makeFileName() {
   return `${BACKUP_PREFIX}${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.json`
 }
 
+// 自动备份间隔设置：仅允许 3、6、8、12、24 小时，默认保持原来的 6 小时
+export async function getAutoBackupInterval(): Promise<number> {
+  try {
+    const folder = await getBackupFolder()
+    const value = JSON.parse(
+      await FileManager.readAsString(folder + '/' + AUTO_BACKUP_INTERVAL_FILE)
+    )
+    if (ALLOWED_AUTO_BACKUP_HOURS.includes(value.hours)) return value.hours
+  } catch (e) {
+    // 首次使用时采用默认值
+  }
+  return DEFAULT_AUTO_BACKUP_HOURS
+}
+
+export async function setAutoBackupInterval(hours: number) {
+  if (!ALLOWED_AUTO_BACKUP_HOURS.includes(hours)) {
+    throw new Error('不支持的自动备份间隔')
+  }
+  const folder = await getBackupFolder()
+  await FileManager.writeAsString(
+    folder + '/' + AUTO_BACKUP_INTERVAL_FILE,
+    JSON.stringify({ hours })
+  )
+  return hours
+}
+
 // 获取每天的自动检查周期
-function getAutoSlot(now: number) {
+function getAutoSlot(now: number, intervalHours: number) {
+  const AUTO_BACKUP_INTERVAL = intervalHours * 60 * 60 * 1000;
   const date = new Date(now)
 
   // 当天 00:00
@@ -295,7 +324,7 @@ export async function runAutoBackup() {
       !previousSlotKey &&
       typeof state.lastCheck === 'number'
     ) {
-      previousSlotKey = getAutoSlot(state.lastCheck).key
+      previousSlotKey = getAutoSlot(state.lastCheck, intervalHours).key
     }
 
     if (previousSlotKey === slot.key) {

@@ -22,7 +22,9 @@ import {
   getBoxJSStats,
   type BackupItem,
   type LastOperation,
-  getLastOperation
+  getLastOperation,
+  getAutoBackupInterval,
+  setAutoBackupInterval
 } from './backup'
 
 function BackupPage() {
@@ -33,6 +35,7 @@ function BackupPage() {
   const [busy, setBusy] = useState(false)
   const [folderStatus, setFolderStatus] = useState('检查中')
   const [lastOperation, setLastOperation] = useState<LastOperation | null>(null)
+  const [autoBackupHours, setAutoBackupHours] = useState(6)
 
   const [stats, setStats] = useState({
     variables: '--',
@@ -88,7 +91,19 @@ function BackupPage() {
     void refresh()
     void checkFolder()
     void refreshStats()
+    void getAutoBackupInterval().then(setAutoBackupHours)
   }, [])
+
+  async function changeAutoBackupInterval(hours: number) {
+    if (busy || hours === autoBackupHours) return
+    try {
+      await setAutoBackupInterval(hours)
+      setAutoBackupHours(hours)
+      setStatus(`自动备份间隔已设为每 ${hours} 小时`)
+    } catch (e) {
+      setStatus(`设置自动备份间隔失败：${String(e)}`)
+    }
+  }
 
   async function manualBackup() {
     if (busy) return
@@ -298,6 +313,26 @@ function BackupPage() {
                 <Text font="caption">订阅缓存</Text>
                 <Text font="title">{stats.subscriptionCaches}</Text>
               </VStack>
+            </HStack>
+          </VStack>
+
+          <VStack
+            spacing={10}
+            padding={16}
+            backgroundColor="#F2F2F7"
+            cornerRadius={16}
+          >
+            <Text font="headline">⏱ 自动备份间隔</Text>
+            <Text font="caption">每天从 00:00 开始计算，当前设置：每 ${autoBackupHours} 小时</Text>
+            <HStack spacing={6}>
+              {[3, 6, 8, 12, 24].map(hours => (
+                <Button
+                  key={hours}
+                  title={autoBackupHours === hours ? `✓ ${hours}小时` : `${hours}小时`}
+                  action={() => changeAutoBackupInterval(hours)}
+                  disabled={busy}
+                />
+              ))}
             </HStack>
           </VStack>
 

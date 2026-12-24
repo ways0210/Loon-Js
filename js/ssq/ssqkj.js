@@ -127,34 +127,36 @@ function newFSQInfo(timeout = 0) {
 
 function ringInfo(timeout = 0) {
     return new Promise((resolve) => {
-        let url = {
+        // 沿用 FSQ.js 原版擂台热码接口与解析方式；不因旧期号直接丢弃预测内容。
+        const url = {
             url: "http://m.zhcw.com/clienth5.do?transactionType=8010&busiCode=300109&cache=yes&src=0000100001%7C6000003060",
             headers: header,
             body: ``,
-        }
+        };
         $.post(url, async (err, resp, data) => {
             try {
                 if (err) throw new Error("擂台热码请求失败：" + err);
-                const result = JSON.parse(data);
+                const result = JSON.parse(data || "{}");
                 const issueNo = String(result.issueNo || "");
-                const currentYear = new Date().getFullYear();
+                const hotText = String(result.codeContent || "").trim();
+
                 console.log("【擂台热码】");
-                if (!/^\d{7}$/.test(issueNo) || Number(issueNo.slice(0, 4)) < currentYear) {
-                    console.log("擂台热码接口数据疑似过期，已跳过旧数据：" + (issueNo || "无期号"));
-                    msg += "\n【擂台热码】：接口数据疑似过期，暂不展示。\n";
-                    newTipInfo += "【擂台热码】：接口数据疑似过期，暂不展示。";
+                console.log("下期期数：" + (issueNo || "--"));
+                console.log("擂台热码：" + (hotText || "--"));
+
+                if (!hotText) {
+                    console.log("擂台热码接口暂未返回预测号码。");
+                    msg += "\n【下期热码】：暂未获取到预测号码";
+                    newTipInfo += "【下期热码】：暂未获取到预测号码";
                 } else {
-                    console.log("下期期数：" + issueNo);
-                    console.log("擂台热码：" + (result.codeContent || "--"));
-                    const hotText = result.codeContent || "--";
                     const suffix = result.isNew == "Y" ? "" : "[未更新]";
                     msg += "\n【下期热码】：" + hotText + suffix;
                     newTipInfo += "【下期热码】：" + hotText + suffix;
                 }
             } catch (e) {
                 $.logErr(e, resp);
-                msg += "\n【擂台热码】：获取失败。";
-                newTipInfo += "【擂台热码】：获取失败。";
+                msg += "\n【下期热码】：获取失败";
+                newTipInfo += "【下期热码】：获取失败";
             } finally {
                 resolve();
             }

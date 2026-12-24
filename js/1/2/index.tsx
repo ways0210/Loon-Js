@@ -8,7 +8,8 @@ import {
   ScrollView,
   useState,
   useEffect,
-  DocumentInteraction
+  DocumentInteraction,
+  Script
 } from 'scripting'
 
 import {
@@ -421,7 +422,14 @@ function BackupPage() {
   )
 }
 
-Navigation.present({
-  element: <BackupPage />,
-  modalPresentationStyle: 'fullScreen'
-})
+async function main() {
+  await Navigation.present({
+    element: <BackupPage />,
+    modalPresentationStyle: 'fullScreen'
+  })
+
+  // 面板关闭后彻底结束脚本，避免残留后台运行实例。
+  Script.exit()
+}
+
+void main()

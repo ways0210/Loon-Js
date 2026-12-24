@@ -1,6 +1,7 @@
 import {
   VStack,
   HStack,
+  Button,
   Text,
   Image,
   Circle,
@@ -18,9 +19,9 @@ import {
   getBoxJSStats,
   getNextAutoBackupTime,
   getLastOperation,
-  createManualBackup,
-  restoreBackup
 } from './backup'
+
+import { ManualBackupIntent, RestoreLatestBackupIntent } from './app_intents'
 
 async function main() {
   let status = '检查中'
@@ -97,74 +98,37 @@ async function main() {
     '$1/$2 $3'
   )
 
-  // 小组件操作统一改为长按 1 秒，避免轻触误操作。
-  async function manualBackupAction() {
-    try {
-      const result = await createManualBackup()
-      console.log(`小组件手动备份成功：${result.name}`)
-      Widget.reloadAll()
-    } catch (e) {
-      console.log('小组件手动备份失败：', String(e))
-    }
-  }
-
-  async function restoreLatestAction() {
-    try {
-      const backups = await loadBackups()
-      if (backups.length === 0) {
-        console.log('暂无历史备份可恢复')
-        return
-      }
-
-      const result = await restoreBackup(backups[0].path)
-      console.log(`小组件恢复成功：${backups[0].name}；恢复前安全备份：${result.safetyBackup.name}`)
-      Widget.reloadAll()
-    } catch (e) {
-      console.log('小组件恢复失败：', String(e))
-    }
-  }
-
   function ActionControl({
     title,
     file,
-    action,
+    intent,
     iconOnly = false,
     width
   }: {
     title: string
     file: string
-    action: () => Promise<void>
+    intent: any
     iconOnly?: boolean
     width?: number
   }) {
     return (
-      <HStack
-        spacing={iconOnly ? 0 : 5}
-        padding={iconOnly ? 4 : { horizontal: 7, vertical: 6 }}
-        frame={width ? { width, minHeight: 48 } : iconOnly ? { width: 56, height: 56 } : { minHeight: 48 }}
-        alignment="center"
-        justify="center"
-        backgroundColor="#E5EDFF"
-        cornerRadius={14}
-        onLongPressGesture={{
-          minDuration: 1,
-          maxDuration: 60,
-          perform: () => {
-            void action()
-          }
-        }}
-      >
-        <ZStack frame={{ width: iconOnly ? 48 : 36, height: iconOnly ? 48 : 36 }}>
-          <Circle fill="#FFFFFF" />
-          <Image
-            filePath={Script.directory + '/' + file}
-            resizable
-            scaleToFit
-            frame={{ width: iconOnly ? 44 : 32, height: iconOnly ? 44 : 32 }}
-          />
-        </ZStack>
-        {iconOnly ? null : <Text font="caption" lineLimit={1}>{title}</Text>}
-      </HStack>
+      <Button intent={intent} buttonStyle="plain">
+        <HStack
+          spacing={iconOnly ? 0 : 5}
+          padding={iconOnly ? 4 : { horizontal: 7, vertical: 6 }}
+          frame={width ? { width, minHeight: 48 } : iconOnly ? { width: 56, height: 56 } : { minHeight: 48 }}
+          alignment="center"
+          justify="center"
+          backgroundColor="#E5EDFF"
+          cornerRadius={14}
+        >
+          <ZStack frame={{ width: iconOnly ? 48 : 36, height: iconOnly ? 48 : 36 }}>
+            <Circle fill="#FFFFFF" />
+            <Image filePath={Script.directory + '/' + file} resizable scaleToFit frame={{ width: iconOnly ? 44 : 32, height: iconOnly ? 44 : 32 }} />
+          </ZStack>
+          {iconOnly ? null : <Text font="caption" lineLimit={1}>{title}</Text>}
+        </HStack>
+      </Button>
     )
   }
 
@@ -180,12 +144,12 @@ async function main() {
         <HStack
           alignment="center"
           spacing={5}
-          padding={{ horizontal: 9, vertical: 8 }}
+          padding={{ horizontal: 9, vertical: 10 }}
           backgroundColor="#E5EDFF"
           cornerRadius={15}
-          frame={{ minHeight: 52 }}
+          frame={{ minHeight: 56 }}
         >
-          <ZStack frame={{ width: 40, height: 40 }}>
+          <ZStack frame={{ width: 40, height: 40 }} padding={{ top: 3 }}>
             <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 32, height: 32 }} />
           </ZStack>
           <Text font="caption">Boxjs 备份</Text>
@@ -206,8 +170,8 @@ async function main() {
         <Spacer />
 
         <HStack spacing={8}>
-          <ActionControl title="备份" file="备份.png" action={manualBackupAction} iconOnly />
-          <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} iconOnly />
+          <ActionControl title="备份" file="备份.png" intent={ManualBackupIntent()} iconOnly />
+          <ActionControl title="恢复" file="恢复.png" intent={RestoreLatestBackupIntent()} iconOnly />
         </HStack>
       </VStack>
     )
@@ -217,20 +181,20 @@ async function main() {
   function MediumWidget() {
     return (
       <VStack
-        spacing={8}
-        padding={13}
+        spacing={5}
+        padding={11}
         backgroundColor="#F3F6FC"
         cornerRadius={22}
       >
         <HStack
           alignment="center"
           spacing={8}
-          padding={{ horizontal: 10, vertical: 8 }}
+          padding={{ horizontal: 10, vertical: 11 }}
           backgroundColor="#E5EDFF"
           cornerRadius={15}
-          frame={{ minHeight: 68 }}
+          frame={{ minHeight: 76 }}
         >
-          <ZStack frame={{ width: 44, height: 44 }}>
+          <ZStack frame={{ width: 44, height: 44 }} padding={{ top: 4 }}>
             <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 36, height: 36 }} />
           </ZStack>
           <VStack spacing={2} alignment="leading">
@@ -240,10 +204,10 @@ async function main() {
         </HStack>
 
         <HStack spacing={8}>
-          <VStack flex={1} spacing={7}>
+          <VStack flex={1} spacing={5}>
             <VStack
-              spacing={5}
-              padding={10}
+              spacing={4}
+              padding={8}
               backgroundColor="#FFFFFF"
               cornerRadius={14}
             >
@@ -253,12 +217,12 @@ async function main() {
             </VStack>
 
             <HStack
-              spacing={8}
-              padding={10}
+              spacing={6}
+              padding={8}
               backgroundColor="#EAF1FF"
               cornerRadius={14}
             >
-              <VStack spacing={4}>
+              <VStack spacing={2}>
                 <Text font="caption">历史备份</Text>
                 <Text font="title">{count} 份</Text>
               </VStack>
@@ -269,15 +233,15 @@ async function main() {
               </VStack>
             </HStack>
 
-            <HStack spacing={8}>
+            <HStack spacing={6}>
               <Text font="caption">收藏 {favoriteApps}</Text>
               <Text font="caption">订阅 {appSubscriptions}</Text>
             </HStack>
           </VStack>
 
           <VStack spacing={8} justify="end">
-            <ActionControl title="备份" file="备份.png" action={manualBackupAction} />
-            <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} />
+            <ActionControl title="备份" file="备份.png" intent={ManualBackupIntent()} />
+            <ActionControl title="恢复" file="恢复.png" intent={RestoreLatestBackupIntent()} />
           </VStack>
         </HStack>
       </VStack>
@@ -399,8 +363,8 @@ async function main() {
             </VStack>
 
             <VStack spacing={9} justify="center" frame={{ width: 94 }}>
-              <ActionControl title="备份" file="备份.png" action={manualBackupAction} width={94} />
-              <ActionControl title="恢复" file="恢复.png" action={restoreLatestAction} width={94} />
+              <ActionControl title="备份" file="备份.png" intent={ManualBackupIntent()} width={94} />
+              <ActionControl title="恢复" file="恢复.png" intent={RestoreLatestBackupIntent()} width={94} />
             </VStack>
           </HStack>
 

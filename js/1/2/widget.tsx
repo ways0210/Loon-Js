@@ -136,10 +136,10 @@ async function main() {
   function SmallWidget() {
     return (
       <VStack
-        spacing={7}
-        padding={11}
+        spacing={5}
+        padding={9}
         backgroundColor="#F3F6FC"
-        cornerRadius={22}
+        cornerRadius={30}
       >
         <HStack
           alignment="center"
@@ -182,18 +182,18 @@ async function main() {
     return (
       <VStack
         alignment="leading"
-        spacing={5}
-        padding={11}
+        spacing={3}
+        padding={10}
         backgroundColor="#F3F6FC"
-        cornerRadius={22}
+        cornerRadius={15}
         frame={{ maxWidth: 'infinity', maxHeight: 'infinity', alignment: 'topLeading' }}
       >
         <HStack
           alignment="center"
-          spacing={8}
+          spacing={10}
           padding={{ horizontal: 10, vertical: 11 }}
           backgroundColor="#E5EDFF"
-          cornerRadius={15}
+          cornerRadius={10}
           frame={{ maxWidth: 'infinity', minHeight: 76, alignment: 'leading' }}
         >
           <ZStack frame={{ width: 44, height: 44 }} padding={{ top: 4 }}>
@@ -205,13 +205,13 @@ async function main() {
           </VStack>
         </HStack>
 
-        <HStack spacing={8}>
-          <VStack flex={1} spacing={5}>
+        <HStack spacing={-3}>
+          <VStack flex={1} spacing={-15}>
             <VStack
-              spacing={4}
-              padding={8}
+              spacing={-4}
+              padding={5}
               backgroundColor="#FFFFFF"
-              cornerRadius={14}
+              cornerRadius={5}
             >
               <Text font="caption">{timeLabel}时间</Text>
               <Text font="headline">{time}</Text>
@@ -219,10 +219,10 @@ async function main() {
             </VStack>
 
             <HStack
-              spacing={6}
-              padding={8}
+              spacing={2}
+              padding={3}
               backgroundColor="#EAF1FF"
-              cornerRadius={14}
+              cornerRadius={8}
             >
               <VStack spacing={2}>
                 <Text font="caption">历史备份</Text>

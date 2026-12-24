@@ -3,6 +3,8 @@ import {
   HStack,
   Text,
   Image,
+  Circle,
+  ZStack,
   Spacer,
   Widget,
   Script
@@ -146,12 +148,15 @@ async function main() {
           }
         }}
       >
-        <Image
-          filePath={Script.directory + '/' + file}
-          resizable
-          scaleToFit
-          frame={{ width: 32, height: 32 }}
-        />
+        <ZStack frame={{ width: 36, height: 36 }}>
+          <Circle fill="#FFFFFF" />
+          <Image
+            filePath={Script.directory + '/' + file}
+            resizable
+            scaleToFit
+            frame={{ width: 32, height: 32 }}
+          />
+        </ZStack>
         <Text font="caption" lineLimit={1}>{title}</Text>
       </HStack>
     )
@@ -215,7 +220,7 @@ async function main() {
           backgroundColor="#E5EDFF"
           cornerRadius={15}
         >
-          <Image filePath={Script.directory + '/硬盘.png'} frame={{ width: 32, height: 32 }} />
+          <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 32, height: 32 }} />
           <Text font="caption">Boxjs 备份与恢复</Text>
           <Spacer />
           <Text>{icon} {status}</Text>
@@ -282,7 +287,7 @@ async function main() {
           backgroundColor="#E5EDFF"
           cornerRadius={16}
         >
-          <Image filePath={Script.directory + '/硬盘.png'} frame={{ width: 32, height: 32 }} />
+          <Image filePath={Script.directory + '/硬盘.png'} resizable scaleToFit frame={{ width: 32, height: 32 }} />
           <Text font="headline">Boxjs 备份与恢复</Text>
           <Spacer />
           <Text>{icon} {status}</Text>

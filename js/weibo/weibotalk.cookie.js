@@ -72,7 +72,7 @@ const KEY_CHECKIN_HEADERS = 'evil_tokencheckinheaders';
     }
 
     // 抓取 2: 签到接口。该接口通常是 GET，不读取也不要求 request body。
-    if (/\\/2\\/page\\/button(?:[/?]|$)/i.test(url)) {
+    if (/\/2\/page\/button(?:[/?]|$)/i.test(url)) {
         try {
             const savedUrl = $.setdata(url, KEY_CHECKIN_URL);
             const savedHeaders = $.setdata(JSON.stringify(headers), KEY_CHECKIN_HEADERS);

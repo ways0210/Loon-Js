@@ -29,12 +29,22 @@ const KEY_CHECKIN_HEADERS = 'evil_tokencheckinheaders';
         return;
     }
 
-    const url = $request.url;
+    const url = String($request.url || '');
+    const method = String($request.method || 'UNKNOWN').toUpperCase();
+    const headers = ($request.headers && typeof $request.headers === 'object')
+        ? $request.headers
+        : {};
+    const headerCount = Object.keys(headers).length;
+
+    // 只记录接口路径，不输出完整 URL，避免日志泄露参数
+    const requestPath = url.replace(/^https?:\\/\\/[^/]+/i, '').split('?')[0] || '/';
+    if (/weibo\\.cn|weibo\\.com/i.test(url)) {
+        $.log(`[DEBUG] 收到微博请求: ${method} ${requestPath}, headers=${headerCount}`);
+    }
 
     // 抓取 1: 关注超话列表
     if (/\/2\/statuses\/container_timeline_topicsub/.test(url)) {
         try {
-            const headers = $request.headers;
             let body = $request.body || '';
             if (!body || body.length < 10) {
                 body = 'filterGroupStyle=1&flowId=232478_-_mine_topic&flowVersion=0.0.1&lfid=profile_me&luicode=10000011&mix_media_enable=1&moduleID=pagecard&orifid=profile_me&oriuicode=10000011&pageDataType=flow&sg_tab_config=2&source_code=10000011_profile_me&taskType=refresh&uicode=10001387';
@@ -59,30 +69,34 @@ const KEY_CHECKIN_HEADERS = 'evil_tokencheckinheaders';
         return;
     }
 
-    // 抓取 2: 签到接口 (放宽: 只要 page/button 路径就尝试存,签到/已签都能命中)
-    // 这样 active_checkin / 已签状态查询 等任何 button 接口都能用
-    if (/\/2\/page\/button/.test(url)) {
+    // 抓取 2: 签到接口。该接口通常是 GET，不读取也不要求 request body。
+    if (/\\/2\\/page\\/button(?:[/?]|$)/i.test(url)) {
         try {
-            const headers = $request.headers;
-            $.setdata(url, KEY_CHECKIN_URL);
-            $.setdata(JSON.stringify(headers), KEY_CHECKIN_HEADERS);
+            const savedUrl = $.setdata(url, KEY_CHECKIN_URL);
+            const savedHeaders = $.setdata(JSON.stringify(headers), KEY_CHECKIN_HEADERS);
             $.setdata('', 'weibotalk_status');
-            $.log(`[INFO] 签到 cookie: url=${url.length}字符 headers=${Object.keys(headers).length}个`);
-            $.log(`[INFO] 签到 url 含 active_checkin: ${/active_checkin/.test(url)}`);
 
-            const listExists = !!$.getdata(KEY_LIST_URL);
-            const subtitle = '🎉 已获取签到 Cookie';
-            const body_msg = listExists
-                ? '✨ 列表 + 签到 cookie 都已就绪,请关闭本脚本'
-                : '⚠️ 还需要进关注列表页抓取列表 cookie';
-            $.msg('微博超话', subtitle, body_msg);
+            const urlSaved = !!savedUrl;
+            const headersSaved = !!savedHeaders;
+            $.log(`[INFO] page/button 命中: method=${method}, url长度=${url.length}, headers=${headerCount}`);
+            $.log(`[INFO] 签到 Cookie 保存结果: url=${urlSaved}, headers=${headersSaved}, active_checkin=${/active_checkin/i.test(url)}`);
+
+            if (!urlSaved || !headersSaved || headerCount === 0) {
+                $.msg('微博超话', '⚠️ page/button 已命中，但 Cookie 保存不完整',
+                    `URL保存：${urlSaved ? '成功' : '失败'}；请求头保存：${headersSaved ? '成功' : '失败'}；请求头数量：${headerCount}`);
+            } else {
+                const listExists = !!$.getdata(KEY_LIST_URL);
+                const body_msg = listExists
+                    ? '✨ 列表 + 签到 Cookie 都已就绪，请关闭本脚本'
+                    : '⚠️ 还需要进关注列表页抓取列表 Cookie';
+                $.msg('微博超话', '🎉 已获取签到 Cookie', body_msg);
+            }
         } catch (e) {
-            $.log('[ERROR] 签到 cookie 抓取失败: ' + e);
+            $.log('[ERROR] 签到 Cookie 抓取失败: ' + e);
         }
         $.done();
         return;
     }
-
     $.done();
 })();
 

@@ -54,13 +54,17 @@ let bjTime = new Date(timestamp).toLocaleString('zh', {hour12: false, timeZoneNa
 function newFSQInfo(timeout = 0) {
     return new Promise((resolve) => {
         // 中国福彩网新版开奖接口：先访问开奖页取得会话 Cookie，再请求 JSON 数据。
-        const pageUrl = "https://www.cwl.gov.cn/ygkj/wqkjgg/ssq/";
-        const apiUrl = "https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=5&pageNo=1&pageSize=5&systemType=PC";
+        const cacheBust = Date.now();
+        const pageUrl = "https://www.cwl.gov.cn/ygkj/wqkjgg/ssq/?_=" + cacheBust;
+        const apiUrl = "https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=5&pageNo=1&pageSize=5&systemType=PC&_=" + cacheBust;
         const cwlHeader = {
             "Accept": "application/json, text/javascript, */*; q=0.01",
             "Referer": pageUrl,
             "User-Agent": header["User-Agent"],
-            "X-Requested-With": "XMLHttpRequest"
+            "X-Requested-With": "XMLHttpRequest",
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0"
         };
 
         const getCookie = (resp) => {

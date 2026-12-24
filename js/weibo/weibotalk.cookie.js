@@ -37,8 +37,10 @@ const KEY_CHECKIN_HEADERS = 'evil_tokencheckinheaders';
     const headerCount = Object.keys(headers).length;
 
     // 只记录接口路径，不输出完整 URL，避免日志泄露参数
-    const requestPath = url.replace(/^https?:\\/\\/[^/]+/i, '').split('?')[0] || '/';
-    if (/weibo\\.cn|weibo\\.com/i.test(url)) {
+    const schemeEnd = url.indexOf('://');
+    const pathStart = schemeEnd >= 0 ? url.indexOf('/', schemeEnd + 3) : -1;
+    const requestPath = (pathStart >= 0 ? url.slice(pathStart) : '/').split('?')[0] || '/';
+    if (url.indexOf('weibo.cn') >= 0 || url.indexOf('weibo.com') >= 0) {
         $.log(`[DEBUG] 收到微博请求: ${method} ${requestPath}, headers=${headerCount}`);
     }
 

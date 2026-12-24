@@ -87,7 +87,7 @@ export const RestoreLatestBackupIntent = AppIntentManager.register({
     try {
       await Notification.schedule({
         title: 'BoxJS 恢复成功',
-        body: `已恢复：${backups[0].name}\\n恢复前安全备份：${result.safetyBackup.name}`,
+        body: `已恢复：${backups[0].name}\n恢复前安全备份：${result.safetyBackup.name}`,
         trigger: null
       })
     } catch (e) {

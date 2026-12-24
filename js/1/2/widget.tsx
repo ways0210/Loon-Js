@@ -55,7 +55,7 @@ async function main() {
     } else if (result.status === 'skipped') {
       status = '已完成检查'
       detail = '等待下个检查周期'
-      icon = '⏳'
+      icon = ''
     }
   } catch (e) {
     status = '备份失败'
@@ -131,13 +131,15 @@ async function main() {
 
         <Spacer />
 
-        <HStack spacing={6}>
+        <HStack spacing={14}>
           <Button
-            title="☁️ 备份"
+            title="备份"
+            size="small"
             intent={ManualBackupIntent(undefined)}
           />
           <Button
-            title="↩️ 恢复"
+            title="恢复"
+            size="small"
             intent={RestoreLatestBackupIntent(undefined)}
           />
         </HStack>
@@ -257,7 +259,7 @@ async function main() {
 
           <Text font="headline">📊 BoxJS 数据统计</Text>
 
-          <HStack spacing={7}>
+          <HStack spacing={9}>
             <VStack
               flex={1}
               spacing={3}
@@ -297,7 +299,7 @@ async function main() {
             />
           </HStack>
 
-          <HStack spacing={7}>
+          <HStack spacing={9}>
             <VStack
               flex={1}
               spacing={3}

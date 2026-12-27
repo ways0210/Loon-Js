@@ -2,26 +2,26 @@
  * 高德地图 · 高德地图 App 打车福利中心签到领里程 + 会员成长值签到
  *
  * 抓取①:打开高德地图 App → 打车 → 进「福利中心」,抓登录 Cookie 和里程余额
- * 抓取②:打开高德地图 App →「我的」,抓成长值签到
+ * 抓取②:打开高德地图 App →「我的」→ 点头像旁的会员等级小字,抓成长值签到
  * 签到:cron 打车每日签到、领成长值,通知带里程余额
  *
  * @Author: MaYIHEI <https://github.com/MaYIHEI/paperclip>
  * @Channel: Telegram 频道 https://t.me/mayihei
- * @Updated: 2026-12-11
+ * @Updated: 2026-12-25
  *
  * ===== Loon =====
  * [MITM]
  * hostname = m5.amap.com, m5-zb.amap.com
  * [Script]
- * http-response ^https:\/\/m5(-zb)?\.amap\.com\/ws\/yuece\/(act|openapi\/activity\/current)\/query script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/gaode/amap.js, requires-body=true, tag=高德地图 Cookie, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png
- * http-request ^https:\/\/m5(-zb)?\.amap\.com\/ws\/(vip\/marketing-center\/member-card|user\/mileage\/signin\/calendar|member\/growth-value\/auto\/receive) script-path=https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/gaode/amap.js, tag=高德地图 Cookie, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png
- * cron "10 9 * * *" then script("https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/gaode/amap.js") with tag="高德地图签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png"
+ * response if ${url} ~= /^https:\/\/m5(-zb)?\.amap\.com\/ws\/yuece\/openapi\/activity\/current\/query/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js") with tag="高德地图 Cookie", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png", requires_body=true
+ * request if ${url} ~= /^https:\/\/m5(-zb)?\.amap\.com\/ws\/(vip\/marketing-center\/member-card|user\/mileage\/signin\/calendar|member\/growth-value\/auto\/receive)/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js") with tag="高德地图 Cookie", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png", requires_body=true
+ * cron "10 9 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js") with tag="高德地图签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png"
  *
  * ===== Surge =====
  * [MITM]
  * hostname = %APPEND% m5.amap.com, m5-zb.amap.com
  * [Script]
- * 高德地图 Cookie = type=http-response,pattern=^https:\/\/m5(-zb)?\.amap\.com\/ws\/yuece\/(act|openapi\/activity\/current)\/query,requires-body=true,max-size=0,script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png
+ * 高德地图 Cookie = type=http-response,pattern=^https:\/\/m5(-zb)?\.amap\.com\/ws\/yuece\/openapi\/activity\/current\/query,requires-body=true,max-size=0,script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png
  * 高德地图 Cookie 2 = type=http-request,pattern=^https:\/\/m5(-zb)?\.amap\.com\/ws\/(vip\/marketing-center\/member-card|user\/mileage\/signin\/calendar|member\/growth-value\/auto\/receive),requires-body=true,max-size=0,script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png
  * 高德地图签到 = type=cron,cronexp=10 9 * * *,timeout=60,script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png
  *
@@ -29,7 +29,7 @@
  * [MITM]
  * hostname = m5.amap.com, m5-zb.amap.com
  * [rewrite_local]
- * ^https:\/\/m5(-zb)?\.amap\.com\/ws\/yuece\/(act|openapi\/activity\/current)\/query url script-response-body https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js
+ * ^https:\/\/m5(-zb)?\.amap\.com\/ws\/yuece\/openapi\/activity\/current\/query url script-response-body https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js
  * ^https:\/\/m5(-zb)?\.amap\.com\/ws\/(vip\/marketing-center\/member-card|user\/mileage\/signin\/calendar|member\/growth-value\/auto\/receive) url script-request-body https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js
  * [task_local]
  * 10 9 * * * https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js, tag=高德地图签到, img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png, enabled=true
@@ -45,7 +45,7 @@
  *     - "m5.amap.com"
  *     - "m5-zb.amap.com"
  *   script:
- *     - match: ^https:\/\/m5(-zb)?\.amap\.com\/ws\/yuece\/(act|openapi\/activity\/current)\/query
+ *     - match: ^https:\/\/m5(-zb)?\.amap\.com\/ws\/yuece\/openapi\/activity\/current\/query
  *       name: 高德地图 Cookie
  *       type: response
  *       require-body: true
@@ -83,7 +83,7 @@ $.merge = typeof $argument === "string" ? /(^|&)merge=true(&|$)/.test($argument)
 const CHECKIN_RUN = typeof $request !== "undefined" && /^http:\/\/1\.1\.1\.1\/checkin\//.test($request.url);
 if (CHECKIN_RUN) { const end = $.done.bind($); $.done = () => end({ response: { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" }, body: $.getdata("amap_status") || "{}" } }); }
 
-const SCRIPT_VERSION = "2026-12-11.r4"; // 改一次 +1,确认拉到最新版
+const SCRIPT_VERSION = "2026-12-25.r4"; // 改一次 +1,确认拉到最新版
 $.log(`[INFO] 脚本版本 ${SCRIPT_VERSION}`);
 
 const KEY_COOKIE = "amap_cookie"; // JSON:{ sessionid, adiu, userId }
@@ -104,98 +104,32 @@ const RSA_E = 65537n;
 
 // ─── 抓 Cookie ───────────────────────────────────────────────────────────────
 // 福利中心页面加载时的活动查询:请求头带 sessionid,响应里有 uid 和 adiu
-// 同一个头名可能出现多次(HTTP/2 会拆开),值也可能是数组,全部收进来
-function headerValues(h, name) {
-    const out = [];
-    for (const k in h || {}) {
-        if (String(k).toLowerCase() !== name) continue;
-        const v = h[k];
-        if (Array.isArray(v)) v.forEach((x) => out.push(String(x)));
-        else if (v != null) out.push(String(v));
-    }
-    return out;
-}
-
-// sessionid 三个来源挨个试:同名的头 → cookie 里的键 → URL 参数
-function pickSession(h, url) {
-    const direct = headerValues(h, "sessionid").join(";").trim();
-    if (direct) return direct.split(/[;,\s]+/)[0];
-    const cooks = [];
-    ["cookie", "cookie2", "set-cookie", "cookies"].forEach((n) => headerValues(h, n).forEach((x) => cooks.push(x)));
-    const m = cooks.join("; ").match(/(?:^|[;,\s])sessionid=([^;,\s]+)/i);
-    if (m) return m[1];
-    const q = String(url || "").match(/[?&]sessionid=([^&#]+)/i);
-    return q ? decodeURIComponent(q[1]) : "";
-}
-
-// 在响应里找字段:先找当前层,再往下找几层,兼容 content/data/result 换位置
-function pickField(obj, names, depth = 0, seen = []) {
-    if (!obj || typeof obj !== "object" || depth > 8 || seen.includes(obj)) return "";
-    seen.push(obj);
-    // 先检查当前层,再递归数组和对象;兼容接口增加 data/result/content 等嵌套层级
-    for (const k in obj) {
-        if (!names.includes(String(k).toLowerCase())) continue;
-        const v = obj[k];
-        if (v !== undefined && v !== null && v !== "") return String(v);
-    }
-    for (const k in obj) {
-        const v = obj[k];
-        if (!v || typeof v !== "object") continue;
-        const got = pickField(v, names, depth + 1, seen);
-        if (got) return got;
-    }
-    return "";
-}
-
-// 同一条提示 60 秒内只弹一次,避免进页面连发几次请求时刷屏
-function hintOnce(text) {
-    const t = Number($.getdata("amap_hint_t") || 0);
-    if (Date.now() - t < 60 * 1000) return;
-    $.setdata(String(Date.now()), "amap_hint_t");
-    $.msg($.name, "⚠️ 高德 Cookie 没抓全", text);
-}
-
 function getCookie() {
-    const url = $request.url || "";
-    $.log(`[INFO] 抓取钩子触发 ${url.split("?")[0]}`);
+    $.log(`[INFO] 抓取钩子触发 ${$request.url}`);
     const h = $request.headers || {};
-    const rh = ($response && $response.headers) || {};
-    // Loon 不同版本/不同接口可能把会话字段放在请求头或响应头,两边都检查
-    const sessionid = pickSession(h, url) || pickSession(rh, url);
-    const raw = String(($response && $response.body) || "");
-    const body = parseJSON(raw);
-    const root = body || {};
-    let uid = pickField(root, ["uid", "userid", "user_id"]);
-    let adiu = pickField(root, ["adiu", "adiuid", "adiu_id"]) ||
-        headerValues(h, "adiu").concat(headerValues(rh, "adiu")).join("");
-    const prev = parseJSON($.getdata(KEY_COOKIE));
-    // 同一个 sessionid 重进页面时,响应偶尔解不出来(或 body 太大被截断),用上次这套会话的 uid/adiu 补上
-    if (sessionid && prev && prev.sessionid === sessionid) {
-        if (!uid && prev.userId) uid = prev.userId;
-        if (!adiu && prev.adiu) adiu = prev.adiu;
+    const header = (name) => Object.keys(h).filter((k) => k.toLowerCase() === name).map((k) => h[k]).join("; ");
+    let sessionid = header("sessionid");
+    if (!sessionid) {
+        // Loon 走 HTTP/2 时 Cookie 会拆成多个头,全部拼起来再找
+        const m = header("cookie").match(/(?:^|[;,\s])sessionid=([^;,\s]+)/);
+        sessionid = m ? m[1] : "";
     }
-    if (!sessionid || !uid || !adiu) {
-        const miss = [!sessionid && "sessionid", !uid && "uid", !adiu && "adiu"].filter(Boolean).join(" / ");
-        $.log(`[WARN] 抓取不完整,缺 ${miss};响应=${raw.slice(0, 300)}`);
-        hintOnce(`这次缺 ${miss}。退出「福利中心」再重新进一次;一直缺的话把 Loon 日志发我看`);
+    const body = parseJSON($response.body);
+    const c = (body && body.content) || {};
+    if (!sessionid || !c.uid || !c.adiu) {
+        $.log(`[WARN] 没拿全 sessionid/uid/adiu,跳过: sessionid=${!!sessionid} 响应=${String($response.body).slice(0, 200)}`);
         return;
     }
-    const ck = { sessionid, adiu: String(adiu), userId: String(uid) };
-    const old = prev;
+    const ck = { sessionid, adiu: String(c.adiu), userId: String(c.uid) };
+    const old = parseJSON($.getdata(KEY_COOKIE));
     // 页面会连发几次同一请求,凭据没变就不重复通知
-    if (old && old.sessionid === ck.sessionid && old.userId === ck.userId && old.adiu === ck.adiu) {
-        $.log("[INFO] Cookie 未变化,现有凭据仍有效");
-        // 重复进福利中心不刷屏,但定期给出明确反馈,避免用户误以为抓取脚本没有触发
-        const noticeAt = Number($.getdata("amap_ck_notice_t") || 0);
-        if (Date.now() - noticeAt >= 10 * 60 * 1000) {
-            $.setdata(String(Date.now()), "amap_ck_notice_t");
-            $.msg($.name, "✅ 高德地图 Cookie 已有效", "本次已成功识别,与上次凭据相同,无需重复保存");
-        }
+    if (old && old.sessionid === ck.sessionid && old.userId === ck.userId) {
+        $.log("[INFO] Cookie 未变化");
         return;
     }
     $.setdata(JSON.stringify(ck), KEY_COOKIE);
     $.setdata("", STATUS_KEY); // 新 Cookie 待签到验证,先撤掉旧的结果
-    $.msg($.name, "✅ 高德地图 Cookie 获取成功", `sessionid: ${mask(sessionid)}\nuid: ${mask(uid)}`);
+    $.msg($.name, "✅ 高德地图 Cookie 获取成功", `sessionid: ${mask(sessionid)}`);
     $.setdata(String(Date.now()), "amap_ck"); // Cookie 抓取时间(变了才记),签到战报显示 Cookie 已用几天
 }
 
@@ -203,20 +137,14 @@ function getCookie() {
 const REPLAYS = { card: /\/vip\/marketing-center\/member-card/, calendar: /\/user\/mileage\/signin\/calendar/, growth: /\/member\/growth-value\/auto\/receive/ };
 const REPLAY_NAME = { card: "里程余额", calendar: "成长值签到", growth: "成长值签到" };
 function saveReplay() {
-    const url = String(($request && $request.url) || "");
-    const name = Object.keys(REPLAYS).find((k) => REPLAYS[k].test(url));
+    const name = Object.keys(REPLAYS).find((k) => REPLAYS[k].test($request.url));
+    $.log(`[INFO] 抓取钩子触发 ${name} ${$request.url.split("?")[0]}`);
     if (!name) return;
-    $.log(`[INFO] 抓取钩子触发 ${name} ${url.split("?")[0]}`);
     const headers = {};
-    for (const k in $request.headers || {}) {
-        if (/^(content-length|host|connection|accept-encoding)$/i.test(k)) continue;
-        const v = $request.headers[k];
-        // 同名头被合并成数组时拼回一条,原样重发才不会格式出错
-        headers[k] = Array.isArray(v) ? v.join("; ") : String(v);
-    }
+    for (const k in $request.headers || {}) if (!/^(content-length|host|connection|accept-encoding)$/i.test(k)) headers[k] = $request.headers[k];
     const all = parseJSON($.getdata(KEY_REPLAY)) || {};
     const first = !Object.keys(all).some((k) => REPLAY_NAME[k] === REPLAY_NAME[name]);
-    all[name] = { url, method: $request.method || "POST", headers, body: $request.body || "", t: Date.now() };
+    all[name] = { url: $request.url, method: $request.method || "POST", headers, body: $request.body || "", t: Date.now() };
     $.setdata(JSON.stringify(all), KEY_REPLAY);
     if (first) $.msg($.name, `✅ 高德地图 Cookie 获取成功`, `ℹ️ 已抓到${REPLAY_NAME[name]}`);
 }
@@ -286,19 +214,17 @@ async function main() {
         const got = rp.growth && (await replay("growth", rp.growth));
         const cd = cal && String(cal.code) === "1" && cal.data;
         const gv = got && String(got.code) === "1" && got.data ? got.data.growth_value || 0 : null;
-        if (cd || gv !== null) {
-            const bits = [];
-            if (cd) bits.push(cd.today_signed ? `已签 连签 ${cd.continuity_days} 天` : "今天还没签上");
-            if (gv !== null) bits.push(gv ? `领取 +${gv}` : "没有可领的");
-            lines.push(`${cd && !cd.today_signed ? "⚠️" : "✅"} 成长值签到:${bits.join(" · ")}`);
-            if (gv) parts.push(`成长值 +${gv}`);
-            if (cd && !cd.today_signed) undone.push("成长值签到");
+        // 是否签上只看签到日历:领取接口没签到也会返回成功、领到 0
+        if (cd && cd.today_signed && gv !== null) {
+            lines.push(`✅ 成长值签到:已签 连签 ${cd.continuity_days} 天 · ${gv ? `领取 +${gv}` : "没有可领的"}`);
         } else {
-            lines.push("⚠️ 成长值签到:请求已过期,打开一次 App 进「我的」重新抓取");
-            undone.push("成长值签到(要重抓)");
+            const why = cd ? (cd.today_signed ? "已签,成长值没领到" : "今天没签上") : !rp.calendar ? "没抓到签到日历" : cal ? `请求已过期 code=${cal.code}` : "无响应";
+            lines.push(`❌ 成长值签到:${why},打开一次 App 点「我的」头像旁的会员等级`);
+            undone.push(`成长值签到(${why})`);
         }
+        if (gv) parts.push(`成长值 +${gv}`);
     } else {
-        lines.push("ℹ️ 成长值签到:未抓取,打开 App 进「我的」即可");
+        lines.push("ℹ️ 成长值签到:未抓取,打开 App 点「我的」头像旁的会员等级即可");
     }
 
     // 里程余额
@@ -315,7 +241,7 @@ async function main() {
     }
 
     if (undone.length) parts.push(`没完成:${undone.join("、")}`);
-    saveStatus("ok", parts.join(" · "), mileage);
+    saveStatus(undone.length ? "fail" : "ok", parts.join(" · "), mileage); // 有一项没签上就算失败,签到战报才会提醒
     $.msg($.name, undone.length ? "⚠️ 部分没完成" : gain ? "✅ 签到成功" : "✨ 今日已签到", lines.join("\n"));
 }
 

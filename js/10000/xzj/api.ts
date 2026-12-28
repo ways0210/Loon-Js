@@ -52,7 +52,7 @@ export * from './types'
 import { CmccError, type Account, type Carrier, type FlowPart, type LedgerItem } from './types'
 import { isUnicom, loadUnicom, saveUnicom, removeUnicom, BOXJS_UNICOM } from './unicom'
 import { isTelecom, loadTelecom, addTelecom, removeTelecom } from './telecom'
-export { telecomRaw } from './telecom'
+export { telecomRaw, getTelecomDevice } from './telecom'
 
 // ────────────────────────────────────────────────────────────
 // 主入口

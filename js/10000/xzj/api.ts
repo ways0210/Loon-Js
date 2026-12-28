@@ -26,10 +26,12 @@ const AppStorage = Storage as unknown as {
 const KEYCHAIN_ACCOUNTS = 'cmcc.accounts'   // 已导入的手机号列表 (JSON)
 const KEYCHAIN_LOGIN = 'cmcc.login.'        // + 手机号: 登录信封 (查询信封由它合成)
 const KEYCHAIN_SESSION = 'cmcc.session.'    // + 手机号: 会话 cookie, 失效才重新续登
+const KEYCHAIN_PATH = 'cmcc.loginPath.'     // + 手机号: 续登路径, 没存用 P_LOGIN (不放进信封, 信封整份签名)
 const LEGACY_LOGIN = 'cmcc.login'           // 0.2.0 及以前的单账号凭证, 首次读取时迁移
 
 // 与 paperclip 签到脚本的 BoxJS 键一致
 const BOXJS_LOGIN = 'cmcc_login'
+const BOXJS_PATH = 'cmcc_login_path'   // {手机号: 续登路径}, 一键登录抓到的信封只能走 uamonekeylogin
 
 const CACHE_KEY = 'cmcc.last_response.'    // + 手机号
 const CACHE_TTL_MS = 5 * 60 * 1000   // 5 分钟内复用缓存
@@ -50,11 +52,14 @@ export * from './types'
 import { CmccError, type Account, type Carrier, type FlowPart, type LedgerItem } from './types'
 import { isUnicom, loadUnicom, saveUnicom, removeUnicom, BOXJS_UNICOM } from './unicom'
 import { isTelecom, loadTelecom, addTelecom, removeTelecom } from './telecom'
-export { telecomRaw, getTelecomDevice } from './telecom'
+export { telecomRaw } from './telecom'
 
 // ────────────────────────────────────────────────────────────
 // 主入口
 // ────────────────────────────────────────────────────────────
+/** 每个号最近一次查询的错误, 查成功或缓存还新时没有; 用旧缓存顶上时原因也在这里 */
+export const lastError = new Map<string, Error>()
+
 /**
  * selector: 手机号或尾号; 空则取第一个账号
  * limit: 最多等几毫秒. 小组件约 15 秒没画面会被系统判超时, 到时间就先用缓存; App 里不限
@@ -66,6 +71,7 @@ export async function loadAccount(selector?: string, limit?: number): Promise<Ac
   const tel = want ? tels.find(t => t.endsWith(want)) : tels[0]
   if (!tel) throw new CmccError('no_cred', `没有尾号 ${want} 的账号`)
 
+  lastError.delete(tel)
   const cached = readCache(tel)
   if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) return { ...cached, stale: false }
 
@@ -77,6 +83,7 @@ export async function loadAccount(selector?: string, limit?: number): Promise<Ac
     })
     return await (limit ? Promise.race([job, timeout(limit)]) : job)
   } catch (err) {
+    lastError.set(tel, err as Error)
     if (cached && Date.now() - cached.fetchedAt < STALE_OK_MS) return { ...cached, stale: true }
     throw err
   }
@@ -176,8 +183,9 @@ async function renewSession(login: string, tel: string): Promise<string> {
   const J = JSON.stringify(lo)
   // 自带一个随机会话串并按它签名, 否则服务端按系统回带的旧会话验签会报 950102
   const sid = [8, 4, 4, 4, 12].map(n => Array.from({ length: n }, () => ((Math.random() * 16) | 0).toString(16)).join('')).join('-')
-  const headers = { ...signedHeaders(HOST_LOGIN, P_LOGIN, J, sid, '14'), 'Cookie': 'JSESSIONID=' + sid }
-  const res = await post('https://' + HOST_LOGIN + P_LOGIN, headers, _e(J, L1, L3))
+  const path = Keychain.get(KEYCHAIN_PATH + tel) || P_LOGIN
+  const headers = { ...signedHeaders(HOST_LOGIN, path, J, sid, '14'), 'Cookie': 'JSESSIONID=' + sid }
+  const res = await post('https://' + HOST_LOGIN + path, headers, _e(J, L1, L3))
   if (!res.ok) throw new CmccError('network', `HTTP ${res.status}`)
   const out = parseRsp(await res.text(), L2, L3)
   console.log('[cmcc login]', out.retCode, out.retDesc)
@@ -378,7 +386,8 @@ const orNone = (e: unknown): string[] => {
  * cmcc_login 是登录信封数组 (paperclip r5 起); 旧版是单个信封. unicom_login 见 unicom.ts
  */
 export async function importFromBoxJS(host: string): Promise<string[]> {
-  const cmcc = await readBoxJS(host, BOXJS_LOGIN).then(importCmcc, orNone)
+  const paths = await readBoxJS(host, BOXJS_PATH).then(JSON.parse, e => (orNone(e), {})) as Record<string, string>
+  const cmcc = await readBoxJS(host, BOXJS_LOGIN).then(raw => importCmcc(raw, paths), orNone)
   const unicom = await readBoxJS(host, BOXJS_UNICOM).then(raw => saveUnicom(JSON.parse(raw)), orNone)
   const imported = [...cmcc, ...unicom]
   if (!imported.length) throw new CmccError('no_cred', 'BoxJS 里没有中国移动或中国联通的 Cookie, 先打开对应 App 让插件抓取')
@@ -399,7 +408,7 @@ export async function addTelecomAccount(tel: string, password: string, device: s
   AppStorage.remove(CACHE_KEY + tel)
 }
 
-function importCmcc(raw: string): string[] {
+function importCmcc(raw: string, paths: Record<string, string>): string[] {
   const parsed = JSON.parse(raw)
   const logins: string[] = Array.isArray(parsed) ? parsed : [raw]
   return logins.map(login => {
@@ -407,6 +416,9 @@ function importCmcc(raw: string): string[] {
     if (!xk || !tel) throw new CmccError('schema', 'BoxJS 里的凭证格式不对')
     Keychain.set(KEYCHAIN_LOGIN + tel, login)
     Keychain.remove(KEYCHAIN_SESSION + tel)
+    const path = paths[String(tel)]
+    if (path) Keychain.set(KEYCHAIN_PATH + tel, path)
+    else Keychain.remove(KEYCHAIN_PATH + tel)
     return tel
   })
 }
@@ -415,6 +427,7 @@ export async function removeAccount(tel: string): Promise<void> {
   Keychain.set(KEYCHAIN_ACCOUNTS, JSON.stringify(listAccounts().filter(t => t !== tel)))
   Keychain.remove(KEYCHAIN_LOGIN + tel)
   Keychain.remove(KEYCHAIN_SESSION + tel)
+  Keychain.remove(KEYCHAIN_PATH + tel)
   removeUnicom(tel)
   removeTelecom(tel)
   AppStorage.remove(CACHE_KEY + tel)

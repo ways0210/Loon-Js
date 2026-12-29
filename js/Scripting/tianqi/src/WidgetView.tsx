@@ -39,6 +39,7 @@ import {
   buildHolidayGroups,
   formatHolidayDiff,
   getHolidayThemeKind,
+  getShujiuText,
   type HolidayGroups,
 } from "./holidays"
 import { RefreshWeatherIntent } from "../app_intents"
@@ -423,6 +424,8 @@ function TopBar({
   /** 仅用于展示图：模糊地理位置文字 */
   maskLocation?: boolean
 }) {
+  // 数九：冬至起 81 天，非数九期为 null（不显示）
+  const shujiuText = getShujiuText()
   const fg = getTextColor(config)
   // 实时温度与图标：中号略小，大号保持原尺寸；窄屏再降一档
   const realtimeTempFont = isLarge ? (compact ? 26 : 30) : compact ? 24 : 26
@@ -478,6 +481,17 @@ function TopBar({
         >
           {model.dateTitle} {model.lunarText}
         </Text>
+        {shujiuText ? (
+          <Text
+            font={compact ? 10 : 11}
+            foregroundStyle={fg}
+            opacity={0.72}
+            lineLimit={1}
+            minScaleFactor={0.75}
+          >
+            {shujiuText}
+          </Text>
+        ) : null}
         {model.alertLabel ? (
           <HStack spacing={3} alignment="center">
             {model.alertIconFile && hasAlertIcon(model.alertIconFile) ? (
@@ -694,7 +708,7 @@ function LeftEventOrQuoteSection({
   )
 }
 
-/** 节假日倒计时面板：法定 / 民俗 / 国际 / 专属 2×2 */
+/** 节假日倒计时面板：法定 / 民俗 / 国际 / 更多 2×2 */
 function HolidayCountdownPanel({
   config,
   compact,
@@ -789,7 +803,7 @@ function HolidayCountdownPanel({
       </GridRow>
       <GridRow alignment="top">
         {cell("intl", "国际")}
-        {cell("exclusive", "专属")}
+        {cell("exclusive", "更多")}
       </GridRow>
     </Grid>
   )

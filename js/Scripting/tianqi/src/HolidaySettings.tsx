@@ -28,9 +28,6 @@ export function HolidaySettingsView({
       | "holidayQingming"
       | "holidaySpringBreak"
       | "holidayAutumnBreak"
-      | "exclusive1Date"
-      | "exclusive2Date"
-      | "exclusive3Date"
   ) => (
     <HStack>
       <VStack alignment="leading" spacing={2}>
@@ -51,24 +48,6 @@ export function HolidaySettingsView({
     </HStack>
   )
 
-  const nameRow = (
-    label: string,
-    key: "exclusive1Name" | "exclusive2Name" | "exclusive3Name",
-    prompt: string
-  ) => (
-    <HStack>
-      <Text>{label}</Text>
-      <Spacer />
-      <TextField
-        foregroundStyle="gray"
-        title=""
-        value={config[key]}
-        prompt={prompt}
-        frame={{ width: 140 }}
-        onChanged={v => update(key, v)}
-      />
-    </HStack>
-  )
 
   return (
     <Form navigationTitle="节假日倒计时">
@@ -103,7 +82,7 @@ export function HolidaySettingsView({
           </Text>
         </VStack>
         <Text font={11} foregroundStyle="gray">
-          法定 / 民俗 / 国际 / 专属 按 2×2 排列，各类按剩余天数升序取前几项。
+          法定 / 民俗 / 国际 / 更多 按 2×2 排列，前几类按剩余天数升序取最近几项；第四格自动续排后面还没露面的节日。
         </Text>
       </Section>
 
@@ -118,14 +97,6 @@ export function HolidaySettingsView({
         {dateRow("秋假日期", "留空不显示秋假", "holidayAutumnBreak")}
       </Section>
 
-      <Section header={<Text>专属纪念日</Text>}>
-        {nameRow("纪念日 1", "exclusive1Name", "名称，如：生日")}
-        {dateRow("纪念日 1 日期", "格式 MM/DD", "exclusive1Date")}
-        {nameRow("纪念日 2", "exclusive2Name", "留空则不显示")}
-        {dateRow("纪念日 2 日期", "格式 MM/DD", "exclusive2Date")}
-        {nameRow("纪念日 3", "exclusive3Name", "留空则不显示")}
-        {dateRow("纪念日 3 日期", "格式 MM/DD", "exclusive3Date")}
-      </Section>
     </Form>
   )
 }

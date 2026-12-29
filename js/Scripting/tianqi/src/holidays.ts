@@ -175,21 +175,8 @@ function buildFestEntries(y: number, config: WidgetConfig): Record<HolidayCatego
     { name: "圣诞节", day: dayIndex(y, 12, 25), duration: 1 },
   ]
 
-  const exclusive: FestEntry[] = []
-  const custom: Array<[string, string]> = [
-    [config.exclusive1Name, config.exclusive1Date],
-    [config.exclusive2Name, config.exclusive2Date],
-    [config.exclusive3Name, config.exclusive3Date],
-  ]
-  for (const [name, dateStr] of custom) {
-    const trimmed = (name || "").trim()
-    if (!trimmed) continue
-    const day = parseMonthDay(dateStr || "", y)
-    if (day === null) continue
-    exclusive.push({ name: trimmed, day, duration: 1 })
-  }
-
-  return { legal, folk, intl, exclusive }
+  // 第四格「更多」由前三类自动续排，不再读取自定义纪念日
+  return { legal, folk, intl, exclusive: [] }
 }
 
 /** 构建四类节日的未来倒计时（按天数升序） */
@@ -230,6 +217,24 @@ export function buildHolidayGroups(config: WidgetConfig, now = new Date()): Holi
       groups[cat].sort((a, b) => a.diff - b.diff)
     }
   }
+
+  // 第四格（原「专属」）改为「更多」：接着显示前几类里还没露面的最近节日
+  const perCat = Math.max(1, Math.min(3, config.holidayPerCategory || 1))
+  const shownNames = new Set<string>()
+  for (const cat of ["legal", "folk", "intl"] as const) {
+    for (const item of groups[cat].slice(0, perCat)) shownNames.add(item.name)
+  }
+  // 春节已经露面时，除夕就不再重复占位（同一段时间）
+  if (shownNames.has("春节")) shownNames.add("除夕")
+  const pool: HolidayItem[] = []
+  for (const cat of ["legal", "folk", "intl"] as const) {
+    for (const item of groups[cat]) {
+      if (!shownNames.has(item.name)) pool.push(item)
+    }
+  }
+  pool.sort((a, b) => a.diff - b.diff || b.priority - a.priority)
+  groups.exclusive = pool.slice(0, 2)
+
   return groups
 }
 
@@ -251,4 +256,59 @@ export function getHolidayThemeKind(
 /** 倒计时文案：今天 / N天后 */
 export function formatHolidayDiff(diff: number): string {
   return diff <= 0 ? "今天" : `${diff}天`
+}
+
+/** 十二月冬至的周期项（Meeus《天文算法》表 27.C） */
+const SOLSTICE_TERMS: Array<[number, number, number]> = [
+  [485, 324.96, 1934.136], [203, 337.23, 32964.467], [199, 342.08, 20.186],
+  [182, 27.85, 445267.112], [156, 73.14, 45036.886], [136, 171.52, 22518.443],
+  [77, 222.54, 65928.934], [74, 296.72, 3034.906], [70, 243.58, 9037.513],
+  [58, 119.81, 33718.147], [52, 297.17, 150.678], [50, 21.02, 2281.226],
+  [45, 247.54, 29929.562], [44, 325.15, 31555.956], [29, 60.93, 4443.417],
+  [18, 155.12, 67555.328], [17, 288.79, 4562.452], [16, 198.04, 62894.029],
+  [14, 199.76, 31436.921], [12, 95.39, 14577.848], [12, 287.11, 31931.756],
+  [12, 320.81, 34777.259], [9, 227.73, 1222.114], [8, 15.45, 16859.074],
+]
+
+/**
+ * 冬至当天所在的天序号（按东八区取日期）
+ * 用天文算法按时序推算，不写死任何年份，每年自动变化
+ */
+export function winterSolsticeDayIndex(year: number): number {
+  const Y = (year - 2000) / 1000
+  const jde0 =
+    2451900.05952 + 365242.74049 * Y - 0.06223 * Y * Y - 0.00823 * Y * Y * Y + 0.00032 * Y * Y * Y * Y
+  const T = (jde0 - 2451545) / 36525
+  const W = ((35999.373 * T - 2.47) * Math.PI) / 180
+  const dLambda = 1 + 0.0334 * Math.cos(W) + 0.0007 * Math.cos(2 * W)
+  let S = 0
+  for (const term of SOLSTICE_TERMS) {
+    S += term[0] * Math.cos(((term[1] + term[2] * T) * Math.PI) / 180)
+  }
+  const jde = jde0 + (0.00001 * S) / dLambda
+  // 力学时 → 世界时（ΔT 近似式，2005-2050 足够准）
+  const t = year - 2000
+  const deltaT = 62.92 + 0.32217 * t + 0.005589 * t * t
+  const jdUT = jde - deltaT / 86400
+  const bjMs = (jdUT - 2440587.5) * 86400000 + 8 * 3600000
+  const bj = new Date(bjMs)
+  return dayIndex(bj.getUTCFullYear(), bj.getUTCMonth() + 1, bj.getUTCDate())
+}
+
+const SHUJIU_NAMES = ["一九", "二九", "三九", "四九", "五九", "六九", "七九", "八九", "九九"]
+
+/**
+ * 数九文案：冬至当天为「一九第 1 天」，九九第 9 天（第 81 天）结束。
+ * 不在数九期内返回 null，组件上自动不显示。
+ */
+export function getShujiuText(now = new Date()): string | null {
+  const y = now.getFullYear()
+  const today = dayIndex(y, now.getMonth() + 1, now.getDate())
+  let start = winterSolsticeDayIndex(y)
+  if (today < start) start = winterSolsticeDayIndex(y - 1)
+  const diff = today - start
+  if (diff < 0 || diff > 80) return null
+  const seg = Math.floor(diff / 9)
+  const dayInSeg = (diff % 9) + 1
+  return `数九中  ${SHUJIU_NAMES[seg]}第${dayInSeg}天`
 }

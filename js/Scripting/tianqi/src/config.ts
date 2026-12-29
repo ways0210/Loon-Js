@@ -26,12 +26,6 @@ export interface WidgetConfig {
   holidayQingming: string
   holidaySpringBreak: string
   holidayAutumnBreak: string
-  exclusive1Name: string
-  exclusive1Date: string
-  exclusive2Name: string
-  exclusive2Date: string
-  exclusive3Name: string
-  exclusive3Date: string
   globalColor: string
   useCustomBgImage: boolean
   useCalendarFallbackLunar: boolean
@@ -65,12 +59,6 @@ export const DEFAULT_CONFIG: WidgetConfig = {
   holidayQingming: "",
   holidaySpringBreak: "",
   holidayAutumnBreak: "",
-  exclusive1Name: "生日",
-  exclusive1Date: "11/10",
-  exclusive2Name: "",
-  exclusive2Date: "",
-  exclusive3Name: "",
-  exclusive3Date: "",
   globalColor: "#FFFFFF",
   useCustomBgImage: false,
   useCalendarFallbackLunar: true,

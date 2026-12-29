@@ -1,40 +1,36 @@
 {
-  "contributors" : [
-
-  ],
-  "localizedDescriptions" : {
-    "en" : "Migrated from Scriptable: real-time weather, hourly and 3-day forecast, minutely precipitation reminder, Caiyun-style weather alerts, lunar calendar and holiday countdowns, calendar events or Hitokoto quote, with multiple background and icon styles.",
-    "zh" : "由 Scriptable 迁移而来：实时天气、逐小时与未来三天预报、分钟级降水提醒、彩云风格气象预警、农历与节假日倒计时、日历日程 \/ 一言，支持多种背景与图标样式。"
+  "contributors": [],
+  "localizedDescriptions": {
+    "zh": "由 Scriptable 迁移而来：实时天气、逐小时与未来三天预报、分钟级降水提醒、彩云风格气象预警、农历与数九、节假日倒计时、日历日程 / 一言；第四格自动续排后续节日。",
+    "en": "Weather & Holidays widget with Shujiu (nine nines of winter) line; the fourth countdown cell continues with upcoming holidays."
   },
-  "author" : {
-    "name" : "@jpcnmm",
-    "homepage" : "https:\/\/github.com\/jpcnmm2\/Scripting",
-    "email" : null
+  "author": {
+    "name": "@jpcnmm",
+    "homepage": "https://github.com/jpcnmm2/Scripting",
+    "email": null
   },
-  "permissions" : [
+  "permissions": [
     "location",
     "calendar",
     "photos"
   ],
-  "runInApp" : true,
-  "remoteDefinitionId" : null,
-  "icon" : "cloud.sun.fill",
-  "color" : "#3691BE",
-  "intentInputTypes" : [
-
-  ],
-  "entry" : "index.tsx",
-  "description" : "由 Scriptable 迁移而来：实时天气、逐小时与未来三天预报、分钟级降水提醒、彩云风格气象预警、农历与节假日倒计时、日历日程 \/ 一言，支持多种背景与图标样式。",
-  "version" : "1.0.0",
-  "name" : "天气节假日组件",
-  "remoteResource" : {
-    "url" : "https:\/\/github.com\/jpcnmm2\/Scripting\/tree\/master\/天气节假日组件",
-    "hash" : "efa8f32358d51ff9b56e38fcc76d3449",
-    "autoUpdateInterval" : 3600
+  "runInApp": true,
+  "remoteDefinitionId": null,
+  "icon": "cloud.sun.fill",
+  "color": "#3691BE",
+  "intentInputTypes": [],
+  "entry": "index.tsx",
+  "description": "由 Scriptable 迁移而来：实时天气、逐小时与未来三天预报、分钟级降水提醒、彩云风格气象预警、农历与数九、节假日倒计时、日历日程 / 一言；第四格自动续排后续节日。",
+  "version": "1.1.0",
+  "name": "天气节假日组件（数九版）",
+  "remoteResource": {
+    "url": "https://github.com/jpcnmm2/Scripting/tree/master/天气节假日组件",
+    "hash": "efa8f32358d51ff9b56e38fcc76d3449",
+    "autoUpdateInterval": 3600
   },
-  "localizedNames" : {
-    "zh" : "天气节假日组件",
-    "en" : "Weather & Holidays Widget"
+  "localizedNames": {
+    "zh": "天气节假日组件（数九版）",
+    "en": "Weather & Holidays Widget (Shujiu)"
   },
-  "iconImage" : null
+  "iconImage": null
 }

@@ -35,7 +35,7 @@
 
 ## 安装与配置
 
-[一键导入Scriptin](https://www.scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Fways0210%2FLoon-Js%2Ftree%2Fmaster%2Fjs%2FScripting%2Ftianqi%22%5D)
+[一键导入 Scripting](https://www.scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Fways0210%2FLoon-Js%2Ftree%2Fmaster%2Fjs%2FScripting%2Ftianqi%22%5D)
 
 1. 点击上方「一键导入 Scripting」，或手动将本目录导入 Scripting App。
 2. 运行 `index.tsx` 打开设置页：

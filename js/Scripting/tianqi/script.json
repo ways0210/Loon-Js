@@ -21,11 +21,10 @@
   "intentInputTypes": [],
   "entry": "index.tsx",
   "description": "由 Scriptable 迁移而来：实时天气、逐小时与未来三天预报、分钟级降水提醒、彩云风格气象预警、农历与数九、节假日倒计时、日历日程 / 一言；第四格自动续排后续节日。",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "天气节假日组件（数九版）",
   "remoteResource": {
-    "url": "https://github.com/jpcnmm2/Scripting/tree/master/天气节假日组件",
-    "hash": "efa8f32358d51ff9b56e38fcc76d3449",
+    "url": "https://github.com/ways0210/Loon-Js/tree/master/js/Scripting/tianqi",
     "autoUpdateInterval": 3600
   },
   "localizedNames": {

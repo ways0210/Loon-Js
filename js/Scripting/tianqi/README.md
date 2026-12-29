@@ -35,7 +35,7 @@
 
 ## 安装与配置
 
-[![一键导入 Scripting](scripting://import_scripts?urls=%5B%22https%3A//github.com/ways0210/Loon-Js/tree/master/js/Scripting/tianqi%22%5D)
+[一键导入Scripting](scripting://import_scripts?urls=%5B%22https%3A//github.com/ways0210/Loon-Js/tree/master/js/Scripting/tianqi%22%5D)
 
 1. 点击上方「一键导入 Scripting」，或手动将本目录导入 Scripting App。
 2. 运行 `index.tsx` 打开设置页：

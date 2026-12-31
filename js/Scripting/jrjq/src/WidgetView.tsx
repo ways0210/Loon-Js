@@ -108,31 +108,26 @@ function adaptiveRowSpacing(
   return Math.max(1, Math.min(14, Math.round(usable / (count - 1))))
 }
 
-/** 大号底卡高度（含内边距），用来算清单还能吃多少高度 */
-const LARGE_CARD_HEIGHT = 90
+/** 大号底卡 + 底栏 + 上下留白，先按偏大的值预留，宁可多留一点也不让它溢出 */
+const LARGE_CARD_RESERVED = 96
 
 /**
- * 大号排版：清单把剩下的高度吃满，卡片紧贴清单下方、离底不留大片空。
- * 高度不够（每列 10 条这种）时优先保证不溢出，字号自动收回半档。
+ * 大号行距：按组件实际高度算，条数少自动拉开、条数多自动收紧。
+ * 留白一律给「清单与卡片之间」的那条弹性空隙吃掉，卡片贴着底栏，底部不再空一条。
  */
 function largeMetrics(config: JieriConfig, rows: number) {
   const height = Widget.displaySize?.height || 354
-  const titleH = config.showTitle ? 30 : 2
-  const footerH = config.showFooter ? 24 : 0
-  const gapMin = 10
-  const listSpace = height - 24 - titleH - LARGE_CARD_HEIGHT - footerH
+  const titleH = config.showTitle ? 32 : 2
+  const footerH = config.showFooter ? 16 : 0
+  const listSpace = height - 26 - titleH - LARGE_CARD_RESERVED - footerH - 10
   const count = Math.max(1, rows)
-  let fontSize = 12.5
-  // 只在真的塞不下时才收回半档，别因为一条间隙就提前缩小
-  if (count * fontSize * 1.45 > listSpace) fontSize = 11.5
+  const fontSize = 12.5
   const lineH = fontSize * 1.45
   const rowSpacing =
     count > 1
-      ? Math.max(0, Math.min(30, Math.floor((listSpace - gapMin - count * lineH) / (count - 1))))
+      ? Math.max(0, Math.min(24, Math.floor((listSpace - count * lineH) / (count - 1))))
       : 0
-  const used = count * lineH + Math.max(0, count - 1) * rowSpacing
-  const gap = Math.max(gapMin, Math.min(40, Math.round(listSpace - used)))
-  return { fontSize, rowSpacing, gap }
+  return { fontSize, rowSpacing }
 }
 
 /** 两列清单：先填满左列再填右列（和原版一致），条数由 rows 决定，不写死 */
@@ -144,15 +139,18 @@ function JieriList({
   rowSpacing,
   columnSpacing,
   columnWidth,
+  flexColumns = false,
 }: {
   items: JieriItem[]
+  /** true：两列均分、各自左对齐，宽度不写死（大号用，桌面和预览都不会撑出去） */
+  flexColumns?: boolean
   rows: number
   palette: Palette
   fontSize: number
   rowSpacing: number
   /** 左右两列的间距 */
   columnSpacing: number
-  /** 单列宽度：固定住，右列位置就不会随名字长短跑 */
+  /** 单列宽度：固定住，右列位置就不会随名字长短跑（flexColumns 时不生效） */
   columnWidth: number
 }) {
   const shown = items.slice(0, Math.max(0, rows) * 2)
@@ -167,27 +165,43 @@ function JieriList({
   const left = shown.slice(0, half)
   const right = shown.slice(half)
 
+  const rowsOf = (list: JieriItem[]) =>
+    list.map(item => (
+      <ItemRow key={`${item.name}-${item.day}`} item={item} palette={palette} fontSize={fontSize} />
+    ))
+
+  if (flexColumns) {
+    return (
+      <HStack
+        alignment="top"
+        spacing={columnSpacing}
+        frame={{ maxWidth: "infinity", alignment: "leading" }}
+      >
+        <VStack
+          alignment="leading"
+          spacing={rowSpacing}
+          frame={{ maxWidth: "infinity", alignment: "leading" }}
+        >
+          {rowsOf(left)}
+        </VStack>
+        <VStack
+          alignment="leading"
+          spacing={rowSpacing}
+          frame={{ maxWidth: "infinity", alignment: "leading" }}
+        >
+          {rowsOf(right)}
+        </VStack>
+      </HStack>
+    )
+  }
+
   return (
     <HStack alignment="top" spacing={columnSpacing}>
       <VStack alignment="leading" spacing={rowSpacing} frame={{ width: columnWidth, alignment: "leading" }}>
-        {left.map(item => (
-          <ItemRow
-            key={`${item.name}-${item.day}`}
-            item={item}
-            palette={palette}
-            fontSize={fontSize}
-          />
-        ))}
+        {rowsOf(left)}
       </VStack>
       <VStack alignment="leading" spacing={rowSpacing}>
-        {right.map(item => (
-          <ItemRow
-            key={`${item.name}-${item.day}`}
-            item={item}
-            palette={palette}
-            fontSize={fontSize}
-          />
-        ))}
+        {rowsOf(right)}
       </VStack>
     </HStack>
   )
@@ -405,7 +419,7 @@ function MediumBody({
   )
 }
 
-/** 大号：上面两列清单（条数可调），下面整条统计卡片，卡片钉在清单正下方 */
+/** 大号：两列清单 + 底部整条统计卡片，卡片贴底栏，中间留白由弹性空隙吸收 */
 function LargeBody({
   config,
   palette,
@@ -424,7 +438,7 @@ function LargeBody({
     <VStack
       alignment="leading"
       spacing={0}
-      frame={{ maxWidth: "infinity", alignment: "leading" }}
+      frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }}
     >
       <JieriList
         items={list}
@@ -432,13 +446,11 @@ function LargeBody({
         palette={palette}
         fontSize={metrics.fontSize}
         rowSpacing={metrics.rowSpacing}
-        columnSpacing={55}
+        columnSpacing={24}
         columnWidth={132}
+        flexColumns
       />
-      <Rectangle
-        fill={"rgba(0,0,0,0)" as Color}
-        frame={{ maxWidth: "infinity", height: metrics.gap }}
-      />
+      <Spacer />
       <HStack
         alignment="center"
         spacing={10}
@@ -449,6 +461,7 @@ function LargeBody({
         <NearestBlock nearest={nearest} palette={palette} nameFont={21} countFont={19} width={94} />
         {config.showStats ? <StatsBlock stats={stats} palette={palette} /> : <Spacer />}
       </HStack>
+      <Rectangle fill={"rgba(0,0,0,0)" as Color} frame={{ maxWidth: "infinity", height: 10 }} />
     </VStack>
   )
 }
@@ -538,7 +551,7 @@ export function JieriWidgetView({
         frame={{ maxWidth: "infinity", height: config.showTitle ? (isLarge ? 8 : 6) : 2 }}
       />
       {body}
-      {config.showFooter && family !== "systemSmall" ? <Spacer /> : null}
+      {config.showFooter && family !== "systemSmall" && !isLarge ? <Spacer /> : null}
       {config.showFooter ? (
         <FooterRow now={now} palette={palette} showShujiu={config.showShujiu} />
       ) : null}

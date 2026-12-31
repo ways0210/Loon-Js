@@ -10,6 +10,8 @@ export interface Palette {
   accent: string
   /** 公历节日 */
   festival: string
+  /** 农历节日 */
+  lunar: string
   /** 节气 */
   solar: string
   /** 统计里的橙色数字（季节名） */
@@ -27,6 +29,7 @@ export const LIGHT_PALETTE: Palette = {
   sub: "#5F5F63",
   accent: "#FF0000",
   festival: "#D16000",
+  lunar: "#FF0000",
   solar: "#0066AA",
   statWarm: "#FF7820",
   statCool: "#0066CC",
@@ -40,6 +43,7 @@ export const DARK_PALETTE: Palette = {
   sub: "#A1A1A6",
   accent: "#FF453A",
   festival: "#FF9F0A",
+  lunar: "#FF453A",
   solar: "#64B5F6",
   statWarm: "#FF9F0A",
   statCool: "#64B5F6",

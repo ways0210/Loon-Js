@@ -355,9 +355,10 @@ function MediumBody({
         palette={palette}
         fontSize={11}
         rowSpacing={adaptiveRowSpacing(config.mediumRows, 11, 84, 158)}
-        columnSpacing={6}
+        columnSpacing={18}
         columnWidth={92}
       />
+      <Spacer />
       <VStack
         alignment="center"
         spacing={3}

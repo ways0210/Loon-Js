@@ -83,7 +83,7 @@ function ItemRow({
         font={fontSize}
         foregroundStyle={palette.sub as Color}
         lineLimit={1}
-        minScaleFactor={0.8}
+        minScaleFactor={0.7}
       >
         {`距离${item.diff}天`}
       </Text>
@@ -106,6 +106,33 @@ function adaptiveRowSpacing(
   if (count <= 1) return 4
   const usable = height - reserved - count * fontSize * 1.45
   return Math.max(1, Math.min(14, Math.round(usable / (count - 1))))
+}
+
+/** 大号底卡高度（含内边距），用来算清单还能吃多少高度 */
+const LARGE_CARD_HEIGHT = 90
+
+/**
+ * 大号排版：清单把剩下的高度吃满，卡片紧贴清单下方、离底不留大片空。
+ * 高度不够（每列 10 条这种）时优先保证不溢出，字号自动收回半档。
+ */
+function largeMetrics(config: JieriConfig, rows: number) {
+  const height = Widget.displaySize?.height || 354
+  const titleH = config.showTitle ? 30 : 2
+  const footerH = config.showFooter ? 24 : 0
+  const gapMin = 10
+  const listSpace = height - 24 - titleH - LARGE_CARD_HEIGHT - footerH
+  const count = Math.max(1, rows)
+  let fontSize = 12.5
+  // 只在真的塞不下时才收回半档，别因为一条间隙就提前缩小
+  if (count * fontSize * 1.45 > listSpace) fontSize = 11.5
+  const lineH = fontSize * 1.45
+  const rowSpacing =
+    count > 1
+      ? Math.max(0, Math.min(30, Math.floor((listSpace - gapMin - count * lineH) / (count - 1))))
+      : 0
+  const used = count * lineH + Math.max(0, count - 1) * rowSpacing
+  const gap = Math.max(gapMin, Math.min(40, Math.round(listSpace - used)))
+  return { fontSize, rowSpacing, gap }
 }
 
 /** 两列清单：先填满左列再填右列（和原版一致），条数由 rows 决定，不写死 */
@@ -265,7 +292,7 @@ function StatNumber({
 
 /** 大号右栏统计：距季节结束 / 全年 / 已过节气 */
 function StatsBlock({ stats, palette }: { stats: SeasonStats; palette: Palette }) {
-  const fontSize = 13
+  const fontSize = 13.5
   return (
     <VStack alignment="leading" spacing={5}>
       <HStack alignment="center" spacing={3}>
@@ -378,7 +405,7 @@ function MediumBody({
   )
 }
 
-/** 大号：上面两列清单（8 条/列可调），下面整条统计卡片 */
+/** 大号：上面两列清单（条数可调），下面整条统计卡片，卡片钉在清单正下方 */
 function LargeBody({
   config,
   palette,
@@ -392,29 +419,34 @@ function LargeBody({
   nearest: JieriItem
   stats: SeasonStats
 }) {
+  const metrics = largeMetrics(config, config.largeRows)
   return (
     <VStack
       alignment="leading"
-      spacing={8}
-      frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }}
+      spacing={0}
+      frame={{ maxWidth: "infinity", alignment: "leading" }}
     >
       <JieriList
         items={list}
         rows={config.largeRows}
         palette={palette}
-        fontSize={12}
-        rowSpacing={adaptiveRowSpacing(config.largeRows, 12, 170, 354)}
+        fontSize={metrics.fontSize}
+        rowSpacing={metrics.rowSpacing}
         columnSpacing={55}
         columnWidth={132}
+      />
+      <Rectangle
+        fill={"rgba(0,0,0,0)" as Color}
+        frame={{ maxWidth: "infinity", height: metrics.gap }}
       />
       <HStack
         alignment="center"
         spacing={10}
-        padding={{ horizontal: 12, vertical: 9 }}
+        padding={{ horizontal: 13, vertical: 11 }}
         frame={{ maxWidth: "infinity", alignment: "leading" }}
         background={cardBackground(palette, 14)}
       >
-        <NearestBlock nearest={nearest} palette={palette} nameFont={20} countFont={18} width={92} />
+        <NearestBlock nearest={nearest} palette={palette} nameFont={21} countFont={19} width={94} />
         {config.showStats ? <StatsBlock stats={stats} palette={palette} /> : <Spacer />}
       </HStack>
     </VStack>
@@ -503,7 +535,7 @@ export function JieriWidgetView({
       {config.showTitle ? <TitleRow text={config.titleText} palette={palette} /> : null}
       <Rectangle
         fill={"rgba(0,0,0,0)" as Color}
-        frame={{ maxWidth: "infinity", height: config.showTitle ? (isLarge ? 10 : 6) : 2 }}
+        frame={{ maxWidth: "infinity", height: config.showTitle ? (isLarge ? 8 : 6) : 2 }}
       />
       {body}
       {config.showFooter && family !== "systemSmall" ? <Spacer /> : null}

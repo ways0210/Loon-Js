@@ -1,0 +1,30 @@
+{
+  "name": "节日·节气组件",
+  "version": "1.0.0",
+  "description": "中国节日与二十四节气合并倒计时：中号两列清单 + 最近节日卡片，大号额外显示距季节结束 / 全年 / 已过节气统计。节气按天文算法推算、农历节日每年自动换算，年份表与节气表都不写死。",
+  "author": {
+    "name": "@jpcnmm",
+    "email": null,
+    "homepage": "https://github.com/jpcnmm2/Scripting"
+  },
+  "contributors": [],
+  "entry": "index.tsx",
+  "icon": "calendar",
+  "color": "#D16000",
+  "runInApp": true,
+  "permissions": [],
+  "intentInputTypes": [],
+  "iconImage": null,
+  "remoteResource": {
+    "url": "https://github.com/ways0210/Loon-Js/tree/master/js/Scripting/jrjq",
+    "autoUpdateInterval": 3600
+  },
+  "localizedNames": {
+    "zh": "节日·节气组件",
+    "en": "Holidays & Solar Terms"
+  },
+  "localizedDescriptions": {
+    "zh": "由 Scriptable 版迁移的节日节气小组件：中号 / 大号两列倒计时清单，节气日期实时推算不写死。",
+    "en": "Chinese festivals and the 24 solar terms countdown widget, migrated from the Scriptable version."
+  }
+}

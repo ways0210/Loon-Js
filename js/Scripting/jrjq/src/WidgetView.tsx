@@ -1,7 +1,5 @@
 import {
   Device,
-  Grid,
-  GridRow,
   HStack,
   Rectangle,
   Spacer,
@@ -38,11 +36,11 @@ function itemColor(item: JieriItem, palette: Palette): Color {
   return palette.festival as Color
 }
 
-/** 标题：红色竖条 + 文字 */
+/** 标题：红色竖条 + 文字（整体左对齐） */
 function TitleRow({ text, palette }: { text: string; palette: Palette }) {
   return (
-    <HStack alignment="center" spacing={6}>
-      <Text font={12} fontWeight="black" foregroundStyle={palette.accent as Color} lineLimit={1}>
+    <HStack alignment="center" spacing={5}>
+      <Text font={18} fontWeight="black" foregroundStyle={palette.accent as Color} lineLimit={1}>
         ▌
       </Text>
       <Text
@@ -86,7 +84,6 @@ function ItemRow({
         foregroundStyle={palette.sub as Color}
         lineLimit={1}
         minScaleFactor={0.8}
-        monospacedDigit
       >
         {`距离${item.diff}天`}
       </Text>
@@ -102,13 +99,17 @@ function JieriList({
   fontSize,
   rowSpacing,
   columnSpacing,
+  columnWidth,
 }: {
   items: JieriItem[]
   rows: number
   palette: Palette
   fontSize: number
   rowSpacing: number
+  /** 左右两列的间距 */
   columnSpacing: number
+  /** 单列宽度：固定住，右列位置就不会随名字长短跑 */
+  columnWidth: number
 }) {
   const shown = items.slice(0, Math.max(0, rows) * 2)
   if (shown.length === 0) {
@@ -119,33 +120,32 @@ function JieriList({
     )
   }
   const half = Math.ceil(shown.length / 2)
-  const pairs: Array<[JieriItem | null, JieriItem | null]> = []
-  for (let i = 0; i < half; i++) {
-    pairs.push([shown[i] ?? null, shown[i + half] ?? null])
-  }
+  const left = shown.slice(0, half)
+  const right = shown.slice(half)
 
   return (
-    <Grid
-      alignment="leading"
-      horizontalSpacing={columnSpacing}
-      verticalSpacing={rowSpacing}
-      frame={{ maxWidth: "infinity", alignment: "topLeading" }}
-    >
-      {pairs.map(([left, right], index) => (
-        <GridRow key={`jieri-row-${index}`}>
-          {left ? (
-            <ItemRow item={left} palette={palette} fontSize={fontSize} />
-          ) : (
-            <Text font={fontSize}> </Text>
-          )}
-          {right ? (
-            <ItemRow item={right} palette={palette} fontSize={fontSize} />
-          ) : (
-            <Text font={fontSize}> </Text>
-          )}
-        </GridRow>
-      ))}
-    </Grid>
+    <HStack alignment="top" spacing={columnSpacing}>
+      <VStack alignment="leading" spacing={rowSpacing} frame={{ width: columnWidth, alignment: "leading" }}>
+        {left.map(item => (
+          <ItemRow
+            key={`${item.name}-${item.day}`}
+            item={item}
+            palette={palette}
+            fontSize={fontSize}
+          />
+        ))}
+      </VStack>
+      <VStack alignment="leading" spacing={rowSpacing}>
+        {right.map(item => (
+          <ItemRow
+            key={`${item.name}-${item.day}`}
+            item={item}
+            palette={palette}
+            fontSize={fontSize}
+          />
+        ))}
+      </VStack>
+    </HStack>
   )
 }
 
@@ -331,14 +331,15 @@ function MediumBody({
   nearest: JieriItem
 }) {
   return (
-    <HStack alignment="top" spacing={6} frame={{ maxWidth: "infinity" }}>
+    <HStack alignment="top" spacing={6} frame={{ maxWidth: "infinity", alignment: "leading" }}>
       <JieriList
         items={list}
         rows={config.mediumRows}
         palette={palette}
         fontSize={11}
         rowSpacing={3}
-        columnSpacing={10}
+        columnSpacing={6}
+        columnWidth={92}
       />
       <VStack
         alignment="center"
@@ -384,16 +385,16 @@ function LargeBody({
         rows={config.largeRows}
         palette={palette}
         fontSize={12}
-        rowSpacing={5}
-        columnSpacing={20}
+        rowSpacing={3}
+        columnSpacing={55}
+        columnWidth={132}
       />
-      <Spacer />
       <HStack
         alignment="center"
         spacing={10}
         padding={{ horizontal: 12, vertical: 9 }}
         background={cardBackground(palette, 14)}
-        frame={{ maxWidth: "infinity" }}
+        frame={{ maxWidth: "infinity", alignment: "leading" }}
       >
         <NearestBlock nearest={nearest} palette={palette} nameFont={20} countFont={18} width={92} />
         {config.showStats ? <StatsBlock stats={stats} palette={palette} /> : <Spacer />}
@@ -475,7 +476,7 @@ export function JieriWidgetView({
 
   return (
     <VStack
-      alignment="topLeading"
+      alignment="leading"
       spacing={0}
       padding={{ horizontal: 13, vertical: 12 }}
       frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }}

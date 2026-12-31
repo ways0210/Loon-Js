@@ -91,6 +91,23 @@ function ItemRow({
   )
 }
 
+/**
+ * 行距跟着组件实际高度走：条数少就拉开、条数多就收紧，
+ * 这样大号填 8 条不会吊在顶上留一大片空，填 10 条也不会挤到卡片。
+ */
+function adaptiveRowSpacing(
+  rows: number,
+  fontSize: number,
+  reserved: number,
+  fallbackHeight: number
+): number {
+  const height = Widget.displaySize?.height || fallbackHeight
+  const count = Math.max(1, rows)
+  if (count <= 1) return 4
+  const usable = height - reserved - count * fontSize * 1.45
+  return Math.max(1, Math.min(14, Math.round(usable / (count - 1))))
+}
+
 /** 两列清单：先填满左列再填右列（和原版一致），条数由 rows 决定，不写死 */
 function JieriList({
   items,
@@ -337,7 +354,7 @@ function MediumBody({
         rows={config.mediumRows}
         palette={palette}
         fontSize={11}
-        rowSpacing={3}
+        rowSpacing={adaptiveRowSpacing(config.mediumRows, 11, 84, 158)}
         columnSpacing={6}
         columnWidth={92}
       />
@@ -345,8 +362,8 @@ function MediumBody({
         alignment="center"
         spacing={3}
         padding={{ horizontal: 6, vertical: 8 }}
-        background={cardBackground(palette, 16)}
         frame={{ width: 96 }}
+        background={cardBackground(palette, 16)}
       >
         <NearestBlock
           nearest={nearest}
@@ -385,7 +402,7 @@ function LargeBody({
         rows={config.largeRows}
         palette={palette}
         fontSize={12}
-        rowSpacing={3}
+        rowSpacing={adaptiveRowSpacing(config.largeRows, 12, 170, 354)}
         columnSpacing={55}
         columnWidth={132}
       />
@@ -393,8 +410,8 @@ function LargeBody({
         alignment="center"
         spacing={10}
         padding={{ horizontal: 12, vertical: 9 }}
-        background={cardBackground(palette, 14)}
         frame={{ maxWidth: "infinity", alignment: "leading" }}
+        background={cardBackground(palette, 14)}
       >
         <NearestBlock nearest={nearest} palette={palette} nameFont={20} countFont={18} width={92} />
         {config.showStats ? <StatsBlock stats={stats} palette={palette} /> : <Spacer />}

@@ -19,7 +19,8 @@ export interface WidgetConfig {
   iconStyle: "mono" | "color"
   textStyle: "plain" | "color"
   leftPanel: "events" | "holidays"
-  holidayPerCategory: number
+  /** 节日 / 节气面板显示的行数（每行 2 条，不写死条数） */
+  holidayRows: number
   holidayPrioritySort: boolean
   holidayWeekendTheme: boolean
   holidaySchoolBreaks: boolean
@@ -52,7 +53,7 @@ export const DEFAULT_CONFIG: WidgetConfig = {
   iconStyle: "mono",
   textStyle: "plain",
   leftPanel: "events",
-  holidayPerCategory: 1,
+  holidayRows: 5,
   holidayPrioritySort: true,
   holidayWeekendTheme: true,
   holidaySchoolBreaks: false,
@@ -130,7 +131,7 @@ export function loadConfig(options: { migrate?: boolean } = {}): WidgetConfig {
             iconStyle: saved.iconStyle === "color" ? "color" : "mono",
             textStyle: saved.textStyle === "color" ? "color" : "plain",
             leftPanel: saved.leftPanel === "holidays" ? "holidays" : "events",
-            holidayPerCategory: Math.max(1, Math.min(3, Math.round(Number(saved.holidayPerCategory) || 1))),
+            holidayRows: Math.max(1, Math.min(5, Math.round(Number(saved.holidayRows) || 5))),
             globalColor: normalizeHex(saved.globalColor ?? DEFAULT_CONFIG.globalColor, DEFAULT_CONFIG.globalColor),
           }
         : { ...DEFAULT_CONFIG }
@@ -177,7 +178,7 @@ export function saveConfig(config: WidgetConfig): void {
     iconStyle: config.iconStyle === "color" ? "color" : "mono",
     textStyle: config.textStyle === "color" ? "color" : "plain",
     leftPanel: config.leftPanel === "holidays" ? "holidays" : "events",
-    holidayPerCategory: Math.max(1, Math.min(3, Math.round(config.holidayPerCategory || 1))),
+    holidayRows: Math.max(1, Math.min(5, Math.round(config.holidayRows || 5))),
     globalColor: normalizeHex(config.globalColor, DEFAULT_CONFIG.globalColor),
     numberOfEvents: Math.max(0, Math.min(5, Math.round(config.numberOfEvents))),
     targetDate: Math.max(1, Math.min(365, Math.round(config.targetDate))),

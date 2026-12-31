@@ -53,13 +53,15 @@ export function HolidaySettingsView({
     <Form navigationTitle="节假日倒计时">
       <Section header={<Text>面板内容</Text>}>
         <Picker
-          title="每类显示条目"
-          value={String(config.holidayPerCategory)}
-          onChanged={(v: string) => update("holidayPerCategory", Number(v) || 1)}
+          title="显示行数"
+          value={String(config.holidayRows)}
+          onChanged={(v: string) => update("holidayRows", Number(v) || 1)}
         >
-          <Text tag="1">1 个</Text>
-          <Text tag="2">2 个</Text>
-          <Text tag="3">3 个</Text>
+          <Text tag="1">1 行 · 2 个</Text>
+          <Text tag="2">2 行 · 4 个</Text>
+          <Text tag="3">3 行 · 6 个</Text>
+          <Text tag="4">4 行 · 8 个</Text>
+          <Text tag="5">5 行 · 10 个</Text>
         </Picker>
         <VStack alignment="leading" spacing={4}>
           <Toggle
@@ -82,7 +84,7 @@ export function HolidaySettingsView({
           </Text>
         </VStack>
         <Text font={11} foregroundStyle="gray">
-          法定 / 民俗 / 国际 / 更多 按 2×2 排列，前几类按剩余天数升序取最近几项；第四格自动续排后面还没露面的节日。
+          法定、民俗、国际节日与 24 节气合并成一张清单，按剩余天数升序排，每行 2 个、行数可调，不带分类标题。
         </Text>
       </Section>
 

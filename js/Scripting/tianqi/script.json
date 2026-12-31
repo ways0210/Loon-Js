@@ -1,8 +1,8 @@
 {
   "contributors": [],
   "localizedDescriptions": {
-    "zh": "由 Scriptable 迁移而来：实时天气、逐小时与未来三天预报、分钟级降水提醒、彩云风格气象预警、农历与数九、节假日倒计时、日历日程 / 一言；第四格自动续排后续节日。",
-    "en": "Weather & Holidays widget with Shujiu (nine nines of winter) line; the fourth countdown cell continues with upcoming holidays."
+    "zh": "由 Scriptable 迁移而来：实时天气、逐小时与未来三天预报、分钟级降水提醒、彩云风格气象预警、农历与数九、节假日与 24 节气倒计时、日历日程 / 一言。",
+    "en": "Weather & Holidays widget with Shujiu line; holidays and the 24 solar terms merged into one countdown list."
   },
   "author": {
     "name": "@jpcnmm",
@@ -20,8 +20,8 @@
   "color": "#3691BE",
   "intentInputTypes": [],
   "entry": "index.tsx",
-  "description": "由 Scriptable 迁移而来：实时天气、逐小时与未来三天预报、分钟级降水提醒、彩云风格气象预警、农历与数九、节假日倒计时、日历日程 / 一言；第四格自动续排后续节日。",
-  "version": "1.1.1",
+  "description": "由 Scriptable 迁移而来：实时天气、逐小时与未来三天预报、分钟级降水提醒、彩云风格气象预警、农历与数九、节假日与 24 节气倒计时、日历日程 / 一言。",
+  "version": "1.2.0",
   "name": "天气节假日组件（数九版）",
   "remoteResource": {
     "url": "https://github.com/ways0210/Loon-Js/tree/master/js/Scripting/tianqi",

@@ -17,7 +17,6 @@ import {
   Widget,
   ZStack,
   type Color,
-  type DynamicShapeStyle,
   type ShapeStyle,
 } from "scripting"
 import {
@@ -36,11 +35,11 @@ import {
 import type { WidgetModel } from "./weatherService"
 import { getSkyGradient, getSkyPhoto, getCaiyunPhoto, getHolidayGradient, getSkyconLabel } from "./theme"
 import {
-  buildHolidayGroups,
+  buildHolidayTimeline,
   formatHolidayDiff,
   getHolidayThemeKind,
   getShujiuText,
-  type HolidayGroups,
+  type HolidayItem,
 } from "./holidays"
 import { RefreshWeatherIntent } from "../app_intents"
 
@@ -109,28 +108,6 @@ const SUBTITLE_ICON_COLOR = {
   humidity: "#7FD3F0",
   wind: "#9BE4B8",
 }
-
-/** 节假日四类别图标（取自 Egern Countdown.js），配色分昼夜两套 */
-const HOLIDAY_CATEGORY_ICON: Record<string, string> = {
-  legal: "building.columns.fill",
-  folk: "moon.stars.fill",
-  intl: "globe.americas.fill",
-  exclusive: "gift.fill",
-}
-/** 节假日类别标签统一用民俗的金色（四色太杂，已按用户要求统一） */
-const HOLIDAY_LABEL_COLOR_NIGHT = "#D6A53A"
-const HOLIDAY_LABEL_COLOR_DAY = "#FFC300"
-function getHolidayCategoryColor(_cat: string, night: boolean): string {
-  return night ? HOLIDAY_LABEL_COLOR_NIGHT : HOLIDAY_LABEL_COLOR_DAY
-}
-
-/** 节假日类别标签的半透底色：彩色模式固定半透黑，纯文字模式随系统深浅色自适应 */
-const HOLIDAY_LABEL_BG_COLOR = "rgba(0,0,0,0.32)" as Color
-const HOLIDAY_LABEL_BG_PLAIN: DynamicShapeStyle = {
-  light: "rgba(0,0,0,0.32)",
-  dark: "rgba(255,255,255,0.22)",
-}
-const HOLIDAY_LABEL_BG_SHAPE = { type: "rect", cornerRadius: 4, style: "continuous" } as const
 
 /** 顶部第二行：彩色模式下体感/湿度各带图标，否则回退纯文字 */
 function SubtitleLine({
@@ -708,72 +685,48 @@ function LeftEventOrQuoteSection({
   )
 }
 
-/** 节假日倒计时面板：法定 / 民俗 / 国际 / 更多 2×2 */
+/**
+ * 节日 · 节气面板：不带标题，节日与 24 节气合并按剩余天数升序，
+ * 每行 2 条、行数由 config.holidayRows 决定（不写死条数）。
+ */
 function HolidayCountdownPanel({
   config,
   compact,
-  night,
 }: {
   config: WidgetConfig
   compact: boolean
-  night: boolean
 }) {
   const fg = getTextColor(config)
-  const groups = buildHolidayGroups(config)
-  const per = Math.max(1, Math.min(3, config.holidayPerCategory || 1))
+  const items = buildHolidayTimeline(config)
+  const rows = Math.max(1, Math.min(5, config.holidayRows || 1))
+  const perRow = 2
+  const shown = items.slice(0, rows * perRow)
+  // 行数越多行距越小，避免把下面那行降水提示挤掉
+  const rowSpacing = rows >= 5 ? 1 : rows >= 4 ? 2 : 4
 
-  const cell = (cat: keyof HolidayGroups, label: string) => {
-    const items = groups[cat].slice(0, per)
-    const catStyle = HOLIDAY_CATEGORY_ICON[cat]
-    const useColor = config.textStyle === "color" && catStyle
-    const catColor = getHolidayCategoryColor(cat, night)
+  const rowData: HolidayItem[][] = []
+  for (let i = 0; i < shown.length; i += perRow) {
+    rowData.push(shown.slice(i, i + perRow))
+  }
+
+  if (shown.length === 0) {
     return (
-      <VStack
-        alignment="leading"
-        spacing={1}
-        frame={{ maxHeight: "infinity", alignment: "topLeading" }}
-      >
-        {useColor ? (
-          <HStack
-            alignment="center"
-            spacing={3}
-            padding={{ horizontal: 4, vertical: 1 }}
-            background={{ style: HOLIDAY_LABEL_BG_COLOR, shape: HOLIDAY_LABEL_BG_SHAPE }}
-          >
-            <Image
-              systemName={catStyle}
-              resizable
-              scaleToFit
-              foregroundStyle={catColor as Color}
-              frame={{ width: 10, height: 10 }}
-            />
-            <Text
-              font={10}
-              fontWeight="medium"
-              foregroundStyle={catColor as Color}
-              lineLimit={1}
-            >
-              {label}
-            </Text>
-          </HStack>
-        ) : (
-          <Text
-            font={10}
-            foregroundStyle={fg}
-            opacity={0.7}
-            lineLimit={1}
-            padding={{ horizontal: 4, vertical: 1 }}
-            background={{ style: HOLIDAY_LABEL_BG_PLAIN, shape: HOLIDAY_LABEL_BG_SHAPE }}
-          >
-            {label}
-          </Text>
-        )}
-        {items.length === 0 ? (
-          <Text font={compact ? 11 : 12} foregroundStyle={fg} opacity={0.5} lineLimit={1}>
-            暂无
-          </Text>
-        ) : (
-          items.map(item => (
+      <Text font={compact ? 11 : 12} foregroundStyle={fg} opacity={0.5} lineLimit={1}>
+        暂无
+      </Text>
+    )
+  }
+
+  return (
+    <Grid
+      alignment="leading"
+      horizontalSpacing={compact ? 10 : 12}
+      verticalSpacing={rowSpacing}
+      frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }}
+    >
+      {rowData.map((row, rowIdx) => (
+        <GridRow key={`holiday-row-${rowIdx}`} alignment="top">
+          {row.map(item => (
             <Text
               key={item.name}
               font={compact ? 11 : 12}
@@ -784,27 +737,9 @@ function HolidayCountdownPanel({
             >
               {item.name} {formatHolidayDiff(item.diff)}
             </Text>
-          ))
-        )}
-      </VStack>
-    )
-  }
-
-  return (
-    <Grid
-      alignment="leading"
-      horizontalSpacing={compact ? 10 : 12}
-      verticalSpacing={compact ? 4 : 6}
-      frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }}
-    >
-      <GridRow alignment="top">
-        {cell("legal", "法定")}
-        {cell("folk", "民俗")}
-      </GridRow>
-      <GridRow alignment="top">
-        {cell("intl", "国际")}
-        {cell("exclusive", "更多")}
-      </GridRow>
+          ))}
+        </GridRow>
+      ))}
     </Grid>
   )
 }
@@ -1058,6 +993,8 @@ function MediumOrLargeWeatherWidget({
   const eventsMaxWidth = Math.round(contentW * 0.58)
   const eventsPanelWidth = getEventsPanelWidth(model, compact, eventsMaxWidth)
   const isEventsPanel = config.leftPanel !== "holidays"
+  // 有预警时顶部中间一列会多出第三行，左栏不能再用负偏移上提，否则会压住预警文字
+  const leftPanelOffsetY = model.alertLabel ? 2 : isLarge ? -4 : -7
   const themeKind = getHolidayThemeKind(config)
   const night = pickNight(model, config, isDark)
   const body = (
@@ -1092,10 +1029,10 @@ function MediumOrLargeWeatherWidget({
                   maxHeight: "infinity",
                 }
           }
-          offset={{ x: 0, y: isLarge ? -4 : -7 }}
+          offset={{ x: 0, y: leftPanelOffsetY }}
         >
           {!isEventsPanel ? (
-            <HolidayCountdownPanel config={config} compact={compact} night={night} />
+            <HolidayCountdownPanel config={config} compact={compact} />
           ) : (
             <LeftEventOrQuoteSection model={model} config={config} compact={compact} />
           )}

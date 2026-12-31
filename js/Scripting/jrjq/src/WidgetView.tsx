@@ -109,7 +109,7 @@ function adaptiveRowSpacing(
 }
 
 /** 大号底卡 + 底栏 + 上下留白，先按偏大的值预留，宁可多留一点也不让它溢出 */
-const LARGE_CARD_RESERVED = 96
+const LARGE_CARD_RESERVED = 90
 
 /**
  * 大号行距：按组件实际高度算，条数少自动拉开、条数多自动收紧。
@@ -125,7 +125,7 @@ function largeMetrics(config: JieriConfig, rows: number) {
   const lineH = fontSize * 1.45
   const rowSpacing =
     count > 1
-      ? Math.max(0, Math.min(24, Math.floor((listSpace - count * lineH) / (count - 1))))
+      ? Math.max(0, Math.min(30, Math.floor((listSpace - count * lineH) / (count - 1))))
       : 0
   return { fontSize, rowSpacing }
 }

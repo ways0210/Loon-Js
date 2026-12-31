@@ -1049,7 +1049,7 @@ function MediumOrLargeWeatherWidget({
   const eventsPanelWidth = getEventsPanelWidth(model, compact, eventsMaxWidth)
   const isEventsPanel = config.leftPanel !== "holidays"
   // 有预警时顶部中间一列会多出第三行，左栏不能再用负偏移上提，否则会压住预警文字
-  const leftPanelOffsetY = model.alertLabel ? 2 : isLarge ? -4 : -7
+  const leftPanelOffsetY = model.alertLabel ? -2 : isLarge ? -4 : -7
   const themeKind = getHolidayThemeKind(config)
   const night = pickNight(model, config, isDark)
   const body = (
@@ -1110,7 +1110,7 @@ function MediumOrLargeWeatherWidget({
       <HStack
         spacing={6}
         frame={{ maxWidth: "infinity", alignment: "leading" }}
-        offset={{ x: 0, y: isLarge ? -4 : -2 }}
+        offset={{ x: 0, y: isLarge ? -2 : 0 }}
       >
         <Text
           font={11}

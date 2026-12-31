@@ -9,6 +9,8 @@ export interface HolidayItem {
   diff: number
   /** 同一天时的排序权重 */
   priority: number
+  /** 节日还是节气（节气在组件里用另一种颜色） */
+  kind?: "festival" | "solarTerm"
 }
 
 export type HolidayGroups = Record<HolidayCategory, HolidayItem[]>
@@ -296,6 +298,7 @@ export function buildHolidayTimeline(config: WidgetConfig, now = new Date()): Ho
             name: entry.name,
             diff: Math.max(0, diff),
             priority: SPECIAL_PRIORITY[entry.name] ?? BASE_PRIORITY[cat],
+            kind: "festival",
           })
         }
       }
@@ -307,7 +310,7 @@ export function buildHolidayTimeline(config: WidgetConfig, now = new Date()): Ho
       // 节气只显示今天和以后的
       if (diff >= 0) {
         seen.add(name)
-        items.push({ name, diff, priority: SOLAR_TERM_PRIORITY })
+        items.push({ name, diff, priority: SOLAR_TERM_PRIORITY, kind: "solarTerm" })
       }
     }
   }

@@ -21,7 +21,7 @@
   "intentInputTypes": [],
   "entry": "index.tsx",
   "description": "由 Scriptable 迁移而来：实时天气、逐小时与未来三天预报、分钟级降水提醒、彩云风格气象预警、农历与数九、节假日与 24 节气倒计时、日历日程 / 一言。",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "name": "天气节假日组件（数九版）",
   "remoteResource": {
     "url": "https://github.com/ways0210/Loon-Js/tree/master/js/Scripting/tianqi",

@@ -17,6 +17,7 @@ import {
   Widget,
   ZStack,
   type Color,
+  type DynamicShapeStyle,
   type ShapeStyle,
 } from "scripting"
 import {
@@ -108,6 +109,21 @@ const SUBTITLE_ICON_COLOR = {
   humidity: "#7FD3F0",
   wind: "#9BE4B8",
 }
+
+/** 节日 / 节气面板的强调色（沿用原标签的金色，按深浅背景两档） */
+const HOLIDAY_ACCENT_NIGHT = "#D6A53A"
+const HOLIDAY_ACCENT_DAY = "#FFC300"
+function getHolidayAccent(night: boolean): string {
+  return night ? HOLIDAY_ACCENT_NIGHT : HOLIDAY_ACCENT_DAY
+}
+
+/** 面板标题标签的半透底色：彩色模式固定半透黑，纯文字模式随系统深浅色自适应 */
+const HOLIDAY_LABEL_BG_COLOR = "rgba(0,0,0,0.32)" as Color
+const HOLIDAY_LABEL_BG_PLAIN: DynamicShapeStyle = {
+  light: "rgba(0,0,0,0.32)",
+  dark: "rgba(255,255,255,0.22)",
+}
+const HOLIDAY_LABEL_BG_SHAPE = { type: "rect", cornerRadius: 4, style: "continuous" } as const
 
 /** 顶部第二行：彩色模式下体感/湿度各带图标，否则回退纯文字 */
 function SubtitleLine({
@@ -686,61 +702,100 @@ function LeftEventOrQuoteSection({
 }
 
 /**
- * 节日 · 节气面板：不带标题，节日与 24 节气合并按剩余天数升序，
- * 每行 2 条、行数由 config.holidayRows 决定（不写死条数）。
+ * 节日 · 节气面板：左上角固定一个标题标签，节日与 24 节气合并按剩余天数升序，
+ * 每行 2 条、行数由 config.holidayRows 决定（不写死条数）；
+ * 节日用正文色，节气用标签金色，两色区分。
  */
 function HolidayCountdownPanel({
   config,
   compact,
+  night,
 }: {
   config: WidgetConfig
   compact: boolean
+  night: boolean
 }) {
   const fg = getTextColor(config)
+  const accent = getHolidayAccent(night) as Color
   const items = buildHolidayTimeline(config)
   const rows = Math.max(1, Math.min(5, config.holidayRows || 1))
   const perRow = 2
   const shown = items.slice(0, rows * perRow)
-  // 行数越多行距越小，避免把下面那行降水提示挤掉
-  const rowSpacing = rows >= 5 ? 1 : rows >= 4 ? 2 : 4
+  // 行数越多行距越小，保证标题 + 5 行也不会挤到下面的降水提示
+  const rowSpacing = rows >= 5 ? 0 : rows >= 4 ? 1 : 3
+  const useColor = config.textStyle === "color"
 
   const rowData: HolidayItem[][] = []
   for (let i = 0; i < shown.length; i += perRow) {
     rowData.push(shown.slice(i, i + perRow))
   }
 
-  if (shown.length === 0) {
-    return (
-      <Text font={compact ? 11 : 12} foregroundStyle={fg} opacity={0.5} lineLimit={1}>
-        暂无
-      </Text>
-    )
-  }
-
   return (
-    <Grid
+    <VStack
       alignment="leading"
-      horizontalSpacing={compact ? 10 : 12}
-      verticalSpacing={rowSpacing}
+      spacing={compact ? 1 : 2}
       frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }}
     >
-      {rowData.map((row, rowIdx) => (
-        <GridRow key={`holiday-row-${rowIdx}`} alignment="top">
-          {row.map(item => (
-            <Text
-              key={item.name}
-              font={compact ? 11 : 12}
-              fontWeight="medium"
-              foregroundStyle={fg}
-              lineLimit={1}
-              minScaleFactor={1}
-            >
-              {item.name} {formatHolidayDiff(item.diff)}
-            </Text>
+      {useColor ? (
+        <HStack
+          alignment="center"
+          spacing={3}
+          padding={{ horizontal: 4, vertical: 1 }}
+          background={{ style: HOLIDAY_LABEL_BG_COLOR, shape: HOLIDAY_LABEL_BG_SHAPE }}
+        >
+          <Image
+            systemName="calendar"
+            resizable
+            scaleToFit
+            foregroundStyle={accent}
+            frame={{ width: 10, height: 10 }}
+          />
+          <Text font={10} fontWeight="medium" foregroundStyle={accent} lineLimit={1}>
+            节日·节气
+          </Text>
+        </HStack>
+      ) : (
+        <Text
+          font={10}
+          fontWeight="medium"
+          foregroundStyle={accent}
+          lineLimit={1}
+          padding={{ horizontal: 4, vertical: 1 }}
+          background={{ style: HOLIDAY_LABEL_BG_PLAIN, shape: HOLIDAY_LABEL_BG_SHAPE }}
+        >
+          节日·节气
+        </Text>
+      )}
+      {shown.length === 0 ? (
+        <Text font={compact ? 11 : 12} foregroundStyle={fg} opacity={0.5} lineLimit={1}>
+          暂无
+        </Text>
+      ) : (
+        <Grid
+          alignment="leading"
+          horizontalSpacing={compact ? 10 : 12}
+          verticalSpacing={rowSpacing}
+          frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }}
+        >
+          {rowData.map((row, rowIdx) => (
+            <GridRow key={`holiday-row-${rowIdx}`} alignment="top">
+              {row.map(item => (
+                <Text
+                  key={item.name}
+                  font={compact ? 11 : 12}
+                  fontWeight="medium"
+                  foregroundStyle={item.kind === "solarTerm" ? accent : fg}
+                  lineLimit={1}
+                  minScaleFactor={1}
+                >
+                  {item.name} {formatHolidayDiff(item.diff)}
+                </Text>
+              ))}
+            </GridRow>
           ))}
-        </GridRow>
-      ))}
-    </Grid>
+        </Grid>
+      )}
+    </VStack>
   )
 }
 
@@ -1032,7 +1087,7 @@ function MediumOrLargeWeatherWidget({
           offset={{ x: 0, y: leftPanelOffsetY }}
         >
           {!isEventsPanel ? (
-            <HolidayCountdownPanel config={config} compact={compact} />
+            <HolidayCountdownPanel config={config} compact={compact} night={night} />
           ) : (
             <LeftEventOrQuoteSection model={model} config={config} compact={compact} />
           )}

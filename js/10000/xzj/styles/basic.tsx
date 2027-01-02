@@ -195,7 +195,6 @@ export function BigBalanceStyle(props: { ctx: Ctx }) {
             <Label ctx={ctx} text={m.label} size={10} color={ctx.th.t3} />
           </VStack>
         ))}
-        {metersOf(a).length === 0 && a.notice ? <Label ctx={ctx} text={a.notice} size={9} color={ctx.th.t3} /> : null}
       </HStack>
     </Root>
   )

@@ -1,15 +1,20 @@
 import {
   Button,
+  Image,
   Navigation,
   Text,
   VStack,
   HStack,
   Spacer,
   ScrollView,
-  useState,
-  useEffect,
+  RoundedRectangle,
+  Capsule,
+  Circle,
   DocumentInteraction,
-  Script
+  Script,
+  Widget,
+  useEffect,
+  useState
 } from 'scripting'
 
 import {
@@ -28,6 +33,8 @@ import {
   setAutoBackupInterval
 } from './backup'
 
+import { getThemeMode, setThemeMode, palette, type ThemeMode } from './theme'
+
 function BackupPage() {
   const dismiss = Navigation.useDismiss()
 
@@ -37,6 +44,7 @@ function BackupPage() {
   const [folderStatus, setFolderStatus] = useState('检查中')
   const [lastOperation, setLastOperation] = useState<LastOperation | null>(null)
   const [autoBackupHours, setAutoBackupHours] = useState(6)
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(getThemeMode())
 
   const [stats, setStats] = useState({
     variables: '--',
@@ -48,6 +56,8 @@ function BackupPage() {
   })
 
   const [statsStatus, setStatsStatus] = useState('正在读取 BoxJS 数据')
+
+  const P = palette(themeMode)
 
   async function refresh() {
     try {
@@ -104,6 +114,11 @@ function BackupPage() {
     } catch (e) {
       setStatus(`设置自动备份间隔失败：${String(e)}`)
     }
+  }
+
+  function changeTheme(mode: ThemeMode) {
+    setThemeMode(mode)
+    setThemeModeState(mode)
   }
 
   async function manualBackup() {
@@ -201,219 +216,327 @@ function BackupPage() {
   const latest = backups.length > 0 ? backups[0] : null
   const totalSize = backups.reduce((sum, item) => sum + item.size, 0)
 
-  return (
-    <VStack spacing={0}>
-
-      {/* 固定顶部标题栏 */}
-      <VStack padding={18} spacing={0}>
-        <HStack>
-          <VStack spacing={3}>
-            <Text font="title">☁️ Boxjs 备份与恢复</Text>
-            <Text font="caption">数据保护 · 自动备份 · 历史管理</Text>
-          </VStack>
-          <Spacer />
-          <Button title="关闭" action={() => dismiss()} />
-        </HStack>
+  // ── 组件 ────────────────────────────────────────────────
+  function Card(props: { children?: any; radius?: number }) {
+    return (
+      <VStack
+        alignment="leading"
+        spacing={11}
+        padding={14}
+        frame={{ maxWidth: 'infinity', alignment: 'topLeading' }}
+        background={<RoundedRectangle cornerRadius={props.radius ?? 18} style="continuous" fill={P.card} />}
+      >
+        {props.children}
       </VStack>
+    )
+  }
 
-      {/* 下方内容独立滚动 */}
+  function SectionTitle(props: { title: string; right?: any }) {
+    return (
+      <HStack spacing={8} alignment="center" frame={{ maxWidth: 'infinity' }}>
+        <Text font={15} fontWeight="semibold" foregroundStyle={P.text}>{props.title}</Text>
+        <Spacer minLength={4} />
+        {props.right ?? null}
+      </HStack>
+    )
+  }
+
+  function StatCell(props: { label: string; value: string | number; strong?: boolean }) {
+    return (
+      <VStack
+        alignment="leading"
+        spacing={1}
+        padding={{ horizontal: 10, vertical: 9 }}
+        frame={{ maxWidth: 'infinity', alignment: 'leading' }}
+        background={<RoundedRectangle cornerRadius={12} style="continuous" fill={P.cell} />}
+      >
+        <Text font={10} foregroundStyle={P.sub} lineLimit={1}>{props.label}</Text>
+        <Text
+          font={props.strong ? 20 : 18}
+          fontWeight="semibold"
+          fontDesign="rounded"
+          monospacedDigit
+          foregroundStyle={P.text}
+          lineLimit={1}
+          minScaleFactor={0.7}
+        >
+          {String(props.value)}
+        </Text>
+      </VStack>
+    )
+  }
+
+  function ActionButton(props: {
+    title: string
+    symbol: string
+    onTap: () => void
+    disabled?: boolean
+    primary?: boolean
+  }) {
+    const fg = props.primary ? '#0B130C' : P.text
+    const bg = props.primary ? P.accent : P.card
+    return (
+      <Button action={props.onTap} buttonStyle="plain" disabled={props.disabled}>
+        <HStack
+          spacing={6}
+          alignment="center"
+          justify="center"
+          padding={{ vertical: 10 }}
+          frame={{ maxWidth: 'infinity' }}
+          background={<Capsule fill={bg} />}
+        >
+          <Image
+            systemName={props.symbol}
+            font={13}
+            fontWeight="semibold"
+            foregroundStyle={props.primary ? fg : P.sub}
+          />
+          <Text font={13} fontWeight="semibold" foregroundStyle={fg}>{props.title}</Text>
+        </HStack>
+      </Button>
+    )
+  }
+
+  function TextButton(props: { title: string; onTap: () => void; disabled?: boolean; tint?: string }) {
+    return (
+      <Button action={props.onTap} buttonStyle="plain" disabled={props.disabled}>
+        <Text
+          font={13}
+          fontWeight="medium"
+          foregroundStyle={props.disabled ? P.sub : props.tint ?? P.tint}
+          padding={{ horizontal: 4, vertical: 2 }}
+        >
+          {props.title}
+        </Text>
+      </Button>
+    )
+  }
+
+  function ThemeOption(props: { mode: ThemeMode; title: string; symbol: string }) {
+    const on = themeMode === props.mode
+    return (
+      <Button action={() => changeTheme(props.mode)} buttonStyle="plain">
+        <VStack
+          spacing={3}
+          alignment="center"
+          padding={{ vertical: 9 }}
+          frame={{ maxWidth: 'infinity' }}
+          background={<RoundedRectangle cornerRadius={12} style="continuous" fill={on ? P.accent : P.cell} />}
+        >
+          <Image
+            systemName={props.symbol}
+            font={16}
+            fontWeight="semibold"
+            foregroundStyle={on ? '#0B130C' : P.sub}
+          />
+          <Text font={11} fontWeight="semibold" foregroundStyle={on ? '#0B130C' : P.text} lineLimit={1}>
+            {props.title}
+          </Text>
+        </VStack>
+      </Button>
+    )
+  }
+
+  return (
+    <VStack
+      spacing={0}
+      background={<RoundedRectangle cornerRadius={0} fill={P.bg} />}
+      frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
+    >
+
+      {/* 顶部 */}
+      <HStack spacing={10} padding={{ horizontal: 16, vertical: 14 }} frame={{ maxWidth: 'infinity' }}>
+        <Image systemName="externaldrive.fill" font={22} foregroundStyle={P.accent} frame={{ width: 26, height: 26 }} />
+        <VStack alignment="leading" spacing={1}>
+          <Text font={20} fontWeight="semibold" foregroundStyle={P.text}>BoxJS 备份</Text>
+          <Text font={11} foregroundStyle={P.sub}>数据保护 · 自动备份 · 历史管理</Text>
+        </VStack>
+        <Spacer minLength={6} />
+        <TextButton title="关闭" onTap={() => dismiss()} tint={P.tint} />
+      </HStack>
+
       <ScrollView axes="vertical">
-        <VStack spacing={16} padding={18}>
+        <VStack spacing={12} padding={{ horizontal: 16, vertical: 4 }}>
 
-          <VStack
-            spacing={12}
-            padding={16}
-            backgroundColor="#F2F2F7"
-            cornerRadius={16}
-          >
-            <HStack>
-              <Text font="headline">备份概览</Text>
-              <Spacer />
-              <Text>{busy ? '⏳ 处理中' : '● 就绪'}</Text>
+          {/* 概览 */}
+          <Card>
+            <HStack spacing={8} alignment="center" frame={{ maxWidth: 'infinity' }}>
+              <Circle fill={busy ? P.warn : P.accent} frame={{ width: 8, height: 8 }} />
+              <Text font={12} fontWeight="medium" foregroundStyle={busy ? P.warn : P.accent}>
+                {busy ? '处理中' : '就绪'}
+              </Text>
+              <Spacer minLength={4} />
+              <Text font={10} foregroundStyle={P.sub}>{`共享目录 ${folderStatus}`}</Text>
             </HStack>
 
-            <Text>{status}</Text>
-
-            <HStack>
-              <VStack spacing={4}>
-                <Text font="caption">历史备份</Text>
-                <Text font="title">{backups.length} 份</Text>
-              </VStack>
-
-              <Spacer />
-
-              <VStack spacing={4}>
-                <Text font="caption">占用空间</Text>
-                <Text font="title">{formatSize(totalSize)}</Text>
+            <HStack spacing={10} alignment="firstTextBaseline" frame={{ maxWidth: 'infinity' }}>
+              <Text font={38} fontWeight="bold" fontDesign="rounded" monospacedDigit foregroundStyle={P.text}>
+                {String(backups.length)}
+              </Text>
+              <Text font={12} foregroundStyle={P.sub}>份历史备份</Text>
+              <Spacer minLength={4} />
+              <VStack alignment="trailing" spacing={1}>
+                <Text font={17} fontWeight="semibold" fontDesign="rounded" monospacedDigit foregroundStyle={P.text}>
+                  {formatSize(totalSize)}
+                </Text>
+                <Text font={10} foregroundStyle={P.sub}>占用空间</Text>
               </VStack>
             </HStack>
 
-            <VStack spacing={5}>
-              <Text font="caption">{lastOperation?.type === 'restore' ? '最近恢复' : '最近备份'}</Text>
-              <Text>{lastOperation ? formatDate(lastOperation.date) : latest ? formatDate(latest.date) : '--'}</Text>
+            <VStack alignment="leading" spacing={1}>
+              <Text font={10} foregroundStyle={P.sub}>
+                {lastOperation?.type === 'restore' ? '最近恢复' : '最近备份'}
+              </Text>
+              <Text font={12} foregroundStyle={P.text} lineLimit={1}>
+                {lastOperation ? formatDate(lastOperation.date) : latest ? formatDate(latest.date) : '--'}
+              </Text>
             </VStack>
 
-            <HStack>
-              <Text font="caption">共享目录</Text>
-              <Spacer />
-              <Text>{folderStatus}</Text>
+            <Text font={11} foregroundStyle={P.sub} lineLimit={3}>{status}</Text>
+          </Card>
+
+          {/* 统计 */}
+          <Card>
+            <SectionTitle title="BoxJS 数据" right={<TextButton title="刷新" onTap={refreshStats} />} />
+            <VStack spacing={7} frame={{ maxWidth: 'infinity' }}>
+              <HStack spacing={7}>
+                <StatCell label="变量数量" value={stats.variables} strong />
+                <StatCell label="收藏应用" value={stats.favoriteApps} strong />
+                <StatCell label="应用订阅" value={stats.appSubscriptions} strong />
+              </HStack>
+              <HStack spacing={7}>
+                <StatCell label="会话数量" value={stats.sessions} />
+                <StatCell label="系统应用" value={stats.systemApps} />
+                <StatCell label="订阅缓存" value={stats.subscriptionCaches} />
+              </HStack>
+            </VStack>
+            <Text font={10} foregroundStyle={P.sub} lineLimit={2}>{statsStatus}</Text>
+          </Card>
+
+          {/* 外观 */}
+          <Card>
+            <SectionTitle title="小组件外观" />
+            <Text font={11} foregroundStyle={P.sub} lineLimit={2}>
+              组件底色跟这里走，改完桌面会自己刷新
+            </Text>
+            <HStack spacing={7} frame={{ maxWidth: 'infinity' }}>
+              <ThemeOption mode="auto" title="跟随系统" symbol="circle.lefthalf.filled" />
+              <ThemeOption mode="dark" title="深色" symbol="moon.fill" />
+              <ThemeOption mode="light" title="浅色" symbol="sun.max.fill" />
             </HStack>
-          </VStack>
+          </Card>
 
-          <VStack
-            spacing={12}
-            padding={16}
-            backgroundColor="#F2F2F7"
-            cornerRadius={16}
-          >
-            <HStack>
-              <Text font="headline">📊 BoxJS 数据统计</Text>
-              <Spacer />
-              <Button title="刷新" action={refreshStats} />
+          {/* 自动备份间隔 */}
+          <Card>
+            <SectionTitle title="自动备份间隔" right={<Text font={10} foregroundStyle={P.sub}>{`每 ${autoBackupHours} 小时`}</Text>} />
+            <Text font={11} foregroundStyle={P.sub} lineLimit={2}>每天从 00:00 开始算，变化时才会真正写备份</Text>
+            <HStack spacing={6} frame={{ maxWidth: 'infinity' }}>
+              {[3, 6, 8, 12, 24].map(hours => {
+                const on = autoBackupHours === hours
+                return (
+                  <Button
+                    key={hours}
+                    action={() => changeAutoBackupInterval(hours)}
+                    buttonStyle="plain"
+                    disabled={busy}
+                  >
+                    <VStack
+                      spacing={0}
+                      alignment="center"
+                      padding={{ vertical: 7 }}
+                      frame={{ maxWidth: 'infinity' }}
+                      background={<Capsule fill={on ? P.accent : P.cell} />}
+                    >
+                      <Text font={12} fontWeight="semibold" foregroundStyle={on ? '#0B130C' : P.text} lineLimit={1}>
+                        {String(hours)}
+                      </Text>
+                      <Text font={9} foregroundStyle={on ? '#0B130C' : P.sub} lineLimit={1}>小时</Text>
+                    </VStack>
+                  </Button>
+                )
+              })}
             </HStack>
+          </Card>
 
-            <Text font="caption">{statsStatus}</Text>
-
-            <HStack>
-              <VStack spacing={4}>
-                <Text font="caption">变量数量</Text>
-                <Text font="title">{stats.variables}</Text>
-              </VStack>
-
-              <Spacer />
-
-              <VStack spacing={4}>
-                <Text font="caption">收藏应用</Text>
-                <Text font="title">{stats.favoriteApps}</Text>
-              </VStack>
-
-              <Spacer />
-
-              <VStack spacing={4}>
-                <Text font="caption">应用订阅</Text>
-                <Text font="title">{stats.appSubscriptions}</Text>
-              </VStack>
-            </HStack>
-
-            <HStack>
-              <VStack spacing={4}>
-                <Text font="caption">会话数量</Text>
-                <Text font="title">{stats.sessions}</Text>
-              </VStack>
-
-              <Spacer />
-
-              <VStack spacing={4}>
-                <Text font="caption">系统应用</Text>
-                <Text font="title">{stats.systemApps}</Text>
-              </VStack>
-
-              <Spacer />
-
-              <VStack spacing={4}>
-                <Text font="caption">订阅缓存</Text>
-                <Text font="title">{stats.subscriptionCaches}</Text>
-              </VStack>
-            </HStack>
-          </VStack>
-
-          <VStack
-            spacing={10}
-            padding={16}
-            backgroundColor="#F2F2F7"
-            cornerRadius={16}
-          >
-            <Text font="headline">⏱ 自动备份间隔</Text>
-            <Text font="caption">每天从 00:00 开始计算，当前设置：每 {autoBackupHours} 小时</Text>
-            <HStack spacing={6}>
-              {[3, 6, 8, 12, 24].map(hours => (
-                <Button
-                  key={hours}
-                  title={autoBackupHours === hours ? `✓ ${hours}小时` : `${hours}小时`}
-                  action={() => changeAutoBackupInterval(hours)}
-                  disabled={busy}
-                />
-              ))}
-            </HStack>
-          </VStack>
-
-          <VStack spacing={10}>
-            <Text font="headline">备份操作</Text>
-
-            <HStack spacing={10}>
-              <Button
-                title={busy ? '处理中…' : '☁️ 备份'}
-                action={manualBackup}
+          {/* 操作 */}
+          <Card>
+            <SectionTitle title="备份操作" />
+            <HStack spacing={8} frame={{ maxWidth: 'infinity' }}>
+              <ActionButton
+                title={busy ? '处理中…' : '立即备份'}
+                symbol="icloud.and.arrow.up"
+                onTap={manualBackup}
                 disabled={busy}
+                primary
               />
-              <Button
+              <ActionButton
                 title="恢复最近备份"
-                action={restoreLatest}
+                symbol="clock.arrow.circlepath"
+                onTap={restoreLatest}
                 disabled={busy || backups.length === 0}
               />
             </HStack>
+            <Text font={10} foregroundStyle={P.sub} lineLimit={2}>
+              恢复前会自动先备份一次当前数据
+            </Text>
+          </Card>
 
-            <Button
-              title="刷新历史记录"
-              action={refresh}
-              disabled={busy}
-            />
-          </VStack>
-
-          <HStack>
-            <Text font="headline">历史备份</Text>
-            <Spacer />
-            <Text font="caption">{backups.length} 个文件</Text>
+          {/* 历史 */}
+          <HStack spacing={8} alignment="center" frame={{ maxWidth: 'infinity' }}>
+            <Text font={15} fontWeight="semibold" foregroundStyle={P.text}>历史备份</Text>
+            <Spacer minLength={4} />
+            <Text font={10} foregroundStyle={P.sub}>{`${backups.length} 个文件`}</Text>
           </HStack>
 
           {backups.length === 0 ? (
-            <VStack padding={24} spacing={8}>
-              <Text>📂 暂无历史备份</Text>
-              <Text font="caption">创建备份后会显示在这里</Text>
-            </VStack>
+            <Card>
+              <HStack spacing={8} alignment="center" frame={{ maxWidth: 'infinity' }}>
+                <Image systemName="tray" font={16} foregroundStyle={P.sub} />
+                <Text font={12} foregroundStyle={P.text}>暂无历史备份</Text>
+                <Spacer minLength={4} />
+                <Text font={10} foregroundStyle={P.sub}>点「立即备份」创建</Text>
+              </HStack>
+            </Card>
           ) : (
-            <VStack spacing={12}>
+            <VStack spacing={9} frame={{ maxWidth: 'infinity' }}>
               {backups.map((item, index) => (
                 <VStack
                   key={item.name}
-                  spacing={9}
-                  padding={14}
-                  backgroundColor="#F2F2F7"
-                  cornerRadius={14}
+                  alignment="leading"
+                  spacing={6}
+                  padding={13}
+                  frame={{ maxWidth: 'infinity', alignment: 'topLeading' }}
+                  background={<RoundedRectangle cornerRadius={16} style="continuous" fill={P.card} />}
                 >
-                  <HStack>
-                    <Text font="headline">
-                      {index === 0 ? '📌 最近备份' : `备份 ${index + 1}`}
+                  <HStack spacing={7} alignment="center" frame={{ maxWidth: 'infinity' }}>
+                    <Image
+                      systemName={index === 0 ? 'pin.fill' : 'doc.text.fill'}
+                      font={12}
+                      foregroundStyle={index === 0 ? P.accent : P.sub}
+                    />
+                    <Text font={13} fontWeight="semibold" foregroundStyle={P.text} lineLimit={1}>
+                      {index === 0 ? '最近备份' : `备份 ${index + 1}`}
                     </Text>
-                    <Spacer />
-                    <Text font="caption">{formatSize(item.size)}</Text>
+                    <Spacer minLength={4} />
+                    <Text font={11} foregroundStyle={P.sub}>{formatSize(item.size)}</Text>
                   </HStack>
 
-                  <Text font="caption">{item.name}</Text>
-                  <Text font="caption">{formatDate(item.date)}</Text>
+                  <Text font={10} foregroundStyle={P.sub} lineLimit={1}>{item.name}</Text>
+                  <Text font={10} foregroundStyle={P.sub} lineLimit={1}>{formatDate(item.date)}</Text>
 
-                  <HStack spacing={10}>
-                    <Button
-                      title="恢复此备份"
-                      action={() => restoreItem(item)}
-                      disabled={busy}
-                    />
-                    <Button
-                      title="导出"
-                      action={() => exportBackup(item)}
-                    />
-                    <Button
-                      title="删除"
-                      action={() => removeBackup(item)}
-                    />
+                  <HStack spacing={10} alignment="center" frame={{ maxWidth: 'infinity' }}>
+                    <TextButton title="恢复" onTap={() => restoreItem(item)} disabled={busy} />
+                    <TextButton title="导出" onTap={() => exportBackup(item)} />
+                    <TextButton title="删除" onTap={() => removeBackup(item)} tint="#FF453A" />
+                    <Spacer minLength={2} />
                   </HStack>
                 </VStack>
               ))}
             </VStack>
           )}
 
-          <Text font="caption">
-            备份文件保存在 App Group 共享目录中。
+          <Text font={10} foregroundStyle={P.sub} padding={{ vertical: 8 }}>
+            备份文件保存在 App Group 共享目录中
           </Text>
 
         </VStack>

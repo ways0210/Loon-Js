@@ -24,17 +24,7 @@ import {
 } from './backup'
 
 import { ManualBackupIntent, RestoreLatestBackupIntent } from './app_intents'
-
-// ────────────────────────────────────────────────────────────
-// 配色: 深色卡片 + 一个强调色, 按参考图的观感走
-// ────────────────────────────────────────────────────────────
-const BG = '#141416'
-const CARD = '#232326'
-const CARD_2 = '#1C1C1F'
-const T1 = '#FFFFFF'
-const T2 = '#9C9CA3'
-const GREEN = '#30D158'
-const ORANGE = '#FF9F0A'
+import { palette } from './theme'
 
 function splitTime(text: string) {
   const m = text.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/)
@@ -52,6 +42,8 @@ function splitTime(text: string) {
 }
 
 async function main() {
+  const P = palette()
+
   let statusText = '检查中'
   let ok = true
   let timeText = '--'
@@ -110,7 +102,7 @@ async function main() {
 
   const autoBackupHours = await getAutoBackupInterval()
   const t = splitTime(timeText)
-  const accent = ok ? GREEN : ORANGE
+  const accent = ok ? P.accent : P.warn
   const family = Widget.family
   const isLarge = family === 'systemLarge'
 
@@ -129,21 +121,22 @@ async function main() {
           foregroundStyle={accent}
           frame={{ width: s, height: s }}
         />
-        <Text font={s} fontWeight="semibold" foregroundStyle={T1}>BoxJS 备份</Text>
+        <Text font={s} fontWeight="semibold" foregroundStyle={P.text}>BoxJS 备份</Text>
       </HStack>
     )
   }
 
-  function StatusLine() {
+  function StatusLine(props: { size?: number }) {
+    const s = props.size ?? 12
     return (
       <HStack spacing={5} alignment="center">
         <Image
           systemName={ok ? 'checkmark.circle.fill' : 'exclamationmark.triangle.fill'}
-          font={12}
+          font={s + 1}
           fontWeight="semibold"
           foregroundStyle={accent}
         />
-        <Text font={12} fontWeight="semibold" foregroundStyle={accent}>{statusText}</Text>
+        <Text font={s} fontWeight="semibold" foregroundStyle={accent}>{statusText}</Text>
       </HStack>
     )
   }
@@ -156,49 +149,50 @@ async function main() {
           fontWeight="bold"
           fontDesign="rounded"
           monospacedDigit
-          foregroundStyle={T1}
+          foregroundStyle={P.text}
         >
           {t.hm}
         </Text>
         <VStack alignment="leading" spacing={0}>
-          <Text font={props.compact ? 10 : 11} foregroundStyle={T2}>{t.day}</Text>
-          <Text font={props.compact ? 10 : 11} foregroundStyle={T2}>{timeLabel}</Text>
+          <Text font={props.compact ? 10 : 11} foregroundStyle={P.sub}>{t.day}</Text>
+          <Text font={props.compact ? 10 : 11} foregroundStyle={P.sub}>{timeLabel}</Text>
         </VStack>
       </HStack>
     )
   }
 
-  function Pill(props: { title: string; symbol: string; intent: any; width: number }) {
+  function Pill(props: { title: string; symbol: string; intent: any; width: number; height: number; font: number }) {
     return (
       <Button intent={props.intent} buttonStyle="plain">
         <HStack
-          spacing={4}
+          spacing={5}
           alignment="center"
           justify="center"
-          padding={{ vertical: 6 }}
-          frame={{ width: props.width }}
-          background={<Capsule fill={CARD} />}
+          frame={{ width: props.width, height: props.height }}
+          background={<Capsule fill={P.card} />}
         >
           <Image
             systemName={props.symbol}
-            font={11}
+            font={props.font - 1}
             fontWeight="semibold"
             foregroundStyle={accent}
           />
-          <Text font={11} fontWeight="semibold" foregroundStyle={T1}>{props.title}</Text>
+          <Text font={props.font} fontWeight="semibold" foregroundStyle={P.text}>{props.title}</Text>
         </HStack>
       </Button>
     )
   }
 
-  function Actions(props: { vertical?: boolean; width?: number }) {
+  function Actions(props: { vertical?: boolean; width?: number; height?: number; font?: number }) {
     const w = props.width ?? 62
-    const back = <Pill title="备份" symbol="icloud.and.arrow.up" intent={ManualBackupIntent()} width={w} />
-    const restore = <Pill title="恢复" symbol="clock.arrow.circlepath" intent={RestoreLatestBackupIntent()} width={w} />
+    const h = props.height ?? 30
+    const f = props.font ?? 11
+    const back = <Pill title="备份" symbol="icloud.and.arrow.up" intent={ManualBackupIntent()} width={w} height={h} font={f} />
+    const restore = <Pill title="恢复" symbol="clock.arrow.circlepath" intent={RestoreLatestBackupIntent()} width={w} height={h} font={f} />
     if (props.vertical) {
-      return <VStack spacing={6} frame={{ width: w }}>{back}{restore}</VStack>
+      return <VStack spacing={8} frame={{ width: w }}>{back}{restore}</VStack>
     }
-    return <HStack spacing={7} frame={{ maxWidth: 'infinity', alignment: 'center' }}>{back}{restore}</HStack>
+    return <HStack spacing={8} frame={{ maxWidth: 'infinity', alignment: 'center' }}>{back}{restore}</HStack>
   }
 
   function Cell(props: { label: string; value: string | number; strong?: boolean }) {
@@ -208,15 +202,15 @@ async function main() {
         spacing={1}
         padding={{ horizontal: 10, vertical: 10 }}
         frame={{ maxWidth: 'infinity', alignment: 'leading' }}
-        background={<RoundedRectangle cornerRadius={12} style="continuous" fill={CARD_2} />}
+        background={<RoundedRectangle cornerRadius={12} style="continuous" fill={P.cell} />}
       >
-        <Text font={10} foregroundStyle={T2} lineLimit={1}>{props.label}</Text>
+        <Text font={10} foregroundStyle={P.sub} lineLimit={1}>{props.label}</Text>
         <Text
           font={props.strong ? 19 : 17}
           fontWeight="semibold"
           fontDesign="rounded"
           monospacedDigit
-          foregroundStyle={T1}
+          foregroundStyle={P.text}
           lineLimit={1}
           minScaleFactor={0.7}
         >
@@ -232,15 +226,15 @@ async function main() {
         alignment="leading"
         spacing={1}
         padding={{ horizontal: 10, vertical: 7 }}
-        background={<RoundedRectangle cornerRadius={12} style="continuous" fill={CARD_2} />}
+        background={<RoundedRectangle cornerRadius={12} style="continuous" fill={P.cell} />}
       >
-        <Text font={10} foregroundStyle={T2} lineLimit={1}>{props.label}</Text>
+        <Text font={10} foregroundStyle={P.sub} lineLimit={1}>{props.label}</Text>
         <Text
           font={props.font ?? 17}
           fontWeight="semibold"
           fontDesign="rounded"
           monospacedDigit
-          foregroundStyle={T1}
+          foregroundStyle={P.text}
           lineLimit={1}
         >
           {props.value}
@@ -256,7 +250,7 @@ async function main() {
         alignment="leading"
         spacing={0}
         padding={{ horizontal: 13, vertical: 11 }}
-        background={<RoundedRectangle cornerRadius={22} style="continuous" fill={BG} />}
+        background={<RoundedRectangle cornerRadius={22} style="continuous" fill={P.bg} />}
         frame={{ maxWidth: 'infinity', maxHeight: 'infinity', alignment: 'topLeading' }}
       >
         <HStack spacing={0} alignment="center" frame={{ maxWidth: 'infinity' }}>
@@ -269,7 +263,7 @@ async function main() {
         <TimeBlock size={30} compact />
 
         <Spacer minLength={3} />
-        <Text font={11} foregroundStyle={T2} lineLimit={1} minScaleFactor={0.8}>
+        <Text font={11} foregroundStyle={P.sub} lineLimit={1} minScaleFactor={0.8}>
           {`${variables} 条数据 · ${appSubscriptions} 订阅`}
         </Text>
 
@@ -277,12 +271,12 @@ async function main() {
         <StatusLine />
 
         <Spacer minLength={2} />
-        <Text font={10} foregroundStyle={T2} lineLimit={1} minScaleFactor={0.8}>
+        <Text font={10} foregroundStyle={P.sub} lineLimit={1} minScaleFactor={0.8}>
           {`历史 ${count} 份 · ${size}`}
         </Text>
 
         <Spacer minLength={4} />
-        <Actions />
+        <Actions width={62} height={30} font={11} />
       </VStack>
     )
   }
@@ -294,32 +288,26 @@ async function main() {
         alignment="leading"
         spacing={0}
         padding={{ horizontal: 16, vertical: 14 }}
-        background={<RoundedRectangle cornerRadius={24} style="continuous" fill={BG} />}
+        background={<RoundedRectangle cornerRadius={24} style="continuous" fill={P.bg} />}
         frame={{ maxWidth: 'infinity', maxHeight: 'infinity', alignment: 'topLeading' }}
       >
-        <HStack spacing={0} alignment="center" frame={{ maxWidth: 'infinity' }}>
-          <Title size={17} />
-          <Spacer minLength={8} />
-          <StatusLine />
-          <Spacer minLength={8} />
-          <Dot />
+        <HStack spacing={12} alignment="top" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}>
+          <VStack alignment="leading" spacing={2} frame={{ maxWidth: 'infinity', alignment: 'topLeading' }}>
+            <Title size={17} />
+            <Spacer minLength={6} />
+            <TimeBlock size={34} />
+            <Text font={12} foregroundStyle={P.sub} lineLimit={1} minScaleFactor={0.8}>
+              {`${variables} 条数据 · ${appSubscriptions} 订阅 · ${favoriteApps} 收藏`}
+            </Text>
+            <Text font={11} foregroundStyle={P.sub} lineLimit={1} minScaleFactor={0.8}>
+              {`历史 ${count} 份 · ${size}`}
+            </Text>
+            <Spacer minLength={5} />
+            <StatusLine size={13} />
+          </VStack>
+
+          <Actions vertical width={118} height={40} font={14} />
         </HStack>
-
-        <Spacer minLength={7} />
-        <TimeBlock size={34} />
-
-        <Spacer minLength={4} />
-        <Text font={12} foregroundStyle={T2} lineLimit={1} minScaleFactor={0.8}>
-          {`${variables} 条数据 · ${appSubscriptions} 订阅 · ${favoriteApps} 收藏`}
-        </Text>
-
-        <Spacer minLength={3} />
-        <Text font={11} foregroundStyle={T2} lineLimit={1} minScaleFactor={0.8}>
-          {`历史 ${count} 份 · ${size}`}
-        </Text>
-
-        <Spacer minLength={7} />
-        <Actions width={92} />
       </VStack>
     )
   }
@@ -331,7 +319,7 @@ async function main() {
         alignment="leading"
         spacing={0}
         padding={{ horizontal: 16, vertical: 15 }}
-        background={<RoundedRectangle cornerRadius={26} style="continuous" fill={BG} />}
+        background={<RoundedRectangle cornerRadius={26} style="continuous" fill={P.bg} />}
         frame={{ maxWidth: 'infinity', maxHeight: 'infinity', alignment: 'topLeading' }}
       >
         <HStack spacing={0} alignment="center" frame={{ maxWidth: 'infinity' }}>
@@ -346,18 +334,18 @@ async function main() {
         <TimeBlock size={44} />
 
         <Spacer minLength={6} />
-        <Text font={12} foregroundStyle={T2} lineLimit={1} minScaleFactor={0.8}>
+        <Text font={12} foregroundStyle={P.sub} lineLimit={1} minScaleFactor={0.8}>
           {`${t.md} · 最近文件 ${size} · 每 ${autoBackupHours} 小时自动检查`}
         </Text>
 
         <Spacer minLength={12} />
         <VStack spacing={8} frame={{ maxWidth: 'infinity' }}>
-          <HStack spacing={7}>
+          <HStack spacing={8}>
             <Cell label="变量数量" value={variables} strong />
             <Cell label="收藏应用" value={favoriteApps} strong />
             <Cell label="应用订阅" value={appSubscriptions} strong />
           </HStack>
-          <HStack spacing={7}>
+          <HStack spacing={8}>
             <Cell label="会话数量" value={sessions} />
             <Cell label="系统应用" value={systemApps} />
             <Cell label="订阅缓存" value={subscriptionCaches} />
@@ -365,15 +353,15 @@ async function main() {
         </VStack>
 
         <Spacer minLength={8} />
-        <Text font={10} foregroundStyle={T2} lineLimit={1}>
+        <Text font={10} foregroundStyle={P.sub} lineLimit={1}>
           {`自动检查 · 每 ${autoBackupHours} 小时 · 变化时备份`}
         </Text>
 
-        <Spacer minLength={8} />
+        <Spacer minLength={10} />
         <HStack spacing={8} alignment="center" frame={{ maxWidth: 'infinity' }}>
           <Stat label="历史备份" value={`${count} 份`} font={16} />
           <Spacer minLength={2} />
-          <Actions width={92} />
+          <Actions width={134} height={44} font={15} />
         </HStack>
       </VStack>
     )

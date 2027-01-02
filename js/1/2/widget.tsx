@@ -6,6 +6,8 @@ import {
   Image,
   Circle,
   Spacer,
+  RoundedRectangle,
+  Capsule,
   Widget,
   Script
 } from 'scripting'
@@ -175,8 +177,7 @@ async function main() {
           justify="center"
           padding={{ vertical: 6 }}
           frame={{ width: props.width }}
-          backgroundColor={CARD}
-          cornerRadius={12}
+          background={<Capsule fill={CARD} />}
         >
           <Image
             systemName={props.symbol}
@@ -207,8 +208,7 @@ async function main() {
         spacing={1}
         padding={{ horizontal: 10, vertical: 10 }}
         frame={{ maxWidth: 'infinity', alignment: 'leading' }}
-        backgroundColor={CARD_2}
-        cornerRadius={12}
+        background={<RoundedRectangle cornerRadius={12} style="continuous" fill={CARD_2} />}
       >
         <Text font={10} foregroundStyle={T2} lineLimit={1}>{props.label}</Text>
         <Text
@@ -232,8 +232,7 @@ async function main() {
         alignment="leading"
         spacing={1}
         padding={{ horizontal: 10, vertical: 7 }}
-        backgroundColor={CARD_2}
-        cornerRadius={12}
+        background={<RoundedRectangle cornerRadius={12} style="continuous" fill={CARD_2} />}
       >
         <Text font={10} foregroundStyle={T2} lineLimit={1}>{props.label}</Text>
         <Text
@@ -257,8 +256,7 @@ async function main() {
         alignment="leading"
         spacing={0}
         padding={{ horizontal: 13, vertical: 11 }}
-        backgroundColor={BG}
-        cornerRadius={22}
+        background={<RoundedRectangle cornerRadius={22} style="continuous" fill={BG} />}
         frame={{ maxWidth: 'infinity', maxHeight: 'infinity', alignment: 'topLeading' }}
       >
         <HStack spacing={0} alignment="center" frame={{ maxWidth: 'infinity' }}>
@@ -295,31 +293,33 @@ async function main() {
       <VStack
         alignment="leading"
         spacing={0}
-        padding={{ horizontal: 15, vertical: 13 }}
-        backgroundColor={BG}
-        cornerRadius={24}
+        padding={{ horizontal: 16, vertical: 14 }}
+        background={<RoundedRectangle cornerRadius={24} style="continuous" fill={BG} />}
         frame={{ maxWidth: 'infinity', maxHeight: 'infinity', alignment: 'topLeading' }}
       >
         <HStack spacing={0} alignment="center" frame={{ maxWidth: 'infinity' }}>
-          <Title size={16} />
-          <Spacer minLength={6} />
+          <Title size={17} />
+          <Spacer minLength={8} />
           <StatusLine />
+          <Spacer minLength={8} />
+          <Dot />
         </HStack>
 
-        <Spacer minLength={8} />
-        <HStack spacing={10} alignment="bottom" frame={{ maxWidth: 'infinity' }}>
-          <VStack alignment="leading" spacing={2} frame={{ maxHeight: 'infinity', alignment: 'bottomLeading' }}>
-            <TimeBlock size={34} />
-            <Text font={11} foregroundStyle={T2} lineLimit={1} minScaleFactor={0.8}>
-              {`${variables} 条数据 · ${appSubscriptions} 订阅`}
-            </Text>
-            <Text font={10} foregroundStyle={T2} lineLimit={1} minScaleFactor={0.8}>
-              {`历史 ${count} 份 · ${size}`}
-            </Text>
-          </VStack>
-          <Spacer minLength={2} />
-          <Actions vertical width={92} />
-        </HStack>
+        <Spacer minLength={7} />
+        <TimeBlock size={34} />
+
+        <Spacer minLength={4} />
+        <Text font={12} foregroundStyle={T2} lineLimit={1} minScaleFactor={0.8}>
+          {`${variables} 条数据 · ${appSubscriptions} 订阅 · ${favoriteApps} 收藏`}
+        </Text>
+
+        <Spacer minLength={3} />
+        <Text font={11} foregroundStyle={T2} lineLimit={1} minScaleFactor={0.8}>
+          {`历史 ${count} 份 · ${size}`}
+        </Text>
+
+        <Spacer minLength={7} />
+        <Actions width={92} />
       </VStack>
     )
   }
@@ -331,8 +331,7 @@ async function main() {
         alignment="leading"
         spacing={0}
         padding={{ horizontal: 16, vertical: 15 }}
-        backgroundColor={BG}
-        cornerRadius={26}
+        background={<RoundedRectangle cornerRadius={26} style="continuous" fill={BG} />}
         frame={{ maxWidth: 'infinity', maxHeight: 'infinity', alignment: 'topLeading' }}
       >
         <HStack spacing={0} alignment="center" frame={{ maxWidth: 'infinity' }}>

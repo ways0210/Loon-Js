@@ -1,0 +1,28 @@
+{
+  "name": "工资记录",
+  "version": "1.0.0",
+  "description": "本机记账式工资小组件：填月薪和发薪日后自动显示最近一次工资、今年累计、已发次数和下次发薪倒计时。三尺寸，支持红色 / 深色 / 浅色 / 跟随系统四种外观，数据只存本机不联网。",
+  "author": {
+    "name": "ways0210",
+    "email": "ways0210@qq.com",
+    "homepage": "https://github.com/ways0210/Loon-Js"
+  },
+  "contributors": [],
+  "entry": "index.tsx",
+  "icon": "banknote.fill",
+  "color": "#E8354B",
+  "runInApp": false,
+  "permissions": [],
+  "intentInputTypes": [],
+  "iconImage": null,
+  "remoteResource": {
+    "url": "https://github.com/ways0210/Loon-Js/tree/master/js/Scripting/salary",
+    "autoUpdateInterval": 86400
+  },
+  "localizedNames": {
+    "zh": "工资记录"
+  },
+  "localizedDescriptions": {
+    "zh": "月薪 + 发薪日填一次，桌面上看年累计和还有几天发工资；数字只存在手机里。"
+  }
+}

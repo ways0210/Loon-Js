@@ -595,6 +595,7 @@ function AccountDetail(props: { slot: Slot; reload: (force?: boolean) => Promise
           <InfoRow icon="yensign.circle" title={a.balance < 0 ? '已欠费' : '话费余额'} value={`¥${a.balance.toFixed(2)}`} color={a.balance < 10 ? 'systemRed' : undefined} />
           {a.monthFee !== undefined ? <InfoRow icon="creditcard" title="本月消费" value={`¥${a.monthFee.toFixed(2)}`} /> : null}
           {metersOf(a).map(m => <InfoRow icon={m.key === 'voice' ? 'phone' : m.key === 'tgt' ? 'square.stack.3d.up' : 'antenna.radiowaves.left.and.right'} title={m.key === 'voice' ? '语音' : `${m.label}流量`} value={`剩 ${amount(m.key, m.remain)} / ${amount(m.key, m.total)}`} />)}
+          {metersOf(a).length === 0 && a.notice ? <InfoRow icon="exclamationmark.triangle" title="流量与语音" value={a.notice} /> : null}
           <InfoRow icon="star" title="积分" value={pointsText(a)} />
           {a.user?.starLevel ? <InfoRow icon="rosette" title="星级" value={`${starText(a)} · ${a.user.starScore ?? '-'}分`} /> : null}
           {a.user?.member ? <InfoRow icon="rosette" title="会员" value={a.user.member} /> : null}

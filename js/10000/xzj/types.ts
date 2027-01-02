@@ -48,6 +48,8 @@ export type Account = {
   ledger?: LedgerItem[]
   /** 尾号 4 位 */
   phoneTail: string
+  /** 部分接口被拒时的说明, 如移动套餐余量 213178; 有值不代表整卡失败 */
+  notice?: string
   stale: boolean
   fetchedAt: number
 }

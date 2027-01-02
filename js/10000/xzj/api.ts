@@ -120,14 +120,29 @@ export async function feeRaw(tel: string): Promise<string> {
 
 // 话费 / 流量必需; 积分 / 用户信息失败不影响主流程
 async function queryAll(cookie: string, query: string): Promise<Account> {
+  // 移动的套餐余量接口可能整号被拒 (如 213178); 缺流量不能连话费一起废掉, 降级成"没有流量"并记一句说明
+  let notice: string | undefined
   const [fee, ledger, remain, points, user] = await Promise.all([
     bizCall(P_FEE, query, cookie),
     bizCall(P_ACCOUNT, ledgerQuery(query), cookie).catch(() => null),
-    bizCall(P_REMAIN, query, cookie),
+    bizCall(P_REMAIN, query, cookie).catch((e: unknown) => {
+      const msg = e instanceof Error ? e.message : String(e)
+      // 会话失效仍要走续登重试, 不能当成"这个号没有流量"
+      if (msg.includes('410000')) throw e
+      notice = remainNotice(msg)
+      console.warn('[cmcc remain]', msg)
+      return null
+    }),
     bizCall(P_POINTS, query, cookie).catch(() => null),
     bizCall(P_USER, query, cookie).catch(() => null),
   ])
-  return buildAccount(fee, ledger, remain, points, user, query)
+  return buildAccount(fee, ledger, remain, points, user, query, notice)
+}
+
+/** 「尊敬的用户… [213178]」→ 「流量/语音接口暂不可用（213178）」 */
+function remainNotice(msg: string): string {
+  const code = msg.match(/[[]([0-9]{6})[]]/)?.[1] ?? msg.match(/([0-9]{6})/)?.[1]
+  return `流量/语音接口暂不可用${code ? `（${code}）` : ''}`
 }
 
 // 账本查询的 reqBody 多了起止月份, 查本月
@@ -255,7 +270,7 @@ function parseNetYears(v: unknown): number | undefined {
   return Number(m[1] ?? 0) + Number(m[2] ?? 0) / 12
 }
 
-function buildAccount(fee: any, ledger: any, remain: any, points: any, user: any, query: string): Account {
+function buildAccount(fee: any, ledger: any, remain: any, points: any, user: any, query: string, notice?: string): Account {
   // 余额 / 本月消费优先取账本: 欠费号在话费接口里 balance / payAmount 都是 0, 账本里才是真实的负数和消费
   const book = ledger?.accoutQryInfoHis?.[0]
   const balance = num(book?.allThisMonthBill) ?? num(fee?.balance)
@@ -297,6 +312,7 @@ function buildAccount(fee: any, ledger: any, remain: any, points: any, user: any
     } : undefined,
     ledger: parseLedger(book),
     phoneTail: tel.slice(-4),
+    notice,
     stale: false,
     fetchedAt: Date.now(),
   }

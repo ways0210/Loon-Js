@@ -10,7 +10,6 @@ import {
   RoundedRectangle,
   Capsule,
   Circle,
-  Dialog,
   Script,
   useState
 } from 'scripting'
@@ -18,12 +17,17 @@ import {
 import { getSettings, saveSettings, computeSnapshot, money, resetSettings } from './salary'
 import { getThemeMode, setThemeMode, panelPalette, type ThemeMode } from './theme'
 
+type EditKey = 'pay' | 'day' | 'override'
+
 function SalaryPage() {
   const dismiss = Navigation.useDismiss()
 
   const [themeMode, setThemeModeState] = useState<ThemeMode>(getThemeMode())
   const [, bump] = useState(0)
-  const [status, setStatus] = useState('点下面任意一行，就会弹出输入框')
+  const [status, setStatus] = useState('点「月薪」或「发薪日」，下面会冒出小键盘')
+  const [editing, setEditing] = useState<EditKey | null>(null)
+  const [buffer, setBuffer] = useState('')
+  const [confirmClear, setConfirmClear] = useState(false)
 
   const P = panelPalette(themeMode)
   const settings = getSettings()
@@ -38,90 +42,110 @@ function SalaryPage() {
     setThemeModeState(mode)
   }
 
-  // ── 输入: 点整行弹系统输入框, 数字键盘 ────────────────────
-  async function editPay() {
-    const text = await Dialog.prompt({
-      title: '月薪（元）',
-      message: '填一个数字就行，比如 8000。只存在这台手机里。',
-      defaultValue: settings.pay > 0 ? String(settings.pay) : '',
-      keyboardType: 'numberPad',
-      placeholder: '8000',
-    })
-    if (!text) return
+  // ── 面板内小键盘: 不弹窗、不依赖输入框 ────────────────────
+  function beginEdit(key: EditKey) {
+    setConfirmClear(false)
+    setEditing(key)
+    if (key === 'pay') setBuffer(settings.pay > 0 ? String(settings.pay) : '')
+    else if (key === 'day') setBuffer(String(settings.day))
+    else setBuffer(settings.totalOverride != null ? String(settings.totalOverride) : '')
+    setStatus(key === 'pay' ? '按数字键填月薪，填好点「确定」' : key === 'day' ? '按数字键填发薪日（1-28）' : '按数字键填今年已到账，清空就自动算')
+  }
 
-    const value = Number(String(text).replace(/[^\d.]/g, ''))
-    if (!Number.isFinite(value) || value <= 0) {
-      await Dialog.alert({ title: '没有修改', message: '月薪要填一个大于 0 的数字' })
+  function press(ch: string) {
+    if (!editing) return
+
+    if (editing === 'day') {
+      if (ch === '.') return
+      if (buffer.length >= 2) return
+      setBuffer(buffer + ch)
       return
     }
 
-    saveSettings({ pay: value })
-    refresh()
-    setStatus(`已保存：月薪 ¥${money(value)}`)
-  }
-
-  async function editDay() {
-    const text = await Dialog.prompt({
-      title: '发薪日',
-      message: '每月几号发工资？填 1 到 28。实际是 30/31 号发就填 28。',
-      defaultValue: String(settings.day),
-      keyboardType: 'numberPad',
-      placeholder: '15',
-    })
-    if (!text) return
-
-    const value = Math.round(Number(String(text).replace(/[^\d]/g, '')))
-    if (!(value >= 1 && value <= 28)) {
-      await Dialog.alert({ title: '没有修改', message: '发薪日只能填 1 到 28' })
+    if (ch === '.') {
+      if (buffer.includes('.')) return
+      setBuffer(buffer === '' ? '0.' : buffer + '.')
       return
     }
 
-    saveSettings({ day: value })
-    refresh()
-    setStatus(`已保存：每月 ${value} 日发薪`)
+    if (buffer.replace('.', '').length >= 8) return
+    setBuffer(buffer + ch)
   }
 
-  async function editOverride() {
-    const text = await Dialog.prompt({
-      title: '今年已到账（元）',
-      message: '想跟真实到账完全一致就填今年已经到账的总数；留空就回到自动计算。',
-      defaultValue: settings.totalOverride != null ? String(settings.totalOverride) : '',
-      keyboardType: 'numberPad',
-      placeholder: '留空 = 自动算',
-    })
-    if (text == null) return
+  function backspace() {
+    setBuffer(buffer.slice(0, -1))
+  }
 
-    const raw = String(text).replace(/[^\d.]/g, '')
-    if (!raw) {
+  function cancelEdit() {
+    setEditing(null)
+    setBuffer('')
+    setStatus('已取消，什么都没改')
+  }
+
+  function commit() {
+    if (!editing) return
+
+    if (editing === 'pay') {
+      const value = Number(buffer)
+      if (!Number.isFinite(value) || value <= 0) {
+        setStatus('月薪要填一个大于 0 的数字')
+        return
+      }
+      saveSettings({ pay: value })
+      setEditing(null)
+      setBuffer('')
+      refresh()
+      setStatus(`已保存：月薪 ¥${money(value)}`)
+      return
+    }
+
+    if (editing === 'day') {
+      const value = Math.round(Number(buffer === '' ? '0' : buffer))
+      if (!(value >= 1 && value <= 28)) {
+        setStatus('发薪日只能填 1 到 28')
+        return
+      }
+      saveSettings({ day: value })
+      setEditing(null)
+      setBuffer('')
+      refresh()
+      setStatus(`已保存：每月 ${value} 日发薪`)
+      return
+    }
+
+    // override
+    if (buffer === '' || buffer === '0') {
       saveSettings({ totalOverride: null })
+      setEditing(null)
       refresh()
       setStatus('已改回自动计算：已发次数 × 月薪')
       return
     }
 
-    const value = Number(raw)
+    const value = Number(buffer)
     if (!Number.isFinite(value) || value <= 0) {
-      await Dialog.alert({ title: '没有修改', message: '要填一个大于 0 的数字，或者留空' })
+      setStatus('要填一个大于 0 的数字，或者按「清空」')
       return
     }
-
     saveSettings({ totalOverride: value })
+    setEditing(null)
+    setBuffer('')
     refresh()
     setStatus(`已保存：今年累计按 ¥${money(value)} 显示`)
   }
 
-  async function clearAll() {
-    const ok = await Dialog.confirm({
-      title: '清空重填？',
-      message: '会删掉月薪、发薪日和修正值，重新填一次就好',
-      cancelLabel: '不清空',
-      confirmLabel: '清空',
-    })
-    if (!ok) return
-
+  function doClear() {
     resetSettings()
+    setConfirmClear(false)
+    setEditing(null)
     refresh()
-    setStatus('已清空，点上面的行重新填')
+    setStatus('已清空，重新填一次就好')
+  }
+
+  function editTitle(key: EditKey): string {
+    if (key === 'pay') return '正在填：月薪'
+    if (key === 'day') return '正在填：发薪日'
+    return '正在填：今年已到账'
   }
 
   // ── 组件 ────────────────────────────────────────────────
@@ -174,19 +198,25 @@ function SalaryPage() {
     )
   }
 
-  /** 一整行都能点的取值行: 点一下弹系统输入框 */
-  function ValueRow(props: { title: string; value: string; placeholder: string; symbol: string; onTap: () => void }) {
+  /** 一整行都能点的取值行 */
+  function ValueRow(props: { field: EditKey; title: string; value: string; placeholder: string; symbol: string }) {
+    const on = editing === props.field
     const filled = props.value !== ''
     return (
-      <Button action={props.onTap} buttonStyle="plain">
+      <Button action={() => beginEdit(props.field)} buttonStyle="plain">
         <HStack
           spacing={8}
           alignment="center"
           padding={{ horizontal: 12, vertical: 13 }}
-          frame={{ maxWidth: 'infinity', minHeight: 48 }}
+          frame={{ maxWidth: 'infinity' }}
           background={<RoundedRectangle cornerRadius={11} style="continuous" fill={P.cell} />}
         >
-          <Image systemName={props.symbol} font={13} fontWeight="semibold" foregroundStyle={P.tint} />
+          <Image
+            systemName={on ? 'pencil.circle.fill' : props.symbol}
+            font={13}
+            fontWeight="semibold"
+            foregroundStyle={on ? P.accent : P.tint}
+          />
           <Text font={14} fontWeight="medium" foregroundStyle={P.text}>{props.title}</Text>
           <Spacer minLength={6} />
           <Text
@@ -194,20 +224,91 @@ function SalaryPage() {
             fontWeight="semibold"
             fontDesign="rounded"
             monospacedDigit
-            foregroundStyle={filled ? P.text : P.sub}
+            foregroundStyle={on ? P.accent : filled ? P.text : P.sub}
             lineLimit={1}
             minScaleFactor={0.7}
           >
-            {filled ? props.value : props.placeholder}
+            {on ? (buffer === '' ? '按下面数字' : buffer) : filled ? props.value : props.placeholder}
           </Text>
-          <Image systemName="chevron.right" font={11} fontWeight="semibold" foregroundStyle={P.sub} />
+          <Image
+            systemName={on ? 'chevron.down' : 'chevron.right'}
+            font={11}
+            fontWeight="semibold"
+            foregroundStyle={on ? P.accent : P.sub}
+          />
         </HStack>
       </Button>
     )
   }
 
-  function ActionButton(props: { title: string; symbol: string; onTap: () => void; primary?: boolean }) {
-    const fg = props.primary ? '#0B130C' : P.text
+  /** 小键盘 */
+  function Keypad() {
+    if (!editing) return null
+
+    function numKey(title: string, action: () => void, primary?: boolean) {
+      const fg = primary ? '#0B130C' : P.text
+      const bg = primary ? P.accent : P.cell
+      return (
+        <Button action={action} buttonStyle="plain">
+          <VStack
+            alignment="center"
+            justify="center"
+            frame={{ maxWidth: 'infinity', minHeight: 46 }}
+            background={<RoundedRectangle cornerRadius={11} style="continuous" fill={bg} />}
+          >
+            <Text font={20} fontWeight="semibold" fontDesign="rounded" foregroundStyle={fg}>{title}</Text>
+          </VStack>
+        </Button>
+      )
+    }
+
+    return (
+      <VStack
+        alignment="leading"
+        spacing={8}
+        padding={11}
+        frame={{ maxWidth: 'infinity', alignment: 'topLeading' }}
+        background={<RoundedRectangle cornerRadius={14} style="continuous" fill={P.cell} />}
+      >
+        <HStack spacing={6} alignment="center" frame={{ maxWidth: 'infinity' }}>
+          <Image systemName="pencil.circle.fill" font={12} foregroundStyle={P.accent} />
+          <Text font={12} fontWeight="semibold" foregroundStyle={P.accent}>{editTitle(editing)}</Text>
+          <Spacer minLength={4} />
+          <Text font={12} fontWeight="semibold" fontDesign="rounded" monospacedDigit foregroundStyle={P.text}>
+            {buffer === '' ? '—' : buffer}
+          </Text>
+        </HStack>
+
+        <HStack spacing={7} frame={{ maxWidth: 'infinity' }}>
+          {numKey('1', () => press('1'))}
+          {numKey('2', () => press('2'))}
+          {numKey('3', () => press('3'))}
+        </HStack>
+        <HStack spacing={7} frame={{ maxWidth: 'infinity' }}>
+          {numKey('4', () => press('4'))}
+          {numKey('5', () => press('5'))}
+          {numKey('6', () => press('6'))}
+        </HStack>
+        <HStack spacing={7} frame={{ maxWidth: 'infinity' }}>
+          {numKey('7', () => press('7'))}
+          {numKey('8', () => press('8'))}
+          {numKey('9', () => press('9'))}
+        </HStack>
+        <HStack spacing={7} frame={{ maxWidth: 'infinity' }}>
+          {editing === 'day' ? numKey('清空', () => setBuffer('')) : numKey('.', () => press('.'))}
+          {numKey('0', () => press('0'))}
+          {numKey('⌫', backspace)}
+        </HStack>
+        <HStack spacing={7} frame={{ maxWidth: 'infinity' }}>
+          {numKey('取消', cancelEdit)}
+          {numKey('确定', commit, true)}
+        </HStack>
+      </VStack>
+    )
+  }
+
+  function ActionButton(props: { title: string; symbol: string; onTap: () => void; primary?: boolean; tint?: string }) {
+    const fg = props.primary ? '#0B130C' : props.tint ?? P.text
     const bg = props.primary ? P.accent : P.card
     return (
       <Button action={props.onTap} buttonStyle="plain">
@@ -318,24 +419,30 @@ function SalaryPage() {
 
           {/* 设置 */}
           <Card>
-            <SectionTitle title="月薪与发薪日" right={<Text font={10} foregroundStyle={P.sub}>{settings.pay > 0 ? '已设置' : '待设置'}</Text>} />
+            <SectionTitle
+              title="月薪与发薪日"
+              right={<Text font={10} foregroundStyle={P.sub}>{settings.pay > 0 ? '已设置' : '待设置'}</Text>}
+            />
             <ValueRow
+              field="pay"
               title="月薪"
               symbol="yensign.circle.fill"
               value={settings.pay > 0 ? `¥${money(settings.pay)}` : ''}
-              placeholder="点这里填"
-              onTap={editPay}
+              placeholder="点这行填"
             />
             <ValueRow
+              field="day"
               title="发薪日"
               symbol="calendar"
               value={`每月 ${settings.day} 日`}
-              placeholder="点这里填"
-              onTap={editDay}
+              placeholder="点这行填"
             />
-            <Text font={10} foregroundStyle={P.sub} lineLimit={3}>
-              点一行就弹输入框，填完点确定即时生效，不用再点保存。
-            </Text>
+            <Keypad />
+            {!editing ? (
+              <Text font={10} foregroundStyle={P.sub} lineLimit={3}>
+                点上面任意一行，这里会出现 0-9 小键盘，按数字就行，不用系统键盘。
+              </Text>
+            ) : null}
           </Card>
 
           {/* 年累计修正 */}
@@ -348,12 +455,13 @@ function SalaryPage() {
               默认按「已发次数 × 月薪」算。如果今年调过薪、想跟真实到账完全对上，就填今年已到账的总数。
             </Text>
             <ValueRow
+              field="override"
               title="今年已到账"
               symbol="sum"
               value={settings.totalOverride != null ? `¥${money(settings.totalOverride)}` : ''}
               placeholder="留空自动算"
-              onTap={editOverride}
             />
+            {editing === 'override' ? <Keypad /> : null}
           </Card>
 
           {/* 外观 */}
@@ -383,7 +491,15 @@ function SalaryPage() {
                 {`当前：下次发薪 ${snapshot.nextLabel}，还有 ${snapshot.daysToNext} 天`}
               </Text>
             </VStack>
-            <ActionButton title="清空重填" symbol="arrow.counterclockwise" onTap={clearAll} />
+
+            {confirmClear ? (
+              <HStack spacing={7} frame={{ maxWidth: 'infinity' }}>
+                <ActionButton title="确定清空" symbol="trash.fill" onTap={doClear} primary tint="#FF453A" />
+                <ActionButton title="不清了" symbol="xmark" onTap={() => { setConfirmClear(false); setStatus('没清，数据都还在') }} />
+              </HStack>
+            ) : (
+              <ActionButton title="清空重填" symbol="arrow.counterclockwise" onTap={() => { setConfirmClear(true); setStatus('再点一次「确定清空」才会删') }} />
+            )}
           </Card>
 
           <Text font={10} foregroundStyle={P.sub} padding={{ vertical: 8 }}>

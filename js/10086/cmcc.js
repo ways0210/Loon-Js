@@ -192,9 +192,6 @@ async function bizCall(path, json, cookie, label) {
   });
   let out = null, perr = null;
   try { out = parseResponse(res.body, B2, B3); } catch (e) { perr = e; }
-  log("· [" + label + "] HTTP " + res.status +
-    (out ? "  retCode=" + out.retCode + "  retDesc=" + (out.retDesc || "-") :
-      "  解密失败：" + String(perr && perr.message ? perr.message : perr)));
   if (res.status < 200 || res.status >= 300) throw new Error(label + " 查询接口 HTTP 状态异常：" + res.status);
   if (!out) throw new Error(label + " 响应解密/JSON 解析失败：" + String(perr && perr.message ? perr.message : perr));
   if (out.retCode === "410000") throw new Error("会话已失效 [410000]（" + label + "）");
@@ -222,7 +219,7 @@ async function safeLedgerQuery(query, cookie) {
   try {
     return await bizCall(P_ACCOUNT, ledgerQuery(query), cookie, "账本");
   } catch (e) {
-    log("账本查询失败（不影响话费/套餐结果）：" + String(e && e.message ? e.message : e));
+    log("账本本轮没拿到，不影响话费/套餐显示");
     return null;
   }
 }
@@ -233,6 +230,12 @@ function queryFromLogin(login) {
 function queryWithEncryptedCell(login) {
   const lo = JSON.parse(login);
   return JSON.stringify(Object.assign({}, lo, { reqBody: { cellNum: _c(lo.tel) } }));
+}
+/** 失败提示压缩成一行：接口名 + retCode */
+function shortWarn(label, e) {
+  const msg = String(e && e.message ? e.message : e);
+  const m = msg.match(/retCode=([0-9A-Za-z]+)/) || msg.match(/\[(\d{6})\]/);
+  return "⚠️ " + label + "本轮没拿到" + (m ? "（retCode=" + m[1] + "）" : "") + "，其余数据照常显示";
 }
 function num(v) {
   const n = parseFloat(String(v));
@@ -271,7 +274,7 @@ async function safeOptionalQuery(path, query, cookie, label) {
   try {
     return await bizCall(path, query, cookie, label);
   } catch (e) {
-    log(label + "接口暂不可用，先显示 --：" + String(e && e.message ? e.message : e));
+    log(label + "本轮没拿到，先显示 --");
     return null;
   }
 }
@@ -295,18 +298,17 @@ async function main() {
   if (cookie) {
     try {
       fee = await bizCallWithFallback(P_FEE, cred.raw, cookie, "话费");
-      log("✅ 复用上次会话：话费成功");
+      log("✅ 复用上次会话");
     } catch (e) {
       const msg = String(e && e.message ? e.message : e);
-      log("⚠️ 上次会话或话费接口不可用：" + msg);
+      log(shortWarn("话费", e));
       if (msg.indexOf("410000") >= 0) cookie = null;
     }
     if (cookie) {
       try {
         remain = await bizCallWithFallback(P_REMAIN, cred.raw, cookie, "套餐余量");
-        log("✅ 复用上次会话：套餐余量成功");
       } catch (e) {
-        log("⚠️ 复用会话查套餐余量失败：" + String(e && e.message ? e.message : e));
+        log(shortWarn("套餐余量", e));
       }
     }
     if (cookie && fee !== undefined) ledger = await safeLedgerQuery(query, cookie);
@@ -318,12 +320,12 @@ async function main() {
     try {
       fee = await bizCallWithFallback(P_FEE, cred.raw, cookie, "话费");
     } catch (e) {
-      log("❌ 话费接口失败：" + String(e && e.message ? e.message : e));
+      log(shortWarn("话费", e));
     }
     try {
       remain = await bizCallWithFallback(P_REMAIN, cred.raw, cookie, "套餐余量");
     } catch (e) {
-      log("❌ 套餐余量接口失败：" + String(e && e.message ? e.message : e));
+      log(shortWarn("套餐余量", e));
     }
     ledger = await safeLedgerQuery(query, cookie);
     if (fee === undefined && remain === undefined) {
@@ -402,7 +404,7 @@ function showResult(fee, remain, ledger, tel, points, user) {
     "全国通话：" + (voiceTotal === null ? "--" : voiceTotal) + "分钟  已用：" + (voiceUsed === null ? "--" : voiceUsed) + "分钟  剩余：" + (voiceLeft === null ? "--" : voiceLeft) + "分钟",
     "===========【积分信息】============",
     "当前积分：" + (pointValue === null ? "--" : pointValue),
-    (hasFlowRaw ? null : "套餐余量：接口暂不可用（retCode=213178，账号侧未开放或短时限流），稍后可再跑")
+    (hasFlowRaw ? null : "套餐余量：接口暂不可用（retCode=213178），过几小时再跑一次")
       , "查询时间：" + time,
     "===============================",
     "中国移动 V1.1 执行成功"

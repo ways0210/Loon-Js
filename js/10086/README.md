@@ -12,6 +12,10 @@ https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/10086ck.lpx
 ```properties
 https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc.js
 ```
+# 混淆版（功能相同，源码不可读）
+```properties
+https://raw.githubusercontent.com/ways0210/Loon-Js/master/js/10086/cmcc.min.js
+```
 
  # 老版脚本（10086）
 ```properties
